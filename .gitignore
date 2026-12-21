@@ -1,0 +1,24 @@
+# Dependencies & caches
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Local runtime state & SQLite databases
+data/study_coach.db*
+data/user_progress.json
+data/coach_snapshot.json
+data/backups/
+data/render_cache/
+
+# Copyrighted College Board materials (BYOD local import only — never commit)
+papers/
+sources/
+data/official_cb_bank.json
+data/practice*_missed_bank.json
+data/calibrated_clones.json
+data/cb_extraction_report.json
+data/pt4_media/
+app/public/media/
+*.pdf
+*.zip

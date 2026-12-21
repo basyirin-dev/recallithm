@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "VOC-001",
+    "word": "mitigate",
+    "pos": "verb",
+    "definition": "to make less severe, harmful, or painful",
+    "sat_context": "Coastal wetlands help mitigate storm-surge damage by absorbing wave energy before it reaches residential neighborhoods.",
+    "synonyms": ["alleviate", "temper", "diminish"],
+    "trap_contrast": "Do not confuse with 'aggravate' (worsen) or 'eliminate' (remove completely); mitigate means reduce severity, not erase.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-002",
+    "word": "bolster",
+    "pos": "verb",
+    "definition": "to support, strengthen, or reinforce an argument or structure",
+    "sat_context": "New ice-core isotope measurements bolster the paleoclimatologist's claim that abrupt warming preceded the Younger Dryas.",
+    "synonyms": ["corroborate", "reinforce", "buttress"],
+    "trap_contrast": "Opposite of 'undermine' or 'refute'; on SAT Evidence questions, 'bolster' signals positive support.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-003",
+    "word": "undermine",
+    "pos": "verb",
+    "definition": "to weaken or erode the foundation or credibility of something",
+    "sat_context": "High soil salinity can undermine crop yields even when seasonal rainfall appears sufficient on paper.",
+    "synonyms": ["subvert", "weaken", "compromise"],
+    "trap_contrast": "Not the same as 'underscore' (emphasize); learners frequently misread the 'under-' prefix.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-004",
+    "word": "underscore",
+    "pos": "verb",
+    "definition": "to emphasize or highlight the importance of something",
+    "sat_context": "The stark contrast between urban and rural vaccination rates underscores the need for mobile clinics.",
+    "synonyms": ["highlight", "accentuate", "emphasize"],
+    "trap_contrast": "Means 'emphasize', NOT 'undermine' or 'understate'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-005",
+    "word": "corroborate",
+    "pos": "verb",
+    "definition": "to confirm or give independent support to a statement or theory",
+    "sat_context": "Excavated pollen grains corroborate textual accounts describing dense oak forests in seventeenth-century lowlands.",
+    "synonyms": ["substantiate", "validate", "confirm"],
+    "trap_contrast": "Do not confuse with 'collaborate' (work together); corroborate requires independent evidence confirming a claim.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-006",
+    "word": "refute",
+    "pos": "verb",
+    "definition": "to prove a statement or theory to be wrong or false",
+    "sat_context": "Direct spectrometer readings from the exoplanet's atmosphere refuted earlier models predicting a pure hydrogen envelope.",
+    "synonyms": ["disprove", "rebut", "invalidate"],
+    "trap_contrast": "Stronger than 'dispute' or 'question': refuting means actually proving false, not merely disagreeing.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-007",
+    "word": "ambivalent",
+    "pos": "adjective",
+    "definition": "having mixed or contradictory feelings about something",
+    "sat_context": "Many nineteenth-century naturalists remained ambivalent toward railway expansion, admiring its speed while mourning lost habitats.",
+    "synonyms": ["conflicted", "equivocal", "torn"],
+    "trap_contrast": "NEVER means 'indifferent' or 'apathetic'—ambivalent means feeling strongly in two opposite directions.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-008",
+    "word": "disinterested",
+    "pos": "adjective",
+    "definition": "impartial; not influenced by personal bias or financial stake",
+    "sat_context": "Because the review panel consisted of disinterested researchers from unaffiliated universities, its audit carried broad authority.",
+    "synonyms": ["impartial", "unbiased", "neutral"],
+    "trap_contrast": "Classic SAT trap: 'disinterested' means unbiased, whereas 'uninterested' means bored or lacking curiosity.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-009",
+    "word": "ephemeral",
+    "pos": "adjective",
+    "definition": "lasting for a very short time; transitory",
+    "sat_context": "Desert wildflowers produce ephemeral blooms that vanish within days after a rare spring rainstorm.",
+    "synonyms": ["fleeting", "transient", "short-lived"],
+    "trap_contrast": "Opposite of 'enduring' or 'perpetual'; avoid confusing with 'ethereal' (delicate/heavenly).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-010",
+    "word": "ubiquitous",
+    "pos": "adjective",
+    "definition": "present, appearing, or found everywhere",
+    "sat_context": "Once rare luxury items, quartz timepieces became ubiquitous by the late twentieth century.",
+    "synonyms": ["pervasive", "omnipresent", "widespread"],
+    "trap_contrast": "Do not confuse with 'ambiguous' (unclear) or 'scarce' (rare).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-011",
+    "word": "pragmatic",
+    "pos": "adjective",
+    "definition": "dealing with things sensibly and realistically based on practical outcomes",
+    "sat_context": "Rather than pursuing a total overhaul of the grid, engineers adopted a pragmatic strategy of upgrading high-loss substations first.",
+    "synonyms": ["practical", "realistic", "expedient"],
+    "trap_contrast": "Contrasts with 'idealistic' or 'dogmatic', not with 'careless'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-012",
+    "word": "nuanced",
+    "pos": "adjective",
+    "definition": "characterized by subtle shades of meaning, tone, or distinction",
+    "sat_context": "Archival letters reveal a more nuanced portrait of the diplomat than the one-dimensional caricature found in contemporary newspapers.",
+    "synonyms": ["subtle", "refined", "multifaceted"],
+    "trap_contrast": "Opposite of 'monolithic' or 'simplistic'; avoid picking 'vague' as a synonym.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-013",
+    "word": "ambiguous",
+    "pos": "adjective",
+    "definition": "open to more than one interpretation; not having one clear meaning",
+    "sat_context": "Because the treaty's wording on maritime boundaries was deliberately ambiguous, disputes resurfaced within a decade.",
+    "synonyms": ["equivocal", "vague", "unclear"],
+    "trap_contrast": "Unlike 'ambivalent' (mixed feelings), 'ambiguous' describes unclear meaning or multiple interpretations.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-014",
+    "word": "anomaly",
+    "pos": "noun",
+    "definition": "something that deviates from what is standard, normal, or expected",
+    "sat_context": "Astronomers initially dismissed the star's periodic dimming as an instrument anomaly before confirming an orbiting dust ring.",
+    "synonyms": ["aberration", "outlier", "irregularity"],
+    "trap_contrast": "Signals an unexpected exception, not a recurring trend or consensus.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-015",
+    "word": "consensus",
+    "pos": "noun",
+    "definition": "general agreement among a group of observers or experts",
+    "sat_context": "Although early geologists debated continental drift, plate tectonics eventually achieved near-universal consensus.",
+    "synonyms": ["unanimity", "accord", "agreement"],
+    "trap_contrast": "Watch for 'contention' (disagreement/claim) as an antonym trap.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-016",
+    "word": "contentious",
+    "pos": "adjective",
+    "definition": "causing or likely to cause disagreement or controversy",
+    "sat_context": "Zoning reforms near protected watersheds remain a contentious issue at city council hearings.",
+    "synonyms": ["controversial", "disputed", "divisive"],
+    "trap_contrast": "Do not confuse with 'conscientious' (diligent/careful) or 'contented' (satisfied).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-017",
+    "word": "skeptical",
+    "pos": "adjective",
+    "definition": "not easily convinced; having doubts or reservations",
+    "sat_context": "Economists remained skeptical that a one-time tax rebate would permanently alter household savings behavior.",
+    "synonyms": ["dubious", "doubtful", "incredulous"],
+    "trap_contrast": "Skeptical is cautious doubt, NOT hostile cynicism ('cynical') or outright rejection.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-018",
+    "word": "tentative",
+    "pos": "adjective",
+    "definition": "not certain or fixed; provisional and subject to revision",
+    "sat_context": "Because only twelve specimens were recovered, the archaeologists offered a tentative timeline for the settlement's abandonment.",
+    "synonyms": ["provisional", "preliminary", "uncertain"],
+    "trap_contrast": "Means provisional/cautious, NOT 'attentive' (focused) or 'definitive' (final).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-019",
+    "word": "preclude",
+    "pos": "verb",
+    "definition": "to prevent from happening; to make impossible",
+    "sat_context": "The rover's strict mass limit precluded carrying a full-scale drilling rig on the first mission.",
+    "synonyms": ["prevent", "rule out", "foreclose"],
+    "trap_contrast": "Do not confuse with 'precede' (come before) or 'include'; preclude = make impossible.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-020",
+    "word": "exacerbate",
+    "pos": "verb",
+    "definition": "to make a problem, bad situation, or negative feeling worse",
+    "sat_context": "Paving permeable floodplains can exacerbate downstream flooding during intense monsoon events.",
+    "synonyms": ["aggravate", "worsen", "intensify"],
+    "trap_contrast": "Direct antonym of 'mitigate' or 'alleviate'; never means 'exaggerate' (overstate).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-021",
+    "word": "elucidate",
+    "pos": "verb",
+    "definition": "to make something clear; to explain or clarify",
+    "sat_context": "High-speed photography helped elucidate how hummingbirds generate lift on both the downstroke and upstroke.",
+    "synonyms": ["clarify", "illuminate", "explicate"],
+    "trap_contrast": "Means clarify, NOT 'elude' (escape/evade) or 'obscure' (hide).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-022",
+    "word": "obscure",
+    "pos": "verb",
+    "definition": "to conceal, cloud, or make difficult to perceive or understand",
+    "sat_context": "Dense volcanic aerosols can obscure satellite measurements of surface temperature for months.",
+    "synonyms": ["cloud", "mask", "obfuscate"],
+    "trap_contrast": "As a verb, means hide/cloud; as an adjective, means little-known or unclear.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-023",
+    "word": "disparate",
+    "pos": "adjective",
+    "definition": "essentially different in kind; not able to be compared directly",
+    "sat_context": "The anthology weaves together disparate voices from maritime merchants, court poets, and rural herbalists.",
+    "synonyms": ["divergent", "dissimilar", "varied"],
+    "trap_contrast": "Do not confuse with 'desperate' (hopeless/urgent); disparate = fundamentally distinct.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-024",
+    "word": "homogeneous",
+    "pos": "adjective",
+    "definition": "of the same kind; uniform in composition throughout",
+    "sat_context": "Far from being a homogeneous monolith, medieval guild life varied sharply across neighboring towns.",
+    "synonyms": ["uniform", "consistent", "standardized"],
+    "trap_contrast": "Direct antonym of 'heterogeneous' and 'disparate'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-025",
+    "word": "concede",
+    "pos": "verb",
+    "definition": "to admit that something is true or valid after first resisting or debating it",
+    "sat_context": "Even critics of the carbon-pricing bill concede that industrial emissions fell faster than projected.",
+    "synonyms": ["acknowledge", "grant", "admit"],
+    "trap_contrast": "Conceding a point is partial agreement/acknowledgment, NOT total surrender or endorsement.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-026",
+    "word": "repudiate",
+    "pos": "verb",
+    "definition": "to reject the truth, validity, or authority of something emphatically",
+    "sat_context": "In her later essays, the philosopher repudiated her earlier defense of strict determinism.",
+    "synonyms": ["reject", "renounce", "disavow"],
+    "trap_contrast": "Much stronger than 'concede' or 'modify'; repudiate is a total rejection.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-027",
+    "word": "ostensibly",
+    "pos": "adverb",
+    "definition": "apparently or purportedly, though perhaps not actually",
+    "sat_context": "The canal was ostensibly built for irrigation, yet tax records show it primarily served military barges.",
+    "synonyms": ["seemingly", "supposedly", "purportedly"],
+    "trap_contrast": "Signals a contrast between surface appearance and hidden reality—never means 'certainly'.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-028",
+    "word": "inadvertently",
+    "pos": "adverb",
+    "definition": "without intention; accidentally",
+    "sat_context": "By clearing deadwood indiscriminately, the park service inadvertently destroyed nesting cavities used by woodpeckers.",
+    "synonyms": ["unintentionally", "accidentally", "unwittingly"],
+    "trap_contrast": "Opposite of 'deliberately' or 'intentionally'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-029",
+    "word": "proliferate",
+    "pos": "verb",
+    "definition": "to increase rapidly in numbers or multiply widely",
+    "sat_context": "Once lithium-ion battery costs fell, electric micro-mobility startups began to proliferate across major cities.",
+    "synonyms": ["multiply", "burgeon", "expand"],
+    "trap_contrast": "Opposite of 'dwindle' or 'wane'; signals rapid growth in count or variety.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-030",
+    "word": "wane",
+    "pos": "verb",
+    "definition": "to decrease in vigor, power, or extent; to decline",
+    "sat_context": "Public enthusiasm for silent serials began to wane as synchronized sound films captured theater audiences.",
+    "synonyms": ["diminish", "subside", "ebb"],
+    "trap_contrast": "Antonym of 'wax' or 'surge'; not to be confused with 'waive' (give up a right).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-031",
+    "word": "ameliorate",
+    "pos": "verb",
+    "definition": "to make an unsatisfactory or bad situation better",
+    "sat_context": "Targeted tutoring programs helped ameliorate learning gaps left by disrupted school terms.",
+    "synonyms": ["improve", "ease", "rectify"],
+    "trap_contrast": "Similar to 'mitigate'; do not confuse with 'deteriorate' (worsen).",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-032",
+    "word": "substantiate",
+    "pos": "verb",
+    "definition": "to provide concrete evidence to support or prove the truth of a claim",
+    "sat_context": "Longitudinal medical records are required to substantiate claims about a supplement's long-term efficacy.",
+    "synonyms": ["verify", "validate", "document"],
+    "trap_contrast": "Requires proof/evidence, unlike 'speculate' (guess without proof).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-033",
+    "word": "conjecture",
+    "pos": "noun",
+    "definition": "an opinion or conclusion formed on the basis of incomplete information",
+    "sat_context": "Without intact pottery kilns at the site, theories about local glazing techniques remain conjecture.",
+    "synonyms": ["speculation", "supposition", "guesswork"],
+    "trap_contrast": "Contrasts directly with 'empirical certainty' or 'verified fact'.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-034",
+    "word": "empirical",
+    "pos": "adjective",
+    "definition": "based on observation, measurement, or experiment rather than pure theory",
+    "sat_context": "The physicist sought empirical verification of the predicted particle decay through collider trials.",
+    "synonyms": ["observational", "experimental", "evidential"],
+    "trap_contrast": "Opposite of 'theoretical' or 'anecdotal'—not 'imperial' (related to an empire).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-035",
+    "word": "anecdotal",
+    "pos": "adjective",
+    "definition": "based on personal accounts or isolated stories rather than systematic data",
+    "sat_context": "Although fishermen offered anecdotal reports of warmer currents, buoy sensors provided the first systematic trendline.",
+    "synonyms": ["informal", "unsystematic", "narrative"],
+    "trap_contrast": "Frequently contrasted with 'statistical' or 'empirical' in SAT science passages.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-036",
+    "word": "arbitrary",
+    "pos": "adjective",
+    "definition": "based on random choice or personal whim rather than reason or system",
+    "sat_context": "The cutoff score of 75 seemed arbitrary until the committee published the psychometric calibration curve.",
+    "synonyms": ["capricious", "unmotivated", "random"],
+    "trap_contrast": "Opposite of 'systematic' or 'principled'; does not mean 'mandatory'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-037",
+    "word": "capricious",
+    "pos": "adjective",
+    "definition": "given to sudden and unaccountable changes of mood or behavior",
+    "sat_context": "Mountain hikers prepare for capricious weather that can shift from clear sun to sleet within an hour.",
+    "synonyms": ["fickle", "erratic", "unpredictable"],
+    "trap_contrast": "Means unpredictable/changeable, NOT 'spacious' or 'generous'.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-038",
+    "word": "meticulous",
+    "pos": "adjective",
+    "definition": "showing great attention to detail; very careful and precise",
+    "sat_context": "Conservators spent months removing darkened varnish with meticulous precision to preserve the original brushwork.",
+    "synonyms": ["scrupulous", "painstaking", "fastidious"],
+    "trap_contrast": "Positive/careful attention to detail; contrast with 'haphazard' or 'cursory'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-039",
+    "word": "cursory",
+    "pos": "adjective",
+    "definition": "hasty and therefore not thorough or detailed",
+    "sat_context": "Even a cursory glance at the ledger reveals three duplicate invoices from the same supplier.",
+    "synonyms": ["superficial", "perfunctory", "brief"],
+    "trap_contrast": "Antonym of 'meticulous' or 'exhaustive'; does not relate to 'cursing'.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-040",
+    "word": "perfunctory",
+    "pos": "adjective",
+    "definition": "carried out with minimum effort or reflection, merely as a routine duty",
+    "sat_context": "Rather than offering a perfunctory apology, the director issued a detailed remediation plan.",
+    "synonyms": ["mechanical", "routine", "halfhearted"],
+    "trap_contrast": "Means automatic/minimal effort, NOT 'perfect' or 'thorough'.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-041",
+    "word": "catalyze",
+    "pos": "verb",
+    "definition": "to cause or accelerate a process, reaction, or change",
+    "sat_context": "The discovery of penicillin helped catalyze a golden age of antibiotic research.",
+    "synonyms": ["precipitate", "spark", "accelerate"],
+    "trap_contrast": "Means speed up/trigger, NOT 'analyze' or 'impede'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-042",
+    "word": "impede",
+    "pos": "verb",
+    "definition": "to delay or obstruct someone or something",
+    "sat_context": "Silt accumulation can impede water flow through older hydroelectric turbines.",
+    "synonyms": ["hinder", "obstruct", "hamper"],
+    "trap_contrast": "Antonym of 'facilitate' or 'expedite'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-043",
+    "word": "facilitate",
+    "pos": "verb",
+    "definition": "to make an action or process easier or more achievable",
+    "sat_context": "Standardized shipping containers helped facilitate rapid growth in transoceanic trade.",
+    "synonyms": ["enable", "expedite", "assist"],
+    "trap_contrast": "Means make easier—does not guarantee automatic success on its own.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-044",
+    "word": "circumvent",
+    "pos": "verb",
+    "definition": "to find a way around an obstacle, rule, or restriction",
+    "sat_context": "Deep-rooted desert shrubs circumvent surface drought by tapping aquifers twenty meters underground.",
+    "synonyms": ["bypass", "evade", "sidestep"],
+    "trap_contrast": "Means go around/bypass, NOT 'confront' directly.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-045",
+    "word": "augment",
+    "pos": "verb",
+    "definition": "to make something greater by adding to it; to increase",
+    "sat_context": "To augment ground-based telescope resolution, astronomers link arrays across multiple continents.",
+    "synonyms": ["supplement", "amplify", "expand"],
+    "trap_contrast": "Opposite of 'curtail' or 'deplete'; means add onto, not replace entirely.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-046",
+    "word": "curtail",
+    "pos": "verb",
+    "definition": "to reduce in extent or quantity; to impose a restriction on",
+    "sat_context": "Severe frost forced orchardists to curtail winter pruning schedules.",
+    "synonyms": ["restrict", "trim", "abridge"],
+    "trap_contrast": "Means cut short/reduce, NOT 'prolong' or 'initiate'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-047",
+    "word": "disseminate",
+    "pos": "verb",
+    "definition": "to spread information, ideas, or seeds widely",
+    "sat_context": "Agricultural extension bulletins helped disseminate drought-resistant planting methods across rural districts.",
+    "synonyms": ["circulate", "broadcast", "propagate"],
+    "trap_contrast": "Means spread widely, NOT 'suppress' or 'dismantle'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-048",
+    "word": "suppress",
+    "pos": "verb",
+    "definition": "to forcibly put an end to, restrain, or prevent from being expressed or seen",
+    "sat_context": "Certain pine cones rely on wildfire heat to open, meaning decades of fire suppression can hinder forest regeneration.",
+    "synonyms": ["quell", "curb", "stifle"],
+    "trap_contrast": "Do not confuse with 'surpass' (exceed).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-049",
+    "word": "surpass",
+    "pos": "verb",
+    "definition": "to exceed or be greater than",
+    "sat_context": "Solar capacity installed in the past three years is projected to surpass all installations from the previous decade.",
+    "synonyms": ["exceed", "outstrip", "eclipse"],
+    "trap_contrast": "Positive exceeding/outperforming, unlike 'suppress' (hold down).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-050",
+    "word": "eclipse",
+    "pos": "verb",
+    "definition": "to overshadow or surpass in importance, popularity, or scale",
+    "sat_context": "By 1920, silent feature films had eclipsed short nickelodeon reels in box-office revenue.",
+    "synonyms": ["overshadow", "outshine", "surpass"],
+    "trap_contrast": "In SAT prose, 'eclipse' almost always carries the figurative meaning 'overshadow/surpass'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-051",
+    "word": "indispensable",
+    "pos": "adjective",
+    "definition": "absolutely necessary; impossible to do without",
+    "sat_context": "Pollinating insects remain indispensable to the reproduction of most orchard fruit crops.",
+    "synonyms": ["essential", "vital", "crucial"],
+    "trap_contrast": "Watch the 'in-' prefix: dispensable = optional, indispensable = essential.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-052",
+    "word": "superfluous",
+    "pos": "adjective",
+    "definition": "unnecessary, especially through being more than enough",
+    "sat_context": "Editing out superfluous adjectives sharpened the essay's opening argument.",
+    "synonyms": ["redundant", "excessive", "extraneous"],
+    "trap_contrast": "Do not mistake 'super-' for 'superior' or 'essential'—superfluous means unnecessary extra.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-053",
+    "word": "extraneous",
+    "pos": "adjective",
+    "definition": "irrelevant or unrelated to the subject being dealt with",
+    "sat_context": "By filtering out extraneous acoustic noise, the algorithm isolated faint whale vocalizations.",
+    "synonyms": ["irrelevant", "peripheral", "unessential"],
+    "trap_contrast": "Means outside/irrelevant, NOT 'extraordinary' or 'indispensable'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-054",
+    "word": "pivotal",
+    "pos": "adjective",
+    "definition": "of crucial importance in relation to the development or success of something",
+    "sat_context": "Rosalind Franklin's X-ray diffraction images played a pivotal role in determining DNA's helical geometry.",
+    "synonyms": ["central", "decisive", "critical"],
+    "trap_contrast": "Opposite of 'peripheral' or 'trivial'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-055",
+    "word": "peripheral",
+    "pos": "adjective",
+    "definition": "of secondary or minor importance; on the outer edge",
+    "sat_context": "Once viewed as peripheral to the main narrative, the merchant diaries proved central to reconstructing trade routes.",
+    "synonyms": ["marginal", "incidental", "tangential"],
+    "trap_contrast": "Antonym of 'pivotal' or 'central'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-056",
+    "word": "lucid",
+    "pos": "adjective",
+    "definition": "expressed clearly; easy to understand",
+    "sat_context": "Her textbook is prized for its lucid explanations of quantum tunneling without sacrificing mathematical rigor.",
+    "synonyms": ["clear", "intelligible", "coherent"],
+    "trap_contrast": "Do not confuse with 'lurid' (shocking/vivid in a harsh way).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-057",
+    "word": "esoteric",
+    "pos": "adjective",
+    "definition": "intended for or likely to be understood by only a small group with specialized knowledge",
+    "sat_context": "What began as an esoteric debate among number theorists became foundational to modern internet encryption.",
+    "synonyms": ["arcane", "obscure", "abstruse"],
+    "trap_contrast": "Opposite of 'accessible' or 'mainstream'; implies specialized difficulty, not falsity.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-058",
+    "word": "accessible",
+    "pos": "adjective",
+    "definition": "easy to understand, reach, or enter",
+    "sat_context": "Museums increasingly pair technical artifacts with accessible audio guides for general visitors.",
+    "synonyms": ["approachable", "comprehensible", "clear"],
+    "trap_contrast": "Often paired against 'esoteric' or 'opaque' in SAT Craft & Structure passages.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-059",
+    "word": "opaque",
+    "pos": "adjective",
+    "definition": "not transparent; difficult to understand or interpret",
+    "sat_context": "Critics faulted the agency's opaque pricing formula, which offered consumers no way to verify rate hikes.",
+    "synonyms": ["impenetrable", "cryptic", "murky"],
+    "trap_contrast": "Figuratively means unclear/hard to understand, opposite of 'transparent' or 'lucid'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-060",
+    "word": "candid",
+    "pos": "adjective",
+    "definition": "truthful and straightforward; frank",
+    "sat_context": "In a candid memoir, the architect acknowledged structural miscalculations in her earliest bridges.",
+    "synonyms": ["frank", "forthright", "unvarnished"],
+    "trap_contrast": "Means honest/direct, NOT 'cautious' or 'deceptive'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-061",
+    "word": "reticent",
+    "pos": "adjective",
+    "definition": "not revealing one's thoughts or feelings readily; reserved",
+    "sat_context": "Although eloquent in her novels, the author remained famously reticent during press interviews.",
+    "synonyms": ["reserved", "taciturn", "guarded"],
+    "trap_contrast": "Do not confuse with 'reluctant' (unwilling in general); reticent specifically means quiet/reserved about speaking.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-062",
+    "word": "eloquent",
+    "pos": "adjective",
+    "definition": "fluent, persuasive, and expressive in speaking or writing",
+    "sat_context": "The botanist delivered an eloquent defense of seed banks that persuaded skeptics on the appropriations board.",
+    "synonyms": ["articulate", "persuasive", "expressive"],
+    "trap_contrast": "Contrasts with 'inarticulate' or 'halting'; not merely 'talkative'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-063",
+    "word": "complacent",
+    "pos": "adjective",
+    "definition": "showing smug or uncritical satisfaction with oneself or one's achievements",
+    "sat_context": "Early vaccination success made health officials complacent, slowing surveillance before the winter surge.",
+    "synonyms": ["self-satisfied", "smug", "unconcerned"],
+    "trap_contrast": "NEVER confuse with 'compliant' (obedient) or 'complimentary' (praising/free).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-064",
+    "word": "compliant",
+    "pos": "adjective",
+    "definition": "inclined to agree with others or obey rules, especially to an excessive degree",
+    "sat_context": "All refurbished laboratories must be fully compliant with updated ventilation standards before reopening.",
+    "synonyms": ["conforming", "obedient", "deferential"],
+    "trap_contrast": "Means rule-following/yielding, NOT 'complaining' or 'complacent'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-065",
+    "word": "resilient",
+    "pos": "adjective",
+    "definition": "able to withstand or recover quickly from difficult conditions",
+    "sat_context": "Mangrove root networks form resilient coastal barriers that regenerate rapidly after tropical cyclones.",
+    "synonyms": ["adaptable", "hardy", "buoyant"],
+    "trap_contrast": "Implies recovery and adaptability, NOT rigidity ('rigid' systems often snap).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-066",
+    "word": "tenuous",
+    "pos": "adjective",
+    "definition": "very weak, slight, or insubstantial",
+    "sat_context": "Because the carbon dates spanned two centuries, the link between the droughts and migration remained tenuous.",
+    "synonyms": ["flimsy", "fragile", "weak"],
+    "trap_contrast": "Do not confuse with 'tenacious' (persistent/stubbornly strong) — they are near opposites!",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-067",
+    "word": "tenacious",
+    "pos": "adjective",
+    "definition": "tending to keep a firm hold of something; persistent and determined",
+    "sat_context": "Through tenacious archival digging, the historian located three missing court transcripts in municipal basements.",
+    "synonyms": ["persistent", "steadfast", "dogged"],
+    "trap_contrast": "Opposite of 'tenuous' (weak); tenacity implies persistence.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-068",
+    "word": "ubiquity",
+    "pos": "noun",
+    "definition": "the fact of appearing everywhere or of being very common",
+    "sat_context": "The ubiquity of smartphone cameras has transformed how citizens document extreme weather events.",
+    "synonyms": ["pervasiveness", "prevalence", "omnipresence"],
+    "trap_contrast": "Opposite of 'rarity' or 'scarcity'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-069",
+    "word": "scarcity",
+    "pos": "noun",
+    "definition": "the state of being scarce or in short supply; shortage",
+    "sat_context": "A prolonged scarcity of cobalt prompted battery chemists to develop iron-phosphate cathodes.",
+    "synonyms": ["dearth", "shortage", "paucity"],
+    "trap_contrast": "Opposite of 'abundance' or 'surfeit'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-070",
+    "word": "paucity",
+    "pos": "noun",
+    "definition": "the presence of something only in small or insufficient quantities",
+    "sat_context": "Given the paucity of preserved soft tissue in fossils, paleobiologists infer muscle layout from bone scars.",
+    "synonyms": ["scarcity", "dearth", "shortage"],
+    "trap_contrast": "Means scarcity/lack, NOT 'abundance' or 'pause'.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-071",
+    "word": "abundance",
+    "pos": "noun",
+    "definition": "a very large quantity of something",
+    "sat_context": "An abundance of nutrient runoff can trigger algal blooms that deplete dissolved oxygen.",
+    "synonyms": ["profusion", "plenty", "surplus"],
+    "trap_contrast": "Antonym of 'paucity' and 'dearth'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-072",
+    "word": "precipitate",
+    "pos": "verb",
+    "definition": "to cause an event or situation, typically a sudden or undesirable one, to happen unexpectedly",
+    "sat_context": "A sharp drop in grain harvests helped precipitate regional price spikes across port cities.",
+    "synonyms": ["trigger", "spark", "hasten"],
+    "trap_contrast": "As a verb in SAT RW, means 'trigger suddenly'; as an adjective, means 'rash/hasty'.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-073",
+    "word": "forestall",
+    "pos": "verb",
+    "definition": "to prevent or obstruct by taking advance action",
+    "sat_context": "Routine dam inspections are designed to forestall structural failures before spring snowmelt.",
+    "synonyms": ["preempt", "avert", "stave off"],
+    "trap_contrast": "Does NOT mean 'stall/delay indefinitely'—it means prevent in advance.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-074",
+    "word": "reconcile",
+    "pos": "verb",
+    "definition": "to restore friendly relations between, or to make two apparently incompatible things consistent",
+    "sat_context": "Quantum gravity theorists seek to reconcile general relativity with the standard model of particle physics.",
+    "synonyms": ["harmonize", "resolve", "bridge"],
+    "trap_contrast": "In SAT science/humanities texts, 'reconcile' usually means resolving an apparent contradiction between two ideas or datasets.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-075",
+    "word": "diverge",
+    "pos": "verb",
+    "definition": "to separate from another route or differ markedly in opinion or trajectory",
+    "sat_context": "Although the two species share a recent ancestor, their foraging habits diverge sharply in adulthood.",
+    "synonyms": ["differ", "branch", "deviate"],
+    "trap_contrast": "Antonym of 'converge' (come together).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-076",
+    "word": "converge",
+    "pos": "verb",
+    "definition": "to tend to meet at a point or arrive at the same conclusion",
+    "sat_context": "Multiple independent dating methods converge on an age of roughly 14,000 years for the hearth layer.",
+    "synonyms": ["coalesce", "align", "meet"],
+    "trap_contrast": "Signals agreement among independent lines of evidence; opposite of 'diverge'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-077",
+    "word": "exemplify",
+    "pos": "verb",
+    "definition": "to be a typical or illustrative example of",
+    "sat_context": "The soaring glass atrium exemplifies mid-century civic optimism in postwar architecture.",
+    "synonyms": ["epitomize", "illustrate", "embody"],
+    "trap_contrast": "Means 'serve as an example of', NOT 'exempt' (excuse from).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-078",
+    "word": "venerate",
+    "pos": "verb",
+    "definition": "to regard with deep respect or reverence",
+    "sat_context": "Modernist sculptors did not merely venerate classical marble statues; they reinterpreted their proportions.",
+    "synonyms": ["revere", "esteem", "honor"],
+    "trap_contrast": "Opposite of 'disparage' or 'scorn'.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-079",
+    "word": "vindicate",
+    "pos": "verb",
+    "definition": "to clear someone or a theory of blame, suspicion, or doubt with new proof",
+    "sat_context": "Deep-sea hydrothermal discoveries vindicated geologists who had proposed chemosynthetic ecosystems decades earlier.",
+    "synonyms": ["exonerate", "justify", "confirm"],
+    "trap_contrast": "Means 'prove right after doubt', NOT 'revenge' (which is 'avenge' / 'vindictive').",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-080",
+    "word": "scrupulous",
+    "pos": "adjective",
+    "definition": "diligent, thorough, and extremely attentive to details or moral integrity",
+    "sat_context": "The audit demanded scrupulous record-keeping for every sample transferred between regional laboratories.",
+    "synonyms": ["meticulous", "conscientious", "exacting"],
+    "trap_contrast": "Positive diligence; opposite of 'unscrupulous' or 'negligent'.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-081",
+    "word": "indifferent",
+    "pos": "adjective",
+    "definition": "having no particular interest or sympathy; unconcerned",
+    "sat_context": "Far from being indifferent to local craft traditions, the modernist potter studied rural kiln glazes for years.",
+    "synonyms": ["apathetic", "unconcerned", "detached"],
+    "trap_contrast": "Indifferent = uncaring/apathetic; do NOT confuse with 'ambivalent' (conflicted) or 'disinterested' (unbiased).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-082",
+    "word": "benign",
+    "pos": "adjective",
+    "definition": "gentle and kindly; not harmful in effect",
+    "sat_context": "Although the algal pigment turns coastal water bright red, laboratory tests confirmed the strain is largely benign.",
+    "synonyms": ["harmless", "innocuous", "mild"],
+    "trap_contrast": "Opposite of 'malignant' or 'deleterious'; never means 'negligible' in size—it means non-harmful.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-083",
+    "word": "deleterious",
+    "pos": "adjective",
+    "definition": "causing harm or damage",
+    "sat_context": "Chronic sleep restriction has deleterious effects on working memory and reaction speed.",
+    "synonyms": ["harmful", "detrimental", "injurious"],
+    "trap_contrast": "Opposite of 'benign' or 'salutary'; does not mean 'delightful'.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-084",
+    "word": "salutary",
+    "pos": "adjective",
+    "definition": "producing good effects; beneficial, especially after an unwelcome experience",
+    "sat_context": "An early market correction had a salutary effect, prompting firms to curb reckless borrowing.",
+    "synonyms": ["beneficial", "wholesome", "remedial"],
+    "trap_contrast": "Means beneficial/healthful, NOT 'saluting' or 'solitary' (alone).",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-085",
+    "word": "epistolary",
+    "pos": "adjective",
+    "definition": "relating to letters or written in the form of correspondence",
+    "sat_context": "Mary Shelley's Frankenstein opens in an epistolary frame, using Robert Walton's letters to establish narrative distance.",
+    "synonyms": ["correspondence-based", "letter-form", "written"],
+    "trap_contrast": "Refers specifically to letters/correspondence, not 'ephemeral' (short-lived).",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-086",
+    "word": "disparage",
+    "pos": "verb",
+    "definition": "to regard or represent as being of little worth; to belittle",
+    "sat_context": "Later critics no longer disparage regional folk ballads as unsophisticated, praising their complex meter instead.",
+    "synonyms": ["belittle", "denigrate", "deprecate"],
+    "trap_contrast": "Opposite of 'extol' or 'venerate'; negative tone.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-087",
+    "word": "extol",
+    "pos": "verb",
+    "definition": "to praise enthusiastically",
+    "sat_context": "Nineteenth-century pamphlets extolled the steam locomotive as an emblem of civic progress.",
+    "synonyms": ["praise", "laud", "acclaim"],
+    "trap_contrast": "Direct antonym of 'disparage' or 'censure'.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-088",
+    "word": "censure",
+    "pos": "verb",
+    "definition": "to express severe disapproval of someone or something, especially formally",
+    "sat_context": "The professional society moved to censure researchers who fabricated clinical trial endpoints.",
+    "synonyms": ["reprimand", "condemn", "rebuke"],
+    "trap_contrast": "Do not confuse with 'censor' (remove/suppress speech or content).",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-089",
+    "word": "spurious",
+    "pos": "adjective",
+    "definition": "not being what it purports to be; false or fake",
+    "sat_context": "Statisticians warn against drawing policy conclusions from spurious correlations between unrelated time series.",
+    "synonyms": ["bogus", "false", "specious"],
+    "trap_contrast": "Means invalid/false, NOT 'spontaneous' or 'furious'.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-090",
+    "word": "specious",
+    "pos": "adjective",
+    "definition": "superficially plausible, but actually wrong or misleading",
+    "sat_context": "The advertisement relied on specious reasoning that confused correlation with medical causation.",
+    "synonyms": ["misleading", "fallacious", "plausible-sounding"],
+    "trap_contrast": "Does NOT mean 'spacious' (roomy) or 'special'; specious = deceptively plausible.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-091",
+    "word": "plausible",
+    "pos": "adjective",
+    "definition": "seeming reasonable, credible, or probable",
+    "sat_context": "Before deep-sea drilling, drifting icebergs offered a plausible explanation for erratic boulders on coastal plains.",
+    "synonyms": ["credible", "believable", "tenable"],
+    "trap_contrast": "Means believable/reasonable, NOT 'proven beyond doubt' (and not 'applaudable').",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-092",
+    "word": "tenable",
+    "pos": "adjective",
+    "definition": "able to be maintained or defended against attack or objection",
+    "sat_context": "Once the missing fossil links were discovered, the purely aquatic hypothesis was no longer tenable.",
+    "synonyms": ["defensible", "sustainable", "valid"],
+    "trap_contrast": "Means logically defensible, NOT 'tenant-occupied' or 'fragile' (tenuous).",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-093",
+    "word": "equivocal",
+    "pos": "adjective",
+    "definition": "open to more than one interpretation; uncertain or deliberately vague",
+    "sat_context": "Because the trial produced equivocal results across age brackets, regulators requested a larger follow-up cohort.",
+    "synonyms": ["ambiguous", "indefinite", "evasive"],
+    "trap_contrast": "Does NOT mean 'equal'; equivocal means two-voiced / ambiguous.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-094",
+    "word": "unequivocal",
+    "pos": "adjective",
+    "definition": "leaving no doubt; clear and unambiguous",
+    "sat_context": "Radioactive potassium-argon dating provided unequivocal evidence that the volcanic ash predated the stone tools.",
+    "synonyms": ["unambiguous", "decisive", "categorical"],
+    "trap_contrast": "Direct antonym of 'equivocal' and 'tentative'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-095",
+    "word": "innocuous",
+    "pos": "adjective",
+    "definition": "not harmful or offensive",
+    "sat_context": "What seemed like an innocuous software update unexpectedly disabled legacy printer drivers across campus.",
+    "synonyms": ["harmless", "benign", "inoffensive"],
+    "trap_contrast": "Antonym of 'noxious' or 'deleterious'; does not mean 'innovative'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-096",
+    "word": "pervasive",
+    "pos": "adjective",
+    "definition": "spreading widely throughout an area or group of people",
+    "sat_context": "Microplastic fibers have become so pervasive in ocean currents that researchers detect them even in abyssal trenches.",
+    "synonyms": ["widespread", "omnipresent", "rife"],
+    "trap_contrast": "Do not confuse with 'persuasive' (convincing); pervasive = spreading everywhere.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-097",
+    "word": "sporadic",
+    "pos": "adjective",
+    "definition": "occurring at irregular intervals or only in a few places; scattered",
+    "sat_context": "Before continuous satellite monitoring, meteorologists relied on sporadic shipboard barometer readings.",
+    "synonyms": ["intermittent", "occasional", "erratic"],
+    "trap_contrast": "Antonym of 'incessant' or 'pervasive'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-098",
+    "word": "incessant",
+    "pos": "adjective",
+    "definition": "continuing without pause or interruption",
+    "sat_context": "Incessant tidal currents along the strait prevent fine sediment from settling on the bedrock.",
+    "synonyms": ["unremitting", "ceaseless", "relentless"],
+    "trap_contrast": "Opposite of 'sporadic' or 'intermittent'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-099",
+    "word": "novel",
+    "pos": "adjective",
+    "definition": "new and unusual in an interesting or innovative way",
+    "sat_context": "Biochemists devised a novel folding algorithm that predicts protein shapes in minutes rather than months.",
+    "synonyms": ["innovative", "original", "unprecedented"],
+    "trap_contrast": "On the SAT, 'novel' as an adjective almost always means 'new/original', not a work of fiction.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-100",
+    "word": "orthodox",
+    "pos": "adjective",
+    "definition": "conforming to traditional, established, or widely accepted beliefs or practices",
+    "sat_context": "Her choreography broke with orthodox ballet geometry by emphasizing asymmetric weight shifts.",
+    "synonyms": ["conventional", "traditional", "canonical"],
+    "trap_contrast": "Antonym of 'novel' or 'unorthodox'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-101",
+    "word": "unorthodox",
+    "pos": "adjective",
+    "definition": "contrary to what is usual, traditional, or accepted",
+    "sat_context": "Using acoustic echoes rather than sonar pulses proved an unorthodox yet effective way to map cave chambers.",
+    "synonyms": ["unconventional", "nontraditional", "maverick"],
+    "trap_contrast": "Means unconventional, NOT necessarily 'wrong' or 'unsuccessful'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-102",
+    "word": "paradigm",
+    "pos": "noun",
+    "definition": "a typical example, pattern, or underlying conceptual model of something",
+    "sat_context": "The discovery of extremophile bacteria near deep-sea vents overturned the sunlight-only paradigm of primary production.",
+    "synonyms": ["framework", "archetype", "model"],
+    "trap_contrast": "Refers to an overarching model/framework, not a minor detail or contradiction ('paradox').",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-103",
+    "word": "precursor",
+    "pos": "noun",
+    "definition": "a person or thing that comes before another of the same kind; a forerunner",
+    "sat_context": "Nineteenth-century mechanical looms using punched cards served as a direct precursor to early programmable computers.",
+    "synonyms": ["forerunner", "antecedent", "harbinger"],
+    "trap_contrast": "Precursor comes BEFORE, not after ('successor').",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-104",
+    "word": "remnant",
+    "pos": "noun",
+    "definition": "a small remaining quantity or surviving trace of something",
+    "sat_context": "Isolated pockets of old-growth cedar on steep ridges are a remnant of once-continuous valley forests.",
+    "synonyms": ["vestige", "trace", "relic"],
+    "trap_contrast": "Refers to what survives from the past, NOT a future precursor.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-105",
+    "word": "catalyst",
+    "pos": "noun",
+    "definition": "a substance or event that speeds up a reaction or precipitates significant change",
+    "sat_context": "Completion of the transcontinental telegraph served as a catalyst for standardized national time zones.",
+    "synonyms": ["impetus", "spark", "stimulus"],
+    "trap_contrast": "Triggers or accelerates change; opposite of a 'deterrent' or 'obstacle'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-106",
+    "word": "detriment",
+    "pos": "noun",
+    "definition": "the state of being harmed or damaged; a disadvantage or loss",
+    "sat_context": "Prioritizing short-term crop yield to the detriment of soil organic matter eventually lowers farm productivity.",
+    "synonyms": ["harm", "damage", "disadvantage"],
+    "trap_contrast": "Always negative ('harm'); opposite of 'benefit' or 'boon'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-107",
+    "word": "parity",
+    "pos": "noun",
+    "definition": "the state or condition of being equal, especially regarding status, value, or pay",
+    "sat_context": "Grid parity occurs when solar electricity costs match or undercut conventional fossil-fuel generation.",
+    "synonyms": ["equality", "equivalence", "equilibrium"],
+    "trap_contrast": "Do not confuse with 'parody' (satirical imitation) or 'disparity' (inequality).",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-108",
+    "word": "disparity",
+    "pos": "noun",
+    "definition": "a great difference or inequality, especially one perceived as unfair",
+    "sat_context": "Sensor networks revealed a sharp disparity in summer canopy shade between adjacent municipal districts.",
+    "synonyms": ["inequality", "gap", "imbalance"],
+    "trap_contrast": "Antonym of 'parity' and 'uniformity'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-109",
+    "word": "synthesis",
+    "pos": "noun",
+    "definition": "the combination of separate ideas, elements, or substances to form a coherent whole",
+    "sat_context": "The treatise offers a compelling synthesis of classical economic theory and modern behavioral psychology.",
+    "synonyms": ["integration", "fusion", "amalgamation"],
+    "trap_contrast": "Means combining parts into a whole, opposite of 'analysis' (breaking apart) or 'dichotomy'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-110",
+    "word": "dichotomy",
+    "pos": "noun",
+    "definition": "a division or contrast between two things that are represented as opposed or entirely different",
+    "sat_context": "Ecologists increasingly reject a rigid dichotomy between pristine wilderness and human-managed landscapes.",
+    "synonyms": ["division", "polarity", "split"],
+    "trap_contrast": "Signals a sharp two-way split; SAT authors often challenge false dichotomies.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-111",
+    "word": "enigma",
+    "pos": "noun",
+    "definition": "a person or thing that is mysterious, puzzling, or difficult to understand",
+    "sat_context": "How monarch butterflies navigate thousands of miles to groves they have never visited remains a biological enigma.",
+    "synonyms": ["puzzle", "mystery", "conundrum"],
+    "trap_contrast": "Means mystery/puzzle, NOT 'stigma' (social disgrace).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-112",
+    "word": "propensity",
+    "pos": "noun",
+    "definition": "an inclination or natural tendency to behave in a particular way",
+    "sat_context": "Migratory songbirds exhibit a measurable propensity to orient toward magnetic north even inside windowless chambers.",
+    "synonyms": ["tendency", "proclivity", "predisposition"],
+    "trap_contrast": "Means tendency/inclination, NOT 'prosperity' (wealth).",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-113",
+    "word": "reciprocate",
+    "pos": "verb",
+    "definition": "to respond to a gesture, action, or feeling by making a corresponding one",
+    "sat_context": "Vampire bats that receive regurgitated blood during lean nights reliably reciprocate when roostmates later go hungry.",
+    "synonyms": ["return", "repay", "match"],
+    "trap_contrast": "Requires mutual back-and-forth exchange, not one-sided giving.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-114",
+    "word": "emulate",
+    "pos": "verb",
+    "definition": "to match or surpass a person or achievement, typically by imitation",
+    "sat_context": "Materials scientists aim to emulate the microscopic ridges of lotus leaves to engineer self-cleaning coatings.",
+    "synonyms": ["imitate", "mirror", "echo"],
+    "trap_contrast": "Means imitate/model after—do not confuse with 'eliminate' or 'simulate' (fake).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-115",
+    "word": "discredit",
+    "pos": "verb",
+    "definition": "to harm the reputation of or cause an idea or account to seem false",
+    "sat_context": "Subsequent sediment cores did not discredit the tsunami hypothesis; rather, they refined its estimated arrival date.",
+    "synonyms": ["refute", "undermine", "debunk"],
+    "trap_contrast": "Opposite of 'corroborate' or 'vindicate'.",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-116",
+    "word": "allude",
+    "pos": "verb",
+    "definition": "to suggest or call attention to indirectly; to hint at",
+    "sat_context": "The poet's opening stanza alludes to Greek maritime myths without naming Odysseus directly.",
+    "synonyms": ["hint", "reference", "imply"],
+    "trap_contrast": "Do not confuse with 'elude' (escape from) or 'delude' (deceive).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-117",
+    "word": "evoke",
+    "pos": "verb",
+    "definition": "to bring or recall a feeling, memory, or image to the conscious mind",
+    "sat_context": "The composer uses muted brass chords to evoke the stillness of a fogbound harbor.",
+    "synonyms": ["elicit", "conjure", "arouse"],
+    "trap_contrast": "Means call forth/summon emotionally or imaginatively, NOT 'revoke' (cancel).",
+    "tier": "high_frequency"
+  },
+  {
+    "id": "VOC-118",
+    "word": "temper",
+    "pos": "verb",
+    "definition": "to act as a neutralizing or moderating force on; to soften",
+    "sat_context": "Analysts tempered their enthusiasm for the battery prototype after learning about its rare-earth supply constraints.",
+    "synonyms": ["moderate", "soften", "cushion"],
+    "trap_contrast": "In SAT prose, the verb 'temper' means 'moderate/tone down', NOT 'lose one's temper'.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-119",
+    "word": "conflate",
+    "pos": "verb",
+    "definition": "to combine two or more distinct ideas, texts, or sets of information into one, often mistakenly",
+    "sat_context": "Careful historians warn readers not to conflate seasonal migration with permanent demographic collapse.",
+    "synonyms": ["merge", "blur", "confuse"],
+    "trap_contrast": "Usually signals an error of mixing up distinct concepts—do NOT confuse with 'inflate'.",
+    "tier": "challenge"
+  },
+  {
+    "id": "VOC-120",
+    "word": "extrapolate",
+    "pos": "verb",
+    "definition": "to extend the application of known trends or data to an unknown situation by assuming existing patterns continue",
+    "sat_context": "Researchers cautioned against extrapolating short-term lab toxicity results directly to wild coral ecosystems.",
+    "synonyms": ["project", "infer", "generalize"],
+    "trap_contrast": "Extending beyond observed data—distinct from 'interpolate' (estimating within observed bounds).",
+    "tier": "challenge"
+  }
+]

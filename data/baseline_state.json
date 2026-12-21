@@ -1,0 +1,283 @@
+{
+  "schema_version": 2,
+  "study_cohort": "sat-dec5-2026",
+  "timezone": "Asia/Kuala_Lumpur",
+  "target_score": 1430,
+  "target_range": "1400-1450+",
+  "bluebook_target_range": "1450-1500",
+  "bluebook_buffer_points": 50,
+  "target_rw": 710,
+  "target_math": 720,
+  "exam_date": "2026-12-05",
+  "daily_rhythm": {
+    "mode": "Performance-Adaptive + Natural Rhythm",
+    "hours_per_day": "5-6",
+    "morning_block": "11:00-14:30",
+    "afternoon_block": "17:30-21:30",
+    "late_flex_cutoff": "00:30",
+    "sleep_cutoff": "00:30",
+    "wake_target": "09:30-10:00",
+    "taper_sleep_shift": "Day 7 ~23:00 -> Day 8 ~22:00-22:30 for Dec 5 08:00 AM exam",
+    "adaptive_coach": {
+      "telemetry_sources": [
+        "data/study_coach.db",
+        "data/coach_snapshot.json"
+      ],
+      "tracked_skills_count": 29,
+      "difficulty_ladder_rule": "Hold each skill at Medium until >= 80% accuracy before pushing Hard sets",
+      "pacing_targets_sec": {
+        "RW": 71,
+        "Math": 95
+      }
+    }
+  },
+  "windows_bluebook_schedule": [
+    {
+      "test": "Official Bluebook Practice 5",
+      "day_index": 4,
+      "date": "2026-11-30",
+      "start_time": "11:30"
+    },
+    {
+      "test": "Official Bluebook Practice 6",
+      "day_index": 7,
+      "date": "2026-12-03",
+      "start_time": "11:00",
+      "bluebook_target_range": "1450-1500"
+    }
+  ],
+  "candidate_baseline": {
+    "candidate_name": "Basyirin Amsyar Basri",
+    "assessment": "Official College Board Bluebook SAT Practice 4",
+    "date": "2026-11-26",
+    "total": 1190,
+    "rw": 620,
+    "math": 570,
+    "rw_correct": 39,
+    "rw_total": 54,
+    "math_correct": 25,
+    "math_total": 44,
+    "fatigue_note": "Gave up on Math Module 2 Q19-Q20 due to noon sleepiness",
+    "domains": {
+      "Information and Ideas": {
+        "section": "RW",
+        "bars": 5,
+        "max_bars": 7,
+        "target_bars": 6,
+        "priority": "high",
+        "weight_pct": 26,
+        "question_range": "12-14"
+      },
+      "Expression of Ideas": {
+        "section": "RW",
+        "bars": 7,
+        "max_bars": 7,
+        "target_bars": 7,
+        "priority": "maintain",
+        "weight_pct": 20,
+        "question_range": "8-12"
+      },
+      "Craft and Structure": {
+        "section": "RW",
+        "bars": 7,
+        "max_bars": 7,
+        "target_bars": 7,
+        "priority": "maintain",
+        "weight_pct": 28,
+        "question_range": "13-15"
+      },
+      "Standard English Conventions": {
+        "section": "RW",
+        "bars": 3,
+        "max_bars": 7,
+        "target_bars": 7,
+        "priority": "critical",
+        "weight_pct": 26,
+        "question_range": "11-15"
+      },
+      "Algebra": {
+        "section": "Math",
+        "bars": 5,
+        "max_bars": 7,
+        "target_bars": 7,
+        "priority": "high",
+        "weight_pct": 35,
+        "question_range": "13-15"
+      },
+      "Advanced Math": {
+        "section": "Math",
+        "bars": 6,
+        "max_bars": 7,
+        "target_bars": 7,
+        "priority": "medium",
+        "weight_pct": 35,
+        "question_range": "13-15"
+      },
+      "Problem-Solving and Data Analysis": {
+        "section": "Math",
+        "bars": 4,
+        "max_bars": 7,
+        "target_bars": 6,
+        "priority": "critical",
+        "weight_pct": 15,
+        "question_range": "5-7"
+      },
+      "Geometry and Trigonometry": {
+        "section": "Math",
+        "bars": 4,
+        "max_bars": 7,
+        "target_bars": 6,
+        "priority": "critical",
+        "weight_pct": 15,
+        "question_range": "5-7"
+      }
+    }
+  },
+  "daily_plan": [
+    {
+      "day_index": 1,
+      "date": "2026-11-27",
+      "title": "Day 1: Practice 4 Miss Journal Autopsy & SAT Math Formula Core",
+      "bluebook_day": false,
+      "taper_day": false,
+      "morning_block": "08:00-11:30: Dissect EVERY missed, guessed, and slow RW (15+) & Math (19+) item from Baseline Practice 4 into the Miss Journal (Why Missed / Why Trap Tempted / Fixing Rule); 10-min break; concise SAT Math Formula Sheet review (discriminant, Vieta's, circles, triples, special right triangles) + 25 verification Qs (15 SEC + 10 Math).",
+      "afternoon_block": "14:30-17:00: Finish Practice 4 slow/guessed Miss Journal logging + Preppy AI distractor audit; Question Rush (2x 180s SEC + 1x 180s Math, ~20 Qs); Vocab FSRS-6 (Optional) 30 new cards (VOC-001..030); Fatigue Check-in; sleep cutoff 22:30.",
+      "focus_domains": [
+        "Standard English Conventions",
+        "Algebra",
+        "Advanced Math",
+        "Geometry and Trigonometry",
+        "Problem-Solving and Data Analysis",
+        "Information and Ideas"
+      ],
+      "target_questions": 60,
+      "miss_journal_task": "Dissect every missed, guessed, and slow RW & Math item from Baseline Practice 4 into Miss Journal (Why Missed / Why Trap Looked Tempting / Fixing Rule)."
+    },
+    {
+      "day_index": 2,
+      "date": "2026-11-28",
+      "title": "Day 2: RW SEC Mechanical Sprint & Desmos Algebra Power Moves",
+      "bluebook_day": false,
+      "taper_day": false,
+      "morning_block": "08:00-11:30: RW rapid grammar refresher (Jelly SAT Prep punctuation + Period=Semicolon, Odd Verb Out, Non-Essential Pairs, Modifier Front-Flip) + 25-30 Med/Hard SEC Qs (Boundaries & Form/Structure/Sense from 1,933 CB pool); 10-min break; Desmos power-moves & limitations drill (y=LHS/RHS split, systems, x1=[1..10], bracket regression, 10s mental-math boundary) + 20-25 Med/Hard Algebra Qs.",
+      "afternoon_block": "14:30-17:00: Log every Day 2 SEC & Algebra miss/slow item to Miss Journal; Question Rush (2x 180s SEC + 1x 180s Algebra, ~15 Qs); Vocab FSRS-6 (Optional) review + 30 new cards (VOC-031..060); Dynamic Rebalancing audit; sleep cutoff 22:30.",
+      "focus_domains": [
+        "Standard English Conventions",
+        "Algebra"
+      ],
+      "target_questions": 70,
+      "miss_journal_task": "Log every Day 2 SEC & Algebra miss or slow item (>71s RW / >95s Math) into Miss Journal with exact fixing rule."
+    },
+    {
+      "day_index": 3,
+      "date": "2026-11-29",
+      "title": "Day 3: Adaptive Coach Drills (Pre-Sunway Talk + Evening Block)",
+      "bluebook_day": false,
+      "taper_day": false,
+      "morning_block": "11:00-13:00: AI Coach adaptive prescription from data/study_coach.db & coach_snapshot.json (29 CB skills, holding <80% skills at Medium before Hard sets) — targeted SEC/PSDA & weak-skill Medium repair before 14:00-16:00 Prof. Po-Shen Loh Sunway talk.",
+      "afternoon_block": "17:30-21:30 (flex to 00:30): AI Coach adaptive Block 2 — Advanced Math / weak-skill ladder progression + Question Rush pacing + Miss Journal logging + Vocab FSRS-6 (Optional) review + 30 new cards (VOC-061..090) + prep Windows Bluebook Practice 5.",
+      "focus_domains": [
+        "Standard English Conventions",
+        "Problem-Solving and Data Analysis",
+        "Advanced Math",
+        "Expression of Ideas"
+      ],
+      "target_questions": 75,
+      "miss_journal_task": "Log every Day 3 miss or >71s RW / >95s Math slow item into Miss Journal with exact fixing rule before Practice 5."
+    },
+    {
+      "day_index": 4,
+      "date": "2026-11-30",
+      "title": "Day 4: Windows Bluebook Practice 5 (Checkpoint #1) & Triage",
+      "bluebook_day": true,
+      "taper_day": false,
+      "morning_block": "11:30-14:30: Short WiC/PSDA warm-up + WINDOWS BLUEBOOK PRACTICE 5 (Checkpoint #1) in one uninterrupted sitting under strict timing (external mouse, 10-min break, 45s bailout flag, Q15 micro-reset); record scores, 8 domain bars, and ~50-pt Bluebook buffer estimate.",
+      "afternoon_block": "17:00-21:00 (flex to 00:30): Practice 5 Miss Journal triage & review; Vocab FSRS-6 (Optional) review + final 30 new cards (VOC-091..120, full 120-word deck active); sync Practice 5 telemetry so AI Coach prescribes Days 5-6 weak-skill ladder.",
+      "focus_domains": [
+        "Craft and Structure",
+        "Problem-Solving and Data Analysis",
+        "Standard English Conventions",
+        "Information and Ideas",
+        "Algebra",
+        "Advanced Math",
+        "Geometry and Trigonometry",
+        "Expression of Ideas"
+      ],
+      "target_questions": 120,
+      "miss_journal_task": "Practice 5 Miss Journal triage of all missed, guessed, and slow items + AI Coach weak-skill prescription lock."
+    },
+    {
+      "day_index": 5,
+      "date": "2026-12-01",
+      "title": "Day 5: Adaptive Post-Practice-5 Weak-Skill Repair",
+      "bluebook_day": false,
+      "taper_day": false,
+      "morning_block": "11:30-14:30: Deep-review Practice 5 Miss Journal items + AI Coach Adaptive Weak-Skill Repair Block 1 (reading live study_coach.db + coach_snapshot.json across 29 CB skills; hold any skill <80% at Medium before unlocking Hard sets; pacing <=71s RW / <=95s Math).",
+      "afternoon_block": "17:30-21:30 (flex to 00:30): AI Coach Adaptive Weak-Skill Repair Block 2 (Geometry & Trig / Reading Strategy / weakest Practice 5 skills) + Question Rush Adaptive Mode + Vocab FSRS-6 (Optional) due review (>=90% retention, zero new cramming) + Miss Journal logging.",
+      "focus_domains": [
+        "Craft and Structure",
+        "Geometry and Trigonometry",
+        "Standard English Conventions",
+        "Problem-Solving and Data Analysis"
+      ],
+      "target_questions": 75,
+      "miss_journal_task": "Deep-review EVERY Practice 5 miss in Miss Journal and log all Day 5 adaptive repair misses."
+    },
+    {
+      "day_index": 6,
+      "date": "2026-12-02",
+      "title": "Day 6: Timed Mixed Hard Sets & Cold Re-Solve Days 1-4 Miss Journal",
+      "bluebook_day": false,
+      "taper_day": false,
+      "morning_block": "11:30-14:30: Timed Mixed Hard RW & Math sets prescribed from live coach_snapshot.json skills that cleared >=80% Medium (CoE/Inferences <=71s/Q + Mixed Hard Math <=95s/Q with 45s bailout flag & Q15 reset + Target-Expression/SPR checks).",
+      "afternoon_block": "17:30-21:30 (flex to 00:30): COLD RE-SOLVE ALL DAYS 1-4 MISS JOURNAL ITEMS via RECALLITHM Launch Cold Re-Solve Drill until verified Cold Resolved; Vocab FSRS-6 (Optional) lapsed/hard cards only; prep Windows Practice 6 + external mouse + room noise audio.",
+      "focus_domains": [
+        "Information and Ideas",
+        "Algebra",
+        "Advanced Math",
+        "Problem-Solving and Data Analysis",
+        "Geometry and Trigonometry"
+      ],
+      "target_questions": 60,
+      "miss_journal_task": "COLD RE-SOLVE EVERY unresolved Miss Journal item logged on Days 1-4 until verified fixed."
+    },
+    {
+      "day_index": 7,
+      "date": "2026-12-03",
+      "title": "Day 7: Windows Bluebook Practice 6 (Dress Rehearsal #2) & Early Wind-Down",
+      "bluebook_day": true,
+      "taper_day": false,
+      "morning_block": "11:00-14:00: WINDOWS BLUEBOOK PRACTICE 6 (Final Dress Rehearsal #2) under full realistic exam friction (desk, blank scrap paper, backup calculator, external mouse, no pauses/snacks outside 10-min break, room noise audio); target 1450-1500 w/ ~50-pt Bluebook buffer.",
+      "afternoon_block": "17:00-22:30: Practice 6 (1360 · 620 RW / 740 Math) completed! 100% of PT5 + PT6 Miss Journal items cleared + PT4 M2 recovery + Hard RW SEC/Boundaries & Hard Math M2 transfer drills before wind-down.",
+      "focus_domains": [
+        "Standard English Conventions",
+        "Information and Ideas",
+        "Algebra",
+        "Advanced Math",
+        "Problem-Solving and Data Analysis",
+        "Geometry and Trigonometry",
+        "Craft and Structure",
+        "Expression of Ideas"
+      ],
+      "target_questions": 98,
+      "miss_journal_task": "Practice 6 (1360) and Practice 5 (1280) Miss Journal queues 100% cleared; focus remaining pre-exam polish on Hard Boundaries and Craft & Structure."
+    },
+    {
+      "day_index": 8,
+      "date": "2026-12-04",
+      "title": "Day 8: Light Taper, Calm Miss Journal Skim & Early Sleep Shift",
+      "bluebook_day": false,
+      "taper_day": true,
+      "morning_block": "11:00-13:00: Light Taper & Sharp Rule Calibration (ZERO new practice tests, ZERO late-night cramming) — clear FSRS-due cards (PT4-M-M2-Q14, Q15, Q22), 1 short Hard Boundaries (;) vs (,) / however-placement + Words in Context touch-up, and skim Exam-Day Tips Desmos checklist; close study banks by 13:00.",
+      "afternoon_block": "15:00-16:30: Pack charged laptop (Bluebook updated) + power cord + EXTERNAL MOUSE + backup calculator + pencils + printed Admission Ticket + photo ID + snack/water + light sweater; 16:30 HARD STUDY CUTOFF; early sleep shift (~22:00-22:30) for Sat Dec 5 08:00 AM Official Exam.",
+      "focus_domains": [
+        "Standard English Conventions",
+        "Craft and Structure",
+        "Geometry and Trigonometry",
+        "Problem-Solving and Data Analysis"
+      ],
+      "target_questions": 15,
+      "miss_journal_task": "30-45 min calm skim of Miss Journal fixing rules and grammar/formula triggers only — zero new problem sets."
+    }
+  ]
+}

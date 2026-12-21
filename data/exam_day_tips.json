@@ -1,0 +1,362 @@
+{
+  "updated_at": "2026-11-27",
+  "exam_date": "2026-12-05",
+  "bluebook_buffer_points": 50,
+  "categories": [
+    {
+      "id": "rw-grammar",
+      "section": "RW",
+      "title": "Grammar Structural Shortcuts",
+      "subtitle": "Solve Standard English Conventions mechanically rather than reading for comprehension",
+      "tips": [
+        {
+          "title": "Period = Semicolon Twin Rule (Complex-List Exception)",
+          "source": "Penguin SAT Prep / Jelly SAT Prep / Strategic Test Prep",
+          "rule": "A period (.) and a semicolon (;) perform the exact same function between two independent clauses (ICs). If two choices differ only by '.' vs. ';', cancel both twins immediately—except when a semicolon separates items in a complex list that already contain internal commas.",
+          "trigger": "Answer choices alternate `word. Next`, `word; next`, `word, next`, and `word, FANBOYS next`.",
+          "example": "A) `...orbit. The probe...` vs. B) `...orbit; the probe...` -> cancel A & B together unless separating items like `Tokyo, Japan; Kuala Lumpur, Malaysia; and Seoul, South Korea`."
+        },
+        {
+          "title": "\"Odd Verb Out\" / \"He vs. They\" Trick",
+          "source": "Strategic Test Prep / Jelly SAT Prep / Penguin SAT Prep",
+          "rule": "Scan the 4 verb choices first: three plural vs. one singular (or vice versa) isolates the answer fast. Strip out prepositional phrases (`of...`, `in...`, `with...`) and nonessential clauses, then plug `he` (singular) or `they` (plural) before the verb.",
+          "trigger": "Answer choices change only singular/plural verb forms (`reveals / reveal`, `is / are`, `has / have`).",
+          "example": "\"The collection [of early lunar photos from three missions] ______ in the archive.\" -> \"The collection (he) remains\" -> singular `-s` verb."
+        },
+        {
+          "title": "Strip Non-Essential Clauses (2 Commas / 2 Dashes / Parentheses)",
+          "source": "Penguin SAT Prep / Strategic Test Prep",
+          "rule": "Mid-sentence non-essential clauses must open and close with matching marks: `, ... ,` OR `— ... —` OR `( ... )`. Never mix a comma with a dash. Delete the enclosed chunk to verify the remaining core forms a complete sentence; use zero punctuation for restrictive titles + names (`biologist Jane Doe`).",
+          "trigger": "Mid-sentence blank with `,`, `—`, or `(` appearing elsewhere in the sentence.",
+          "example": "\"The exoplanet—orbiting a red dwarf 40 light-years away—displays water vapor.\" Deleting the dashed aside leaves \"The exoplanet displays water vapor.\""
+        },
+        {
+          "title": "Modifier \"Front-Flip\" Check",
+          "source": "Jelly SAT Prep / Strategic Test Prep",
+          "rule": "After an introductory descriptive phrase + comma, the very first noun/pronoun immediately after the comma must be the logical doer. Mentally flip the opening phrase after that noun to spot nonsense or possessive traps (`scientist's notes` puts `notes` first, not `scientist`).",
+          "trigger": "Sentence opens with a participle/descriptive phrase followed by a comma before the blank.",
+          "example": "\"Having analyzed the core samples, ______\" -> Reject `...the report confirmed...` (reports cannot analyze); pick `...the geologists confirmed...`."
+        }
+      ]
+    },
+    {
+      "id": "rw-words-in-context",
+      "section": "RW",
+      "title": "Words in Context Protocol",
+      "subtitle": "Predict before peeking, match tone charge, and prove 3 choices wrong first",
+      "tips": [
+        {
+          "title": "Predict Before Peeking",
+          "source": "James Lu SAT / Penguin SAT Prep / The SAT Gamified",
+          "rule": "Ignore choices A–D on your first read. Find the passage's structural clue (definition, restatement, colon, or contrast pivot) and fill the blank with your own simple 1–2 word prediction before uncovering the options.",
+          "trigger": "\"Which choice completes the text with the most logical and precise word or phrase?\"",
+          "example": "\"Unlike her flamboyant predecessors, the architect favored ______ facades stripped of ornament.\" Predict `plain / modest` -> matches `austere`."
+        },
+        {
+          "title": "Positive / Negative / Neutral Charge Matching",
+          "source": "The SAT Gamified / Penguin SAT Prep",
+          "rule": "Label the blank `+` (positive), `-` (negative), or `0` (neutral/objective) from surrounding clues, then cross out every option with the wrong polarity before debating subtle definitions.",
+          "trigger": "Blank sits near explicit praise, critique, or negation (`did not ______`, `critics lauded`, `flawed`).",
+          "example": "\"The minor drift did not ______ the experiment's validity.\" (`not` + negative effect -> eliminate positive `bolster`; match `undermine`)."
+        },
+        {
+          "title": "Unfamiliar Word Protocol (Prove 3 Wrong + Roots)",
+          "source": "James Lu SAT / The SAT Gamified",
+          "rule": "Never pick an unfamiliar word because it sounds smart, and never skip it just because it is unknown. First test the words you know strictly against context: if 3 known words fail, choose the unknown 4th word. If 2+ are unknown, decode prefixes/roots (`anti-`, `bene-`, `mal-`, `eu-`, `circum-`, `ob-`, `-less`).",
+          "trigger": "One or more Tier-2 choices cannot be defined immediately.",
+          "example": "Choices `celebrate`, `replicate`, `conceal`, `obfuscate` for \"clouds ______ faint galaxies\": `ob-` (over/against) + `fusc` (dark) = make obscure (`obfuscate`)."
+        }
+      ]
+    },
+    {
+      "id": "rw-rhetorical-synthesis",
+      "section": "RW",
+      "title": "Rhetorical Synthesis Shortcut",
+      "subtitle": "Skip bullet notes first — match the exact goal first, fact-check second",
+      "tips": [
+        {
+          "title": "Skip Bullet Notes First -> Goal Match First, Fact-Check Second",
+          "source": "Jelly SAT Prep / Strategic Test Prep / FiveStudy",
+          "rule": "Do NOT read the bullet notes first! Jump straight to the prompt's exact goal (`\"The student wants to...\"`) and eliminate every choice that misses the required action, comparison, or audience. Only then verify the surviving choice against the bullets to confirm every detail/number is accurate.",
+          "trigger": "\"While researching a topic, a student has taken the following notes:\" + bullet list.",
+          "example": "Goal: \"contrast the nesting depths of Species A and B.\" Drop any choice mentioning only Species A or comparing diets; fact-check the surviving contrast against bullet numbers."
+        }
+      ]
+    },
+    {
+      "id": "rw-transitions",
+      "section": "RW",
+      "title": "Transitions & Rare Categories",
+      "subtitle": "Bucket relationships, cancel twin synonyms, and check rare intensifiers",
+      "tips": [
+        {
+          "title": "Categorize & Cancel Twins (4 Core Buckets)",
+          "source": "James Lu SAT / Jelly SAT Prep",
+          "rule": "Simplify the sentences before and after the blank and classify the link into 1) Continuation (`moreover, furthermore`), 2) Contrast (`however, nevertheless, conversely`), 3) Cause-Effect (`therefore, consequently, thus`), or 4) Illustration/Emphasis (`for example, indeed, in fact`). If two choices in the same bucket share identical function, cancel both twins.",
+          "trigger": "\"Which choice completes the text with the most logical transition?\"",
+          "example": "Sentence 1: Solar drops in winter. Sentence 2: Engineers add batteries. Link = Cause-Effect; `Moreover` vs. `Furthermore` cancel; select `Consequently`."
+        },
+        {
+          "title": "\"Rare Category\" Rule (`indeed`, `in fact`, `increasingly`, `sometimes`)",
+          "source": "James Lu SAT / Jelly SAT Prep",
+          "rule": "When standard buckets don't fit cleanly—or twins cancel out—inspect rare transitions (`indeed`/`in fact` = intensifies or proves prior claim; `increasingly` = trend over time; `specifically` = narrows scope; `sometimes` = limits frequency). Confirm Sentence 2 truly intensifies or narrows Sentence 1.",
+          "trigger": "Choices mix `indeed`, `in fact`, `increasingly`, or `sometimes` against two twin transitions.",
+          "example": "\"The enzyme is remarkably heat-stable. ______, it retains full activity at 95°C.\" -> `Indeed,` intensifies heat-stability with extreme evidence."
+        }
+      ]
+    },
+    {
+      "id": "rw-reading-strategy",
+      "section": "RW",
+      "title": "Reading Passage Execution Strategy",
+      "subtitle": "Question-stem first, mechanical-first order, pivot hunting, and trap-word radar",
+      "tips": [
+        {
+          "title": "Question-Stem First & Mechanical-First Module Order",
+          "source": "James Lu SAT / Strategic Test Prep",
+          "rule": "Read the question stem before the passage so you read with a specific target. Execute RW modules in Mechanical-First order: clear SEC, Transitions, and Synthesis rapidly (~30–45s each) to bank maximum minutes for dense Command of Evidence and Inference passages.",
+          "trigger": "Beginning of RW Module 1 or RW Module 2 (27 Qs / 32 min).",
+          "example": "Clearing ~13 mechanical items in ~10 minutes leaves ~22 full minutes for ~14 dense reading passages."
+        },
+        {
+          "title": "Word-by-Word Elimination / Anti-\"Idea Implantation\"",
+          "source": "Morrison Test Prep / Strategic Test Prep",
+          "rule": "Never argue FOR an answer choice; prove 3 choices WRONG word-by-word. Avoid \"idea implantation\" (reading a plausible choice first and twisting the passage to justify it). One wrong noun, verb, group, or timeframe invalidates the entire option.",
+          "trigger": "Two reading comprehension choices both feel reasonable.",
+          "example": "Choice says \"all medieval astronomers rejected Ptolemy\"; passage says \"several questioned specific epicycles\" -> `all` and `rejected` falsify the choice."
+        },
+        {
+          "title": "Target Pivot (`but / however / yet`) & Final Sentence",
+          "source": "James Lu SAT / Strategic Test Prep",
+          "rule": "Passages often start with background or an older view before pivoting with `but`, `however`, `yet`, `although`, or `instead`. The author's main claim and inference anchor almost always sit right after the pivot and in the final 1–2 sentences.",
+          "trigger": "Central Ideas, Text Structure & Purpose, or Inferences passage with a mid-text contrast word.",
+          "example": "Sentences 1–2 summarize an old model; Sentence 3 begins \"However, isotopic assays show...\" -> focus heavily from Sentence 3 onward."
+        },
+        {
+          "title": "Cross-Text Connections Shortcut (Last Sentence T1 + First Sentence T2)",
+          "source": "Strategic Test Prep / James Lu SAT",
+          "rule": "Condense Text 1's claim (especially its final sentence) into 5 words, then read Text 2 (watching its opening sentence and pivot) to tag whether Text 2 agrees, disagrees, qualifies, or explains why Text 1 occurs before reading choices A–D.",
+          "trigger": "Dual-text question asking how Author/Text 2 would respond to Text 1.",
+          "example": "Text 1 ends \"shade drives cooling.\" Text 2 opens \"While shade helps, Lee overlooks evapotranspiration...\" -> Text 2 qualifies Text 1 with an added factor."
+        },
+        {
+          "title": "Trap-Word Radar (Absolutes, Unsupported `-ly` Adverbs, Poetry)",
+          "source": "Morrison Test Prep / The SAT Gamified",
+          "rule": "Immediately audit choices containing absolutes (`always, never, solely, completely`) or unsupported `-ly` degree adverbs (`significantly, minimally, primarily`) unless explicitly quantified in text/data. On poetry/fiction, reject overly literal readings of metaphor or unstated melodrama.",
+          "trigger": "Reading choices using strong quantifiers, degree adverbs, or literary verse excerpts.",
+          "example": "Table changes from 52% to 54%; eliminate any choice claiming numbers \"dramatically surged\" or \"solely reflected...\"."
+        },
+        {
+          "title": "Sentence Chunking & Initials (\"C\" + 5-Word Caveman Summary)",
+          "source": "The SAT Gamified / Morrison Test Prep",
+          "rule": "Stop after every 1–2 dense sentences and write/think a <=5-word caveman summary. Replace multi-syllable species, chemicals, or researcher names with single initials (`A`, `B`, `C`) to track relationships without jargon overload.",
+          "trigger": "Dense biology, chemistry, or multi-researcher passages where lines blur together.",
+          "example": "\"Alvarez and Kovacs tested Compound X on Archaeopteryx...\" -> chunk as \"A & K tested C on Ar -> increased Y.\""
+        }
+      ]
+    },
+    {
+      "id": "math-desmos",
+      "section": "Math",
+      "title": "Desmos Core & Regression Power Moves",
+      "subtitle": "Exploit regressions (~), y=LHS/RHS splits, bracket systems, and an external mouse",
+      "tips": [
+        {
+          "title": "Left-vs-Right Split (y = LHS, y = RHS — Bluebook Caveat)",
+          "source": "LearnSATMath / Tutorllini Test Prep",
+          "rule": "Rewrite any single-variable equation using `x` and plot \\(y = \\text{LHS}\\) and \\(y = \\text{RHS}\\), then click intersection `x`-values. Restricted Bluebook Desmos suppresses or breaks vertical-line plotting on certain direct `LHS = RHS` inputs, whereas the two-curve `y =` split always graphs cleanly and rejects extraneous radical roots.",
+          "trigger": "Single-variable equation with radicals, fractions, exponentials, or absolute values.",
+          "example": "Solve \\(\\sqrt{3x+10} = x+2\\): plot `y = sqrt(3x+10)` and `y = x+2` -> intersection `(2, 4)` gives `x = 2` (extraneous `-3` excluded)."
+        },
+        {
+          "title": "Systems Without Rearranging",
+          "source": "LearnSATMath / James Lu SAT",
+          "rule": "Type linear or nonlinear systems exactly as printed without isolating `y`, then click the grey intersection dot `(x, y)` and verify whether the prompt wants `x`, `y`, or a combination.",
+          "trigger": "Any two-equation system in `x` and `y`.",
+          "example": "Type `3.5x + 2y = 19` and `y = x^2 - 4x + 1` directly -> click intersection coordinates in seconds."
+        },
+        {
+          "title": "Visual Number-of-Solutions Check",
+          "source": "Tutorllini Test Prep / Penguin SAT Prep",
+          "rule": "Plot both equations and count intersections visually: 0 crossings = no real solutions; 1 tangent point = 1 solution; 2 crossings = 2 solutions; overlapping curves = infinitely many solutions.",
+          "trigger": "\"How many real solutions does the given system/equation have?\"",
+          "example": "Graph `y = x^2 + 4` and `y = 2x - 1` -> disjoint curves -> 0 real solutions immediately."
+        },
+        {
+          "title": "Raw Circle Equations (midpoint & distance)",
+          "source": "LearnSATMath / Tutorllini Test Prep",
+          "rule": "Plot expanded circles raw (`x^2 + y^2 - 8x + 6y - 11 = 0`) without completing the square; click top/bottom dots for center and radius. Given diameter endpoints `p1` and `p2`, compute `midpoint(p1, p2)` for center `(h, k)` and `distance(p1, p2)/2` for radius `r`.",
+          "trigger": "Expanded circle equation, diameter endpoints, or inside/on/outside point check.",
+          "example": "`p1 = (-2, 5)`, `p2 = (6, -1)` -> `midpoint(p1, p2) = (2, 2)`, `distance(p1, p2)/2 = 5` -> \\((x-2)^2+(y-2)^2=25\\)."
+        },
+        {
+          "title": "Table Regression (Ctrl+Alt+T, Linear / Quadratic / Exponential)",
+          "source": "Tutorllini Test Prep / LearnSATMath",
+          "rule": "Press `Ctrl+Alt+T` to add a table (`x1`, `y1`) and fit with `~`: Linear \\(y_1 \\sim m x_1 + b\\), Quadratic \\(y_1 \\sim a x_1^2 + b x_1 + c\\) or vertex \\(y_1 \\sim a(x_1 - h)^2 + k\\), Exponential \\(y_1 \\sim a b^{x_1}\\). Confirm \\(R^2 = 1\\) on exact models.",
+          "trigger": "Table of points, 2–3 ordered pairs, or best-fit / equation parameter questions.",
+          "example": "Points `(1,10), (3,2), (6,20)` -> `y_1 ~ a*(x_1 - h)^2 + k` yields `a = 2, h = 3, k = 2` directly."
+        },
+        {
+          "title": "x_1 = [1...10] Universal Constant Trick",
+          "source": "James Lu SAT / LearnSATMath / Penguin SAT Prep",
+          "rule": "For \"true for all `x`\" polynomial or rational identities with unknown constants `a, b, c, k`, enter `x_1 = [1...10]` (use `[2...11]` if `1` creates a zero denominator) and run `LHS(x_1) ~ RHS(x_1)`. Verify sign conditions (`k > 0`) if a parameter appears squared.",
+          "trigger": "Equivalent expressions or identities true for all values of `x` with unknown constants.",
+          "example": "`x_1 = [2...10]`, then `(14*x_1 + 5)/(2*x_1 - 1) ~ a + b/(2*x_1 - 1)` outputs `a = 7, b = 12`."
+        },
+        {
+          "title": "Bracket Regression (`[2x_1+3y_1, x_1-y_1] ~ [12, 4]`)",
+          "source": "LearnSATMath / Tutorllini Test Prep",
+          "rule": "Solve multi-equation or multi-condition systems algebraically inside Desmos by bundling LHS and RHS expressions inside parallel brackets `[...] ~ [...]` using dummy subscript variables (`x_1, y_1` or `a_1, b_1`).",
+          "trigger": "Two-variable systems or two function constraints (`f(2)=5`, `f(4)=17`) when zooming feels slow.",
+          "example": "`[2*x_1 + 3*y_1, x_1 - y_1] ~ [12, 4]` solves directly to `x_1 = 4.8, y_1 = 0.8` without clicking."
+        },
+        {
+          "title": "Sliders for Tangency / No-Solution (Avoid 0 and 1)",
+          "source": "Tutorllini Test Prep / Penguin SAT Prep",
+          "rule": "Use safe slider letters (`a, b, c, k, m`, never `x, y, e, r`) to visualize parallel (0 solutions) or tangent (1 solution) curves. When testing equivalent expressions with sliders (`a = 1.73, b = 2.41`), never choose `0` or `1`, which trigger false equality matches.",
+          "trigger": "Parameter `k` causing 0 or 1 solutions, or multi-variable equivalent expressions.",
+          "example": "`y = 2x^2 + k*x + 8` -> drag slider `k` until parabola touches x-axis (`k = 8` or `-8`)."
+        },
+        {
+          "title": "Direct Function Notation f(x) & Shifts",
+          "source": "LearnSATMath / James Lu SAT",
+          "rule": "Define `f(x) = ...` and directly evaluate `f(4)`, compose `f(g(x))`, or graph shifted forms like `y = f(x - 3) + 2` without expanding polynomials by hand.",
+          "trigger": "Function translations, compositions, or vertical/horizontal shifts.",
+          "example": "`f(x) = x^2 - 4x + 7`, next line `g(x) = f(x - 2) + 5` -> click vertex of `g(x)` immediately."
+        },
+        {
+          "title": "Table Evaluation for Answer Choices",
+          "source": "Penguin SAT Prep / Tutorllini Test Prep",
+          "rule": "Put prompt `x` inputs into table column `x_1`, define candidate choice `f(x)`, and add column header `f(x_1)` to evaluate every table entry simultaneously.",
+          "trigger": "Matching a data table to 4 equation options or matching an equation to 4 tables.",
+          "example": "`x_1 = [0, 1, 2]`, `f(x) = 3*2^x - 1` -> column `f(x_1)` prints `2, 5, 11`."
+        },
+        {
+          "title": "Built-In Stats & Geometry (`mean`, `median`, `stdev`, `distance`, `midpoint`)",
+          "source": "LearnSATMath / James Lu SAT",
+          "rule": "Store data lists in capital letters (`L = [...]`) and call `mean(L)`, `median(L)`, `stdev(L)`, `total(L)`, or `boxplot(L)`. For frequency tables (`x_1`, `f_1`), compute weighted mean as `total(x_1 * f_1) / total(f_1)`. Use `distance` and `midpoint` for coordinate geometry.",
+          "trigger": "Distribution comparisons (mean/median/SD) or coordinate distance/midpoint questions.",
+          "example": "`L = [4, 7, 7, 10, 12]`, `M = [2, 7, 7, 7, 17]` -> instant comparison of `stdev(L)` vs `stdev(M)`."
+        },
+        {
+          "title": "Test-Day Hardware Rule: Bring an External Mouse",
+          "source": "James Lu SAT / LearnSATMath",
+          "rule": "Bring an external wired or wireless mouse on exam day (explicitly allowed by College Board). Scroll-wheel zooming and crisp clicking on Desmos grey intersection dots, sliders, and RW highlighters save 2–4 minutes vs. a laptop trackpad.",
+          "trigger": "Day 7 Bluebook Practice 6 dress rehearsal + Day 8 packlist + Dec 5 Exam Day.",
+          "example": "Zooming out to an intersection at `(120, 480)` and clicking the exact dot takes 2s with a scroll mouse vs. 12s on a trackpad."
+        }
+      ]
+    },
+    {
+      "id": "math-mental-antitrap",
+      "section": "Math",
+      "title": "Non-Desmos Mental Speed & Anti-Trap Habits",
+      "subtitle": "Know the 10-second mental boundary, target expression checks, and 45s bailout flags",
+      "tips": [
+        {
+          "title": "10-Second Mental-Math Boundary (When NOT to Use Desmos)",
+          "source": "Scalar Learning / LearnSATMath",
+          "rule": "Opening and typing into Desmos costs 12–20s per item. If paper/mental algebra takes <= 10 seconds (1-step linear equations, integer 2-point slopes, evaluating `f(3)`, complementary trig \\(\\sin x = \\cos(90^\\circ - x)\\)), solve mentally and skip Desmos.",
+          "trigger": "Short 1-line equation, integer slope, or simple angle relationship.",
+          "example": "\\(4x - 9 = 23 \\implies 4x = 32 \\implies x = 8\\) in 3 seconds mentally vs. 18 seconds in Desmos."
+        },
+        {
+          "title": "Vieta's Formulas (-b/a, c/a)",
+          "source": "LearnSATMath / Scalar Learning",
+          "rule": "For \\(ax^2 + bx + c = 0\\), sum of solutions is \\(-\\frac{b}{a}\\) and product of solutions is \\(\\frac{c}{a}\\) (axis of symmetry is \\(-\\frac{b}{2a}\\)). Never graph or factor just to add or multiply roots.",
+          "trigger": "\"What is the sum (or product) of the solutions to ...?\"",
+          "example": "For \\(3x^2 - 15x + 7 = 0\\), sum \\(= -\\frac{-15}{3} = 5\\), product \\(= \\frac{7}{3}\\) in 3 seconds."
+        },
+        {
+          "title": "Discriminant Shortcut (b^2 - 4ac)",
+          "source": "Tutorllini Test Prep / Paradox Board",
+          "rule": "Arrange into \\(ax^2 + bx + c = 0\\) and evaluate \\(D = b^2 - 4ac\\): \\(D > 0\\) gives 2 real solutions, \\(D = 0\\) gives 1 real solution, \\(D < 0\\) gives 0 real solutions.",
+          "trigger": "Quadratic or parabola-line system asking for 0, 1, or 2 solutions with constant `k` or `c`.",
+          "example": "\\(2x^2 + kx + 8 = 0\\) has 1 solution \\(\\implies k^2 - 4(2)(8) = 0 \\implies k = \\pm 8\\)."
+        },
+        {
+          "title": "Plug In Numbers (x = 2 or 3, Never 0/1) & Backsolving (B/C First)",
+          "source": "Scalar Learning / Anna's Universe",
+          "rule": "When answer choices contain variables, plug in concrete small numbers like `x = 2` or `3` (never `0` or `1`). When answer choices are ordered numbers on an awkward word problem, backsolve starting with Choice B or C to eliminate half the options in one test.",
+          "trigger": "Variables inside options A–D, or ascending numeric options on a dense word problem.",
+          "example": "Price `p` after 20% discount -> test `p = 80` (original `100`) and match the choice outputting `100`."
+        },
+        {
+          "title": "Pythagorean Triples & Special Right Triangles",
+          "source": "Paradox Board / Scalar Learning",
+          "rule": "Spot `3-4-5`, `5-12-13`, `8-15-17`, and `7-24-25` (plus scaled multiples) and Special Right Triangles (\\(45\\text{-}45\\text{-}90\\): \\(s, s, s\\sqrt{2}\\); \\(30\\text{-}60\\text{-}90\\): \\(x, x\\sqrt{3}, 2x\\)) cold without running full \\(a^2+b^2=c^2\\) arithmetic.",
+          "trigger": "Right triangles, trig ratios like \\(\\cos A = \\frac{8}{17}\\), square diagonals, or equilateral heights.",
+          "example": "Hypotenuse `26`, leg `10` = \\(2 \\times (5\\text{-}12\\text{-}13)\\) -> missing leg is `24` instantly."
+        },
+        {
+          "title": "Circle the Target Expression (2x+1, x-y, k^2) Before Solving",
+          "source": "Anna's Universe / Tutorllini Test Prep",
+          "rule": "Trap Choice A almost always equals raw `x` when the question actually asks for `2x+1`, `x-y`, `k^2`, `diameter`, or `percent`. Underline or write the exact requested expression on scrap paper before opening Desmos or isolating `x`.",
+          "trigger": "Every Math question, especially systems, linear expressions, and circle geometry.",
+          "example": "Given \\(2x - 1 = 9\\), find \\(6x - 3\\): notice \\(3(2x-1) = 27\\) directly instead of answering `x = 5`."
+        },
+        {
+          "title": "Two-Pass Hard Module 2 Pacing (45-Second Bailout Flag on Q1–Q15)",
+          "source": "Paradox Board / Anna's Universe / Tutorllini Test Prep",
+          "rule": "Across 22 Math questions (35 min), enforce a strict 45-second bailout on Pass 1 (`Q1–Q15`): if not clearly midway to the answer by 0:45, enter your best estimate, Mark for Review, and advance. Bank >= 18–20 minutes for Hard M2 `Q16–Q22` and execute a 15s micro-reset at Q15.",
+          "trigger": "Any Math item in `Q1–Q15` stalling past 45 seconds.",
+          "example": "Flag a dense Q11 word problem at 0:45, bank Q12–Q18 fast, reset at Q15, and return fresh in Pass 2."
+        }
+      ]
+    }
+  ],
+  "youtube_resources": [
+    {
+      "title": "How to Study for the SAT in 1 - 2 Weeks",
+      "creator": "Strategic Test Prep",
+      "section": "General",
+      "url": "https://www.youtube.com/watch?v=fPWCn5OCe0s",
+      "focus": "1–2 week high-ROI cram structure, prioritization, and daily study discipline"
+    },
+    {
+      "title": "How to Save Your SAT Score in 7 Days",
+      "creator": "The SAT Gamified",
+      "section": "General",
+      "url": "https://www.youtube.com/watch?v=xCJO4fSlYcQ",
+      "focus": "7-day error-log triage, eliminating careless mistakes, and targeted score recovery"
+    },
+    {
+      "title": "\"just do more practice problems bro.\"",
+      "creator": "John H Test Prep",
+      "section": "General",
+      "url": "https://www.youtube.com/watch?v=SbYPTmlzEz8",
+      "focus": "Why blind question grinding stalls without Miss Journal dissection and cold re-solves"
+    },
+    {
+      "title": "How to Study for the SAT in Just One Week 📅 | #SAT",
+      "creator": "Target Test Prep SAT",
+      "section": "General",
+      "url": "https://www.youtube.com/watch?v=HCQ93WbsclM",
+      "focus": "One-week score-stabilization blueprint and balanced RW + Math execution"
+    },
+    {
+      "title": "if you have 6 days before the SAT, please watch this video.",
+      "creator": "John H Test Prep",
+      "section": "General",
+      "url": "https://www.youtube.com/watch?v=pcfcEAecQhM",
+      "focus": "Final 6-day Desmos regression tricks, Bluebook simulation friction, and mental pacing"
+    },
+    {
+      "title": "7 Day SAT Reading and Writing Study Plan (last minute resources, time management, and strategies!)",
+      "creator": "Homeschool Through High School",
+      "section": "RW",
+      "url": "https://www.youtube.com/watch?v=bM089hpd2K4",
+      "focus": "7-day Reading & Writing domain order, time management, and free drill resources"
+    }
+  ],
+  "exam_day_packlist": [
+    "Charged laptop with Bluebook installed, updated, and Exam Setup completed",
+    "Laptop power cord / charger (backup for test center outlet)",
+    "External wired/wireless mouse for rapid Desmos zooming & clicking",
+    "Approved backup handheld graphing or scientific calculator (charged / fresh batteries)",
+    "Printed SAT Admission Ticket + valid unexpired government or passport photo ID",
+    "Pens and pencils for blank scratch paper provided at the test center",
+    "10-min break slow-release snack (banana, almonds, or dark chocolate) + water bottle",
+    "Light jacket or sweater for cold air-conditioned exam room"
+  ]
+}

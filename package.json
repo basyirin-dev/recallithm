@@ -1,0 +1,14 @@
+{
+  "name": "recallithm",
+  "version": "1.0.0",
+  "description": "RECALLITHM — Mastery, on the right schedule. Local-first FSRS-6 adaptive Digital SAT workbench on Bun, SQLite WAL, and IndexedDB.",
+  "private": false,
+  "type": "module",
+  "scripts": {
+    "start": "bun run app/server.ts",
+    "dev": "bun --watch app/server.ts",
+    "test": "bun test scripts/*.test.ts",
+    "sync-db": "bun run scripts/sync_study_db.ts"
+  },
+  "license": "MIT"
+}

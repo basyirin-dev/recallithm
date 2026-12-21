@@ -1,0 +1,36 @@
+[
+  {
+    "id": "FIXTURE-RICH-MEDIA-01",
+    "section": "Math",
+    "domain": "Problem-Solving and Data Analysis",
+    "skill": "Two-variable data: Models and scatterplots",
+    "difficulty": "hard",
+    "difficulty_1_5": 4,
+    "cognitive_level": "analyze",
+    "challenge": true,
+    "module_eligible": [
+      2
+    ],
+    "type": "mcq",
+    "source": "rich_media_fixture",
+    "spoiler_safe": true,
+    "render_mode": "markdown",
+    "target_sec": 95,
+    "passage": "### Linear Transformation of a Regression Model\n\nSuppose **Data set E** is modeled by the linear equation $y = a + bx$, passing through $(0, 12)$ and $(12, 30)$. **Data set F** is then formed by multiplying every $y$-value in Data set E by $k = 3.9$:\n\n- Every $y$-coordinate scales proportionally: $y_F = 3.9 \\cdot y_E$.\n- Both the intercept and slope scale together:\n\n$$\\hat{y}_F = 3.9(12 + 1.5x) = 46.8 + 5.85x$$\n\n![Scaled Regression Plot comparing Set E vs Set F](/api/fixture-media/regression-svg)\n\n| Dataset | Intercept | Slope |\n|---|---|---|\n| Data set E | $12.0$ | $1.50$ |\n| Data set F | $46.8$ | $5.85$ |\n\n```python\ndef scale_regression(a, b, k):\n    # Scaling y by k multiplies both intercept and slope\n    return round(a * k, 2), round(b * k, 2)\n```",
+    "prompt": "Using the model $y = a + bx$ and the transformation $\\hat{y}_F = 3.9(12 + 1.5x) = 46.8 + 5.85x$ shown above, which equation best approximates the line of best fit for **Data set F**?",
+    "choices": [
+      "A) $y = 46.8 + 5.9x$",
+      "B) $y = 46.8 + 1.5x$",
+      "C) $y = 12 + 5.9x$",
+      "D) $y = 12 + 1.5x$"
+    ],
+    "answer": "A",
+    "accepted_answers": [
+      "A"
+    ],
+    "hint": "**Hint:** Remember that scaling $y$ by $k = 3.9$ distributes across **both** terms of $y = a + bx$: compute $3.9 \\times 12$ and $3.9 \\times 1.5$.",
+    "explanation": "### Step-by-Step Solution\n\nBecause **Data set F** multiplies each $y$-coordinate of **Data set E** by $3.9$, we distribute $3.9$ across the entire linear model $y = a + bx$:\n\n$$\\hat{y}_F = 3.9(12 + 1.5x) = 46.8 + 5.85x$$\n\n| Dataset | Intercept | Slope |\n|---|---|---|\n| Data set E | $12.0$ | $1.50$ |\n| Data set F | $46.8$ | $5.85$ (rounds to $5.9$) |\n\n- **Choice A** ($y = 46.8 + 5.9x$) correctly scales both the intercept and the slope.",
+    "desmos_recipe": "y = 3.9 * (12 + 1.5x)",
+    "trap_note": "Distribute scalar k across BOTH intercept a and slope b in y = a + bx."
+  }
+]
