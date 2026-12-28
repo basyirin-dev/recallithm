@@ -671,6 +671,7 @@ export async function buildStaticSite(opts: BuildStaticOptions = {}): Promise<Bu
     (m: string) => `${m}\n  <meta name="recallithm-mode" content="static" />`
   );
   indexHtml = indexHtml
+    .replaceAll(DEFAULT_SITE_ORIGIN, siteOrigin)
     .replaceAll("https://recallithm.pages.dev", siteOrigin)
     .replaceAll("https://recallithm.org", siteOrigin);
   indexHtml = indexHtml.replace('href="/styles.css"', `href="${cssHref}"`);

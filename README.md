@@ -4,6 +4,7 @@
 
 RECALLITHM (*Recall + Algorithm*) is an open-source, browser-first Digital SAT workbench built for `1200–1550+` self-study students. It pairs a 21-weight **FSRS-6** forgetting-curve scheduler with automatic mistake journaling, Bluebook-style split-pane practice, on-device College Board PDF import, and time-accuracy pacing diagnostics.
 
+- **Live deployment:** [recallithm.amsyar-basy.workers.dev](https://recallithm.amsyar-basy.workers.dev) (Cloudflare Workers Static Assets)
 - **Zero accounts, zero paywalls, zero trackers:** All study progress, review history, and imported PDFs stay inside the student's browser via IndexedDB, with one-click smart-merge JSON export and import.
 - **Static edge architecture:** Compiles cleanly with `bun build --splitting --minify` into a self-contained static PWA (`dist/`) ready for free Cloudflare Pages (`*.pages.dev`) or Cloudflare Workers (`*.workers.dev`) hosting.
 - **Automated verification:** **89 passing unit and integration tests (`1,776 expect()` assertions)** plus strict `tsc --noEmit` typechecking.

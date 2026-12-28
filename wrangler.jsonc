@@ -5,6 +5,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "recallithm",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
@@ -33,6 +34,9 @@
   // "d1_databases": [],
   // "r2_buckets": [],
   "observability": {
-    "enabled": false
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
   }
 }

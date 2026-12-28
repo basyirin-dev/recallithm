@@ -206,14 +206,14 @@ describe("server security hardening and legal/SEO routes", () => {
     expect(robots.headers.get("content-type")).toContain("text/plain");
     const robotsText = await robots.text();
     expect(robotsText).toContain("Disallow: /api/");
-    expect(robotsText).toContain("Sitemap: https://recallithm.pages.dev/sitemap.xml");
+    expect(robotsText).toContain("Sitemap: https://recallithm.amsyar-basy.workers.dev/sitemap.xml");
 
     const sitemap = await fetch(`${srv.baseUrl}/sitemap.xml`);
     expect(sitemap.status).toBe(200);
     expect(sitemap.headers.get("content-type")).toContain("application/xml");
     const xml = await sitemap.text();
     for (const loc of ["/", "/privacy", "/terms", "/accessibility"]) {
-      expect(xml).toContain(`https://recallithm.pages.dev${loc}`);
+      expect(xml).toContain(`https://recallithm.amsyar-basy.workers.dev${loc}`);
     }
 
     for (const route of ["/privacy", "/terms", "/accessibility"]) {

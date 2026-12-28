@@ -2479,7 +2479,7 @@ async function handleRequest(req: Request, srv: ReturnType<typeof Bun.serve>): P
 
       if (req.method === "GET" && pathname === "/robots.txt") {
         return new Response(
-          "User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://recallithm.pages.dev/sitemap.xml\n",
+          "User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://recallithm.amsyar-basy.workers.dev/sitemap.xml\n",
           {
             status: 200,
             headers: {
@@ -2493,10 +2493,10 @@ async function handleRequest(req: Request, srv: ReturnType<typeof Bun.serve>): P
       if (req.method === "GET" && pathname === "/sitemap.xml") {
         const lastmod = "2026-12-27";
         const urls = [
-          { loc: "https://recallithm.pages.dev/", priority: "1.0", changefreq: "weekly" },
-          { loc: "https://recallithm.pages.dev/privacy", priority: "0.4", changefreq: "monthly" },
-          { loc: "https://recallithm.pages.dev/terms", priority: "0.4", changefreq: "monthly" },
-          { loc: "https://recallithm.pages.dev/accessibility", priority: "0.4", changefreq: "monthly" },
+          { loc: "https://recallithm.amsyar-basy.workers.dev/", priority: "1.0", changefreq: "weekly" },
+          { loc: "https://recallithm.amsyar-basy.workers.dev/privacy", priority: "0.4", changefreq: "monthly" },
+          { loc: "https://recallithm.amsyar-basy.workers.dev/terms", priority: "0.4", changefreq: "monthly" },
+          { loc: "https://recallithm.amsyar-basy.workers.dev/accessibility", priority: "0.4", changefreq: "monthly" },
         ];
         const xml =
           `<?xml version="1.0" encoding="UTF-8"?>\n` +

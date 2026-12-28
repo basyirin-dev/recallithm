@@ -7,7 +7,7 @@ export interface StudyGuideSpec {
   category: string;
 }
 
-export const DEFAULT_SITE_ORIGIN = "https://recallithm.pages.dev";
+export const DEFAULT_SITE_ORIGIN = "https://recallithm.amsyar-basy.workers.dev";
 
 export function getSiteOrigin(): string {
   const g = globalThis as { __RECALLITHM_SITE_ORIGIN__?: string };
