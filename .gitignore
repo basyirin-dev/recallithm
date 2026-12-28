@@ -1,6 +1,7 @@
 # Dependencies, build output & caches
 node_modules/
 dist/
+.wrangler/
 __pycache__/
 *.pyc
 .DS_Store
