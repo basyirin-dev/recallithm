@@ -18,11 +18,11 @@
   };
 
   const PARETO_CAUSES = [
-    { key: "conceptual", label: "Conceptual Gap", color: "var(--cobalt, #2563eb)" },
-    { key: "misread_trap", label: "Misread / Trap", color: "#7c3aed" },
-    { key: "pacing_panic", label: "Pacing / Panic", color: "var(--coral, #ef4444)" },
-    { key: "desmos_missed", label: "Desmos Shortcut Missed", color: "var(--emerald, #10b981)" },
-    { key: "careless", label: "Careless Slip", color: "var(--amber, #f59e0b)" },
+    { key: "conceptual", label: "Conceptual Gap", color: "var(--ochre, #B4691E)" },
+    { key: "misread_trap", label: "Misread / Trap", color: "var(--sand, #A89F91)" },
+    { key: "pacing_panic", label: "Pacing / Panic", color: "var(--err, #8B1E24)" },
+    { key: "desmos_missed", label: "Desmos Shortcut Missed", color: "var(--ok, #1F6F54)" },
+    { key: "careless", label: "Careless Slip", color: "var(--ochre, #B4691E)" },
   ];
 
   const FSRS6_DEFAULT_WEIGHTS = [
@@ -366,8 +366,8 @@
               (r) => `
                 <div class="fsrs-pareto-row" style="display:grid;grid-template-columns:minmax(150px,180px) 1fr auto;align-items:center;gap:10px;">
                   <span style="font-size:0.81rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.label)}</span>
-                  <div style="height:10px;border-radius:999px;background:var(--surface-alt,#f5f3ee);border:1px solid var(--border,#e2e8f0);overflow:hidden;">
-                    <div style="height:100%;width:${r.pct}%;background:${r.color};border-radius:999px;transition:width 0.25s ease;"></div>
+                  <div style="height:10px;border-radius:2px;background:var(--surface-alt, #EDE6D9);border:1px solid var(--border, rgba(24, 24, 27, 0.22));overflow:hidden;">
+                    <div style="height:100%;width:${r.pct}%;background:${r.color};border-radius:2px;transition:width 0.25s ease;"></div>
                   </div>
                   <span class="tabular muted" style="font-size:0.78rem;min-width:66px;text-align:right;font-weight:700;">${r.count} (${r.pct}%)</span>
                 </div>
@@ -391,8 +391,8 @@
 
     if (list.length === 0) {
       containerEl.innerHTML = `
-        <div class="card fsrs-triage-empty" style="padding:10px 14px;display:flex;align-items:center;gap:8px;background:var(--surface-alt,#f5f3ee);border-style:dashed;">
-          <span class="badge badge-ok">✓</span>
+        <div class="card fsrs-triage-empty" style="padding:10px 14px;display:flex;align-items:center;gap:8px;background:var(--surface-alt, #EDE6D9);border-style:dashed;">
+          <span class="badge badge-ok">Complete</span>
           <span class="muted" style="font-size:0.84rem;font-weight:600;">All caught up — 0 unlogged misses or time traps</span>
         </div>
       `;
@@ -412,7 +412,7 @@
                   class="btn btn-outline btn-xs"
                   data-triage-toggle="1"
                   aria-expanded="${isOpen ? "true" : "false"}">
-            ${isOpen ? "Collapse ▴" : "Expand ▾"}
+            ${isOpen ? "Collapse" : "Expand"}
           </button>
         </div>
 
@@ -429,7 +429,7 @@
               const causeKey = inferRootCauseClient(item);
               const causeLabel = ROOT_CAUSE_LABELS[causeKey] || causeKey;
               return `
-                <div class="fsrs-triage-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 11px;border:1px solid var(--border,#e2e8f0);border-radius:10px;background:var(--surface-alt,#f5f3ee);">
+                <div class="fsrs-triage-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 11px;border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;background:var(--surface-alt, #EDE6D9);">
                   <div style="display:flex;flex-direction:column;gap:3px;min-width:220px;flex:1 1 auto;">
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                       <strong style="font-size:0.85rem;">${esc(qid)}</strong>
@@ -462,7 +462,7 @@
         const listEl = containerEl.querySelector(".fsrs-triage-list");
         if (listEl) listEl.classList.toggle("hidden", !nextOpen);
         toggleBtn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
-        toggleBtn.textContent = nextOpen ? "Collapse ▴" : "Expand ▾";
+        toggleBtn.textContent = nextOpen ? "Collapse" : "Expand";
       });
     }
 
@@ -545,7 +545,7 @@
               <h2>FSRS-6 Rule Recall Deck</h2>
               <p class="muted">Active-recall drill over Miss Journal fixing rules</p>
             </div>
-            <span class="badge badge-ok">Deck Complete ✓</span>
+            <span class="badge badge-ok">Deck Complete</span>
           </div>
           <p style="margin:0 0 12px;">All ${st.mode === "due" ? "due" : "selected"} rule cards reviewed for now.</p>
           <div class="btn-row">
@@ -615,7 +615,7 @@
              role="button"
              tabindex="0"
              aria-label="Rule flashcard — click or press Space to flip"
-             style="border:1px solid var(--border-strong,#cbd5e1);border-radius:12px;padding:18px;background:var(--surface-alt,#f5f3ee);cursor:pointer;display:flex;flex-direction:column;gap:12px;">
+             style="border:1px solid var(--border-strong, #18181B);border-radius:2px;padding:18px;background:var(--surface-alt, #EDE6D9);cursor:pointer;display:flex;flex-direction:column;gap:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
               <strong>${esc(qid)}</strong>
@@ -630,7 +630,7 @@
             }
           </div>
 
-          <div class="fsrs-card-front" style="padding:12px;border-radius:9px;background:var(--card-bg,var(--surface,#ffffff));border:1px solid var(--border,#e2e8f0);">
+          <div class="fsrs-card-front" style="padding:12px;border-radius:2px;background:var(--card-bg, var(--surface, #FFFDF9));border:1px solid var(--border, rgba(24, 24, 27, 0.22));">
             <div class="muted" style="font-size:0.74rem;text-transform:uppercase;font-weight:700;letter-spacing:0.04em;margin-bottom:4px;">Trap Symptom</div>
             <div style="font-size:0.95rem;line-height:1.55;">${esc(symptom)}</div>
           </div>
@@ -638,8 +638,8 @@
           ${
             st.revealed
               ? `
-                <div class="fsrs-card-back" style="padding:13px;border-radius:9px;background:var(--emerald-soft,#ecfdf5);border:1px solid rgba(16,185,129,0.4);">
-                  <div style="font-size:0.74rem;text-transform:uppercase;font-weight:800;letter-spacing:0.04em;color:var(--emerald-ink,#065f46);margin-bottom:4px;">Exact Fixing Rule</div>
+                <div class="fsrs-card-back" style="padding:13px;border-radius:2px;background:var(--ok-soft, #E6F2EC);border:1px solid rgba(16,185,129,0.4);">
+                  <div style="font-size:0.74rem;text-transform:uppercase;font-weight:800;letter-spacing:0.04em;color:var(--ok-ink, #14533D);margin-bottom:4px;">Exact Fixing Rule</div>
                   <div style="font-size:0.96rem;font-weight:600;line-height:1.55;">${esc(fixingRule)}</div>
                   ${whyMissed ? `<div class="muted" style="margin-top:8px;font-size:0.82rem;"><strong>Original Miss:</strong> ${esc(whyMissed)}</div>` : ""}
                 </div>
@@ -865,7 +865,7 @@
     const categories = Object.keys(ERROR_CATEGORY_LABELS);
 
     containerEl.innerHTML = `
-      <div class="fsrs-quick-capture card" style="margin-top:10px;padding:12px 14px;border:1px solid var(--border,#e2e8f0);border-radius:var(--radius-sm,10px);background:var(--surface-alt,#f5f3ee);">
+      <div class="fsrs-quick-capture card" style="margin-top:10px;padding:12px 14px;border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:var(--radius-sm, 2px);background:var(--surface-alt, #EDE6D9);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <strong style="font-size:0.86rem;">Quick Error Log &amp; FSRS Schedule</strong>
           <span class="muted" style="font-size:0.75rem;">1 click tag &rarr; optional rule &rarr; schedule</span>
@@ -890,7 +890,7 @@
                  maxlength="240"
                  aria-label="Optional 1-line correction note"
                  placeholder="1-line fixing rule or correction note (optional)..."
-                 style="flex:1 1 220px;min-width:160px;padding:7px 10px;border-radius:8px;border:1px solid var(--border-strong,#cbd5e1);background:var(--surface,#ffffff);color:var(--ink,#0f172a);font-size:0.83rem;" />
+                 style="flex:1 1 220px;min-width:160px;padding:7px 10px;border-radius:2px;border:1px solid var(--border-strong, #18181B);background:var(--surface, #FFFDF9);color:var(--ink, #18181B);font-size:0.83rem;" />
           <button type="button" class="btn btn-primary btn-sm fsrs-qec-submit">Log &amp; Schedule FSRS</button>
         </div>
         <div class="fsrs-qec-feedback muted" style="font-size:0.76rem;margin-top:6px;"></div>
@@ -935,7 +935,7 @@
         if (typeof onSaveError === "function") {
           await Promise.resolve(onSaveError(payload));
         }
-        submitBtn.textContent = "Logged & Scheduled ✓";
+        submitBtn.textContent = "Logged & scheduled";
         submitBtn.classList.remove("btn-primary");
         submitBtn.classList.add("btn-outline");
         if (feedbackEl) {
@@ -972,7 +972,7 @@
 
     if (list.length === 0) {
       containerEl.innerHTML = `
-        <div class="card fsrs-recurring-empty" style="padding:12px 14px;background:var(--surface-alt,#f5f3ee);border-style:dashed;">
+        <div class="card fsrs-recurring-empty" style="padding:12px 14px;background:var(--surface-alt, #EDE6D9);border-style:dashed;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <strong style="font-size:0.88rem;">Recurring Error Recommendations</strong>
             <span class="muted" style="font-size:0.8rem;">No recurring error patterns (&ge; 2 occurrences) flagged yet.</span>
@@ -1003,7 +1003,7 @@
               const domain = item.recommended_domain || item.recommendedDomain || item.domain || "";
               const skill = normalizeSkillName(item.recommended_skill || item.recommendedSkill || item.skill || "");
               return `
-                <div class="fsrs-recurring-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border,#e2e8f0);border-radius:10px;background:var(--surface-alt,#f5f3ee);">
+                <div class="fsrs-recurring-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;background:var(--surface-alt, #EDE6D9);">
                   <div style="display:flex;flex-direction:column;gap:4px;min-width:200px;flex:1 1 auto;">
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                       <span class="badge badge-danger tabular">${count}x</span>

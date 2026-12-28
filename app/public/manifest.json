@@ -1,0 +1,18 @@
+{
+  "name": "RECALLITHM",
+  "short_name": "RECALLITHM",
+  "description": "Free, local-first FSRS-6 adaptive Digital SAT practice workbench with 7-facet diagnostics, cold re-solve miss journal, and offline study. Zero ads, zero paywalls, optional patronage.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F0E6",
+  "theme_color": "#C2410C",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -84,7 +84,11 @@
     bankMultiTrayOpen: false,
     _bankFiltersHydrated: false,
     _lastBankPageIds: [],
-    activeTab: "dashboard",
+    activeTab: "today",
+    practiceSubMode: "drill", // "drill" | "mock" | "rush"
+    reviewSubMode: "due", // "due" | "journal" | "vocab"
+    demoMode: false,
+    _realSnapshot: null,
 
     // User settings (persisted in data/user_progress.json via /api/settings)
     settings: {
@@ -306,8 +310,8 @@
         output: "html",
         throwOnError: false,
       });
-    } catch {
-      // Graceful offline/syntax fallback
+    } catch (err) {
+      console.warn("[recallithm] KaTeX render fallback:", err);
     }
   }
 
@@ -378,7 +382,7 @@
     const btn = $("hdr-offline-sim-btn");
     if (!btn) return;
     const sim = Boolean(state.simOffline);
-    btn.textContent = sim ? "📡 Offline (Sim)" : "🌐 Online";
+    btn.textContent = sim ? "Offline (Sim)" : "Online";
     btn.classList.toggle("is-offline-sim", sim);
     btn.setAttribute("aria-pressed", String(sim));
   }
@@ -389,7 +393,7 @@
     try {
       if (next) localStorage.setItem(SIM_OFFLINE_KEY, "1");
       else localStorage.removeItem(SIM_OFFLINE_KEY);
-    } catch {}
+    } catch (err) { console.warn("[recallithm] Recoverable storage/cache error:", err); }
     syncOfflineSimButton();
     if (next) {
       setConnectionStatus(
@@ -430,6 +434,10 @@
   }
 
   async function api(url, opts = {}) {
+    const methodUpper = String(opts?.method || "GET").toUpperCase();
+    if (state.demoMode && methodUpper !== "GET" && url !== "/api/score-calc") {
+      return { ok: true, demo: true };
+    }
     if (isAppOffline() && url !== "/api/health") {
       const err = new Error(
         state.simOffline
@@ -500,6 +508,7 @@
   }
 
   async function cacheCurrentSnapshots() {
+    if (state.demoMode) return;
     if (!window.RecallithmOfflineDb || typeof window.RecallithmOfflineDb.cacheSnapshot !== "function") return;
     try {
       if (state.userProgress || state.questions.length > 0) {
@@ -528,13 +537,21 @@
       if (state.coachSnapshot) {
         await window.RecallithmOfflineDb.cacheSnapshot("coach_snapshot", state.coachSnapshot);
       }
-    } catch {
-      // Ignore IDB snapshot caching errors
+    } catch (err) {
+      console.warn("[recallithm] Snapshot cache skipped:", err);
     }
   }
 
   async function mutateWithOutbox({ endpoint, outboxType, payload, optimisticApply }) {
     const typeKey = outboxType || mapOutboxType(endpoint);
+
+    if (state.demoMode) {
+      if (typeof optimisticApply === "function") {
+        await Promise.resolve(optimisticApply());
+      }
+      recomputeDemoStateInMemory();
+      return { ok: true, demo: true, offlineQueued: false };
+    }
 
     if (!isAppOffline()) {
       try {
@@ -563,6 +580,7 @@
   }
 
   async function flushOfflineOutbox(silent = false) {
+    if (state.demoMode) return { flushed: 0, remaining: 0, deadLettered: 0 };
     if (state._flushingOutbox) return null;
     if (isAppOffline()) {
       await updateOfflineOutboxBadge();
@@ -680,8 +698,8 @@
     if (window.RecallithmOfflineDb && typeof window.RecallithmOfflineDb.saveToolState === "function") {
       try {
         await window.RecallithmOfflineDb.saveToolState(qid, next);
-      } catch {
-        // Ignore IDB save errors
+      } catch (err) {
+        console.warn("[recallithm] Tool state cache skipped:", err);
       }
     }
 
@@ -692,8 +710,8 @@
         payload: { questionId: qid, state: patch },
         optimisticApply: () => {},
       });
-    } catch {
-      // Non-fatal background sync error
+    } catch (err) {
+      console.warn("[recallithm] Background tool sync skipped:", err);
     }
     return next;
   }
@@ -768,6 +786,11 @@
   }
 
   async function refreshCoachSnapshot(providedSnapshot = null) {
+    if (state.demoMode) {
+      recomputeDemoStateInMemory();
+      renderCoachAnalytics();
+      return;
+    }
     try {
       if (providedSnapshot && providedSnapshot.readiness && Array.isArray(providedSnapshot.all_skills)) {
         state.coachSnapshot = providedSnapshot;
@@ -778,10 +801,10 @@
         window.RecallithmOfflineDb.cacheSnapshot("coach_snapshot", state.coachSnapshot).catch(() => {});
       }
       renderCoachAnalytics();
-      if (state.activeTab === "bank" && !state.drill.active) {
+      if (state.activeTab === "practice" && state.practiceSubMode === "drill" && !state.drill.active) {
         renderBankList();
       }
-      if (state.activeTab === "import") {
+      if ($("import-modal") && !$("import-modal").classList.contains("hidden")) {
         loadAndRenderDbHealth();
       }
     } catch {
@@ -792,7 +815,7 @@
             state.coachSnapshot = cached;
             renderCoachAnalytics();
           }
-        } catch {}
+        } catch (err) { console.warn("[recallithm] Recoverable storage/cache error:", err); }
       }
     }
   }
@@ -822,7 +845,7 @@
       const btn = $(id);
       if (!btn) return;
       btn.classList.toggle("active", active);
-      btn.textContent = active ? "⛶ Exit Zen (F)" : "⛶ Zen Fullscreen (F)";
+      btn.textContent = active ? "Exit Zen (F)" : "Zen (F)";
     });
   }
 
@@ -998,12 +1021,14 @@
       if (tabBtn) tabBtn.classList.toggle("active", t === tab);
       if (panelEl) panelEl.classList.toggle("hidden", t !== tab);
     });
+  }
 
-    if (tab === "desmos" && !cfg.runner.desmosLoaded) {
-      const iframe = $(cfg.iframeId);
-      if (iframe) iframe.src = DESMOS_URL;
-      cfg.runner.desmosLoaded = true;
-    }
+  function launchDesmosCompanionWindow() {
+    window.open(
+      DESMOS_URL,
+      "recallithm_sat_desmos",
+      "width=560,height=740,left=48,top=48,noopener,noreferrer"
+    );
   }
 
   function toggleDrawerTab(prefix, tab) {
@@ -1044,18 +1069,26 @@
   }
 
   // ---------------- THEME & FOCUS MODE ----------------
-  function applyTheme(theme) {
+  function applyTheme(theme, { persist = true } = {}) {
     const normalized = theme === "dark" ? "dark" : "light";
     document.documentElement.classList.add("theme-switching");
     document.documentElement.dataset.theme = normalized;
     document.body.classList.toggle("dark-mode", normalized === "dark");
     const btn = $("theme-toggle-btn");
     if (btn) {
-      btn.textContent = normalized === "dark" ? "☀️ Warm Paper" : "🌙 Midnight Slate";
+      const label = normalized === "dark" ? "Switch to light theme" : "Switch to dark theme";
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+      btn.innerHTML =
+        normalized === "dark"
+          ? `<svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>`
+          : `<svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>`;
     }
-    try {
-      localStorage.setItem(THEME_KEY, normalized);
-    } catch {}
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, normalized);
+      } catch (err) { console.warn("[recallithm] Recoverable storage/cache error:", err); }
+    }
     void document.documentElement.offsetHeight;
     requestAnimationFrame(() =>
       requestAnimationFrame(() => document.documentElement.classList.remove("theme-switching"))
@@ -1063,16 +1096,39 @@
   }
 
   function initTheme() {
-    let saved = "light";
+    let savedExplicit = null;
     try {
-      saved = localStorage.getItem(THEME_KEY) || document.documentElement.dataset.theme || "light";
-    } catch {}
-    applyTheme(saved);
+      const raw = localStorage.getItem(THEME_KEY);
+      if (raw === "dark" || raw === "light") savedExplicit = raw;
+    } catch (err) { console.warn("[recallithm] Recoverable storage/cache error:", err); }
+
+    const osPrefersDark = Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const initial = savedExplicit || (osPrefersDark ? "dark" : "light");
+    applyTheme(initial, { persist: false });
+
+    if (window.matchMedia) {
+      const mql = window.matchMedia("(prefers-color-scheme: dark)");
+      const handleOsChange = (ev) => {
+        let userPinned = null;
+        try {
+          userPinned = localStorage.getItem(THEME_KEY);
+        } catch {
+          userPinned = null;
+        }
+        if (userPinned !== "dark" && userPinned !== "light") {
+          applyTheme(ev.matches ? "dark" : "light", { persist: false });
+        }
+      };
+      if (typeof mql.addEventListener === "function") {
+        mql.addEventListener("change", handleOsChange);
+      }
+    }
+
     const btn = $("theme-toggle-btn");
     if (btn) {
       btn.addEventListener("click", () => {
         const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-        applyTheme(next);
+        applyTheme(next, { persist: true });
       });
     }
   }
@@ -1354,11 +1410,11 @@
     try {
       const saved = localStorage.getItem(SCRATCHPAD_KEY);
       if (saved !== null) ta.value = saved;
-    } catch {}
+    } catch (err) { console.warn("[recallithm] Recoverable storage/cache error:", err); }
     ta.addEventListener("input", () => {
       try {
         localStorage.setItem(SCRATCHPAD_KEY, ta.value);
-      } catch {}
+      } catch (err) { console.warn("[recallithm] Recoverable storage/cache error:", err); }
       // Keep other scratchpads synced
       ["bb-scratchpad-textarea", "mock-scratchpad-textarea", "rush-scratchpad-textarea"].forEach((otherId) => {
         const other = $(otherId);
@@ -1370,7 +1426,7 @@
         ta.value = "";
         try {
           localStorage.setItem(SCRATCHPAD_KEY, "");
-        } catch {}
+        } catch (err) { console.warn("[recallithm] Recoverable storage/cache error:", err); }
         ["bb-scratchpad-textarea", "mock-scratchpad-textarea", "rush-scratchpad-textarea"].forEach((otherId) => {
           const other = $(otherId);
           if (other) other.value = "";
@@ -1379,26 +1435,220 @@
     }
   }
 
-  // ---------------- TABS ----------------
-  function switchTab(tabId) {
+  // ---------------- DEMO MODE (IN-MEMORY ZERO-WRITE) ----------------
+  function recomputeDemoStateInMemory() {
+    if (!state.demoMode || !window.RecallithmDemo || typeof window.RecallithmDemo.computeDerivedDemoState !== "function") {
+      return;
+    }
+    const derived = window.RecallithmDemo.computeDerivedDemoState(
+      state.questions,
+      state.userProgress,
+      state.missJournal,
+      state.userProgress?.mockHistory || [],
+      state.settings
+    );
+    state.analytics = derived.analytics;
+    state.coachSnapshot = derived.coachSnapshot;
+    state.coldResolveQueue = derived.coldResolveQueue;
+  }
+
+  async function enterDemoMode() {
+    if (state.demoMode) return;
+    if ((!window.RecallithmDemo || typeof window.RecallithmDemo.buildDemoPayload !== "function") && window.RecallithmChunks?.loadDemo) {
+      try {
+        await window.RecallithmChunks.loadDemo();
+      } catch (err) {
+        console.warn("[recallithm] Failed to lazy-load demo chunk:", err);
+      }
+    }
+    if (!window.RecallithmDemo || typeof window.RecallithmDemo.buildDemoPayload !== "function") {
+      showToast("Demo dataset module unavailable");
+      return;
+    }
+    state._realSnapshot = {
+      userProgress: state.userProgress ? JSON.parse(JSON.stringify(state.userProgress)) : null,
+      missJournal: state.missJournal ? JSON.parse(JSON.stringify(state.missJournal)) : [],
+      analytics: state.analytics ? JSON.parse(JSON.stringify(state.analytics)) : null,
+      coachSnapshot: state.coachSnapshot ? JSON.parse(JSON.stringify(state.coachSnapshot)) : null,
+      coldResolveQueue: state.coldResolveQueue ? JSON.parse(JSON.stringify(state.coldResolveQueue)) : [],
+      settings: state.settings ? JSON.parse(JSON.stringify(state.settings)) : null,
+    };
+    const demo = window.RecallithmDemo.buildDemoPayload(state.questions, state.vocab);
+    state.demoMode = true;
+    state.userProgress = demo.userProgress;
+    state.missJournal = demo.missJournal;
+    state.analytics = demo.analytics;
+    state.coachSnapshot = demo.coachSnapshot;
+    state.coldResolveQueue = demo.coldResolveQueue;
+    state.settings = demo.settings;
+    $("demo-mode-banner")?.classList.remove("hidden");
+    const demoBtn = $("btn-settings-demo-toggle");
+    if (demoBtn) demoBtn.textContent = "Exit demo mode";
+    syncSettingsUI();
+    renderAll();
+    showToast("Demo mode active — synthetic 3-week data loaded in memory");
+  }
+
+  function exitDemoMode() {
+    if (!state.demoMode) return;
+    const snap = state._realSnapshot;
+    state.demoMode = false;
+    state._realSnapshot = null;
+    if (snap) {
+      state.userProgress = snap.userProgress;
+      state.missJournal = snap.missJournal;
+      state.analytics = snap.analytics;
+      state.coachSnapshot = snap.coachSnapshot;
+      state.coldResolveQueue = snap.coldResolveQueue;
+      if (snap.settings) state.settings = snap.settings;
+    }
+    $("demo-mode-banner")?.classList.add("hidden");
+    const demoBtn = $("btn-settings-demo-toggle");
+    if (demoBtn) demoBtn.textContent = "Load sample data";
+    syncSettingsUI();
+    renderAll();
+    showToast("Returned to your local workspace");
+  }
+
+  function openImportModal() {
+    const modal = $("import-modal");
+    if (!modal) return;
+    modal.classList.remove("hidden");
+    loadAndRenderDbHealth();
+    $("import-modal-close")?.focus();
+  }
+
+  function closeImportModal() {
+    $("import-modal")?.classList.add("hidden");
+  }
+
+  function openSettingsModal() {
+    const modal = $("settings-modal");
+    if (!modal) return;
+    syncProfileFormUI();
+    modal.classList.remove("hidden");
+    if (window.RecallithmTelemetry && typeof window.RecallithmTelemetry.renderPanel === "function") {
+      window.RecallithmTelemetry.renderPanel("dash-measurement-telemetry");
+    }
+    $("settings-modal-close")?.focus();
+  }
+
+  function closeSettingsModal() {
+    $("settings-modal")?.classList.add("hidden");
+  }
+
+  // ---------------- TABS (4 PRIMARY VIEWS + SUB-MODES) ----------------
+  function setPracticeSubMode(mode) {
+    const normalized = mode === "mock" || mode === "rush" ? mode : "drill";
+    state.practiceSubMode = normalized;
+    document.querySelectorAll("[data-practice-mode]").forEach((btn) => {
+      const active = btn.dataset.practiceMode === normalized;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    $("practice-pane-drill")?.classList.toggle("hidden", normalized !== "drill");
+    $("practice-pane-mock")?.classList.toggle("hidden", normalized !== "mock");
+    $("practice-pane-rush")?.classList.toggle("hidden", normalized !== "rush");
+    $("practice-quick-filters")?.classList.toggle("hidden", normalized !== "drill");
+    if (normalized !== "drill") {
+      $("practice-more-filters-drawer")?.classList.add("hidden");
+      $("btn-more-filters")?.setAttribute("aria-expanded", "false");
+    } else {
+      syncPracticeLiveStream();
+    }
+  }
+
+  function setReviewSubMode(mode) {
+    const normalized = mode === "journal" || mode === "vocab" ? mode : "due";
+    state.reviewSubMode = normalized;
+    document.querySelectorAll("[data-review-mode]").forEach((btn) => {
+      const active = btn.dataset.reviewMode === normalized;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    $("review-pane-due")?.classList.toggle("hidden", normalized !== "due");
+    $("review-pane-journal")?.classList.toggle("hidden", normalized !== "journal");
+    $("review-pane-vocab")?.classList.toggle("hidden", normalized !== "vocab");
+    if (normalized === "due") renderReviewDueQueue();
+    else if (normalized === "journal") renderMissJournalTab();
+    else if (normalized === "vocab") renderVocabTab();
+  }
+
+  function switchTab(rawTabId) {
+    if (rawTabId === "import") {
+      openImportModal();
+      return;
+    }
+    let tabId = rawTabId;
+    if (rawTabId === "dashboard" || rawTabId === "planner" || rawTabId === "tips") {
+      tabId = "today";
+    } else if (rawTabId === "bank") {
+      tabId = "practice";
+      state.practiceSubMode = "drill";
+    } else if (rawTabId === "mock") {
+      tabId = "practice";
+      state.practiceSubMode = "mock";
+    } else if (rawTabId === "rush") {
+      tabId = "practice";
+      state.practiceSubMode = "rush";
+    } else if (rawTabId === "miss-journal") {
+      tabId = "review";
+      state.reviewSubMode = "journal";
+    } else if (rawTabId === "vocab") {
+      tabId = "review";
+      state.reviewSubMode = "vocab";
+    }
+
+    if (!["today", "practice", "review", "analytics"].includes(tabId)) {
+      tabId = "today";
+    }
+
     state.activeTab = tabId;
     document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.tab === tabId);
+      const isSelected = btn.dataset.tab === tabId;
+      btn.classList.toggle("active", isSelected);
+      btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+      btn.setAttribute("tabindex", isSelected ? "0" : "-1");
     });
     document.querySelectorAll(".tab-panel").forEach((panel) => {
-      panel.classList.toggle("active", panel.id === `tab-${tabId}`);
+      const isActive = panel.id === `tab-${tabId}`;
+      panel.classList.toggle("active", isActive);
     });
-    if (tabId === "dashboard") {
-      renderCoachAnalytics();
-      loadPerfTelemetry().catch(() => {});
-    } else if (tabId === "import") {
-      loadAndRenderDbHealth();
+    if (window.RecallithmTelemetry && typeof window.RecallithmTelemetry.track === "function") {
+      window.RecallithmTelemetry.track("tab_view", { tab: tabId });
+    }
+    if (tabId === "today") {
+      renderToday();
+    } else if (tabId === "practice") {
+      setPracticeSubMode(state.practiceSubMode);
+    } else if (tabId === "review") {
+      setReviewSubMode(state.reviewSubMode);
+    } else if (tabId === "analytics") {
+      renderAnalyticsView();
     }
   }
 
   function bindTabs() {
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+    const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+    tabBtns.forEach((btn, idx) => {
+      const isActive = btn.classList.contains("active");
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      btn.setAttribute("tabindex", isActive ? "0" : "-1");
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      btn.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft" && e.key !== "Home" && e.key !== "End") return;
+        e.preventDefault();
+        let nextIdx = idx;
+        if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabBtns.length;
+        else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabBtns.length) % tabBtns.length;
+        else if (e.key === "Home") nextIdx = 0;
+        else if (e.key === "End") nextIdx = tabBtns.length - 1;
+        const nextBtn = tabBtns[nextIdx];
+        if (nextBtn) {
+          switchTab(nextBtn.dataset.tab);
+          nextBtn.focus();
+        }
+      });
     });
   }
 
@@ -1413,12 +1663,36 @@
     }
     const autoChk = $("mj-auto-fsrs-toggle");
     if (autoChk) autoChk.checked = autoFsrs;
+    syncProfileFormUI();
+  }
+
+  function syncProfileFormUI() {
+    const prof = state.settings?.studentProfile || {};
+    const nameEl = $("prof-name");
+    const dateEl = $("prof-exam-date");
+    const targetEl = $("prof-target-score");
+    const baseEl = $("prof-baseline-score");
+    const caseEl = $("prof-show-case-study");
+    const consentEl = $("prof-analytics-consent");
+
+    if (nameEl && typeof prof.displayName === "string") nameEl.value = prof.displayName;
+    if (dateEl && typeof prof.examDate === "string") dateEl.value = prof.examDate;
+    if (targetEl && Number.isFinite(Number(prof.targetScore)) && Number(prof.targetScore) > 0) {
+      targetEl.value = String(prof.targetScore);
+    }
+    if (baseEl && Number.isFinite(Number(prof.baselineScore)) && Number(prof.baselineScore) > 0) {
+      baseEl.value = String(prof.baselineScore);
+    }
+    if (caseEl && typeof prof.showCaseStudy === "boolean") caseEl.checked = prof.showCaseStudy;
+    if (consentEl) consentEl.checked = Boolean(state.settings?.analyticsConsent);
   }
 
   async function saveUserSettings(patch) {
     const next = {
       fsrsRetention: patch.fsrsRetention !== undefined ? Number(patch.fsrsRetention) : Number(state.settings?.fsrsRetention ?? 0.9),
       autoFsrsOnNext: typeof patch.autoFsrsOnNext === "boolean" ? patch.autoFsrsOnNext : state.settings?.autoFsrsOnNext !== false,
+      studentProfile: patch.studentProfile !== undefined ? patch.studentProfile : state.settings?.studentProfile,
+      analyticsConsent: typeof patch.analyticsConsent === "boolean" ? patch.analyticsConsent : Boolean(state.settings?.analyticsConsent),
     };
     state.settings = next;
     syncSettingsUI();
@@ -1432,6 +1706,8 @@
         state.settings = {
           fsrsRetention: Number(res.settings.fsrsRetention ?? 0.9),
           autoFsrsOnNext: res.settings.autoFsrsOnNext !== false,
+          studentProfile: res.settings.studentProfile || state.settings.studentProfile,
+          analyticsConsent: Boolean(res.settings.analyticsConsent),
         };
         syncSettingsUI();
       }
@@ -1531,7 +1807,7 @@
       if (window.RecallithmOfflineDb) {
         try {
           facetsData = await window.RecallithmOfflineDb.getCached("facets");
-        } catch {}
+        } catch (err) { console.warn("[recallithm] Recoverable storage/cache error:", err); }
       }
     }
     if (facetsData) {
@@ -1599,6 +1875,16 @@
     );
     state.skillsByDomain = data.skillsByDomain || {};
 
+    // Ensure clean-room users without imported CB PDFs default to All Sources (including starter bank)
+    if (
+      state.officialCbCount === 0 &&
+      Array.isArray(state.bankCriteria?.sources) &&
+      state.bankCriteria.sources.length === 1 &&
+      state.bankCriteria.sources[0] === "official_cb"
+    ) {
+      state.bankCriteria = normalizeBankCriteria({ ...state.bankCriteria, sources: [] });
+    }
+
     // Hydrate per-question tool states from server + IndexedDB (newer timestamp wins)
     const serverTools = data.questionToolsState || state.userProgress?.questionToolsState || {};
     const mergedTools = { ...serverTools };
@@ -1613,7 +1899,7 @@
             await window.RecallithmOfflineDb.saveToolState(qid, srvVal);
           }
         }
-      } catch {}
+      } catch (err) { console.warn("[recallithm] Recoverable storage/cache error:", err); }
     }
     state.toolStates = mergedTools;
     if (state.userProgress) {
@@ -1630,6 +1916,8 @@
       state.settings = {
         fsrsRetention: Number(state.userProgress.settings.fsrsRetention ?? 0.9),
         autoFsrsOnNext: state.userProgress.settings.autoFsrsOnNext !== false,
+        studentProfile: state.userProgress.settings.studentProfile || undefined,
+        analyticsConsent: Boolean(state.userProgress.settings.analyticsConsent),
       };
     } else if (!isAppOffline() && !state.isOffline) {
       try {
@@ -1638,9 +1926,21 @@
           state.settings = {
             fsrsRetention: Number(setRes.settings.fsrsRetention ?? 0.9),
             autoFsrsOnNext: setRes.settings.autoFsrsOnNext !== false,
+            studentProfile: setRes.settings.studentProfile || undefined,
+            analyticsConsent: Boolean(setRes.settings.analyticsConsent),
           };
         }
-      } catch {}
+      } catch (err) {
+        console.warn("[recallithm] Failed to load settings:", err);
+      }
+    }
+    if (
+      window.RecallithmTelemetry &&
+      typeof window.RecallithmTelemetry.setConsent === "function" &&
+      typeof state.settings?.analyticsConsent === "boolean" &&
+      state.settings.analyticsConsent !== window.RecallithmTelemetry.isConsented()
+    ) {
+      window.RecallithmTelemetry.setConsent(Boolean(state.settings.analyticsConsent));
     }
 
     if (state.officialCbCount === 0) {
@@ -1709,7 +2009,7 @@
     if (window.RecallithmOfflineDb && typeof window.RecallithmOfflineDb.getFastBootstrapSnapshot === "function") {
       try {
         fast = await window.RecallithmOfflineDb.getFastBootstrapSnapshot();
-      } catch {}
+      } catch (err) { console.warn("[recallithm] Recoverable storage/cache error:", err); }
     }
     if (fast && fast.hydrationMs !== undefined && fast.hydrationMs !== null) {
       state.clientPerf.idbHydrationMs = fast.hydrationMs;
@@ -1726,7 +2026,7 @@
             updateFacetCoverageBadge();
             populatePrereqSelect();
           }
-        } catch {}
+        } catch (err) { console.warn("[recallithm] Recoverable storage/cache error:", err); }
       }
       await finalizeBootstrapRender({ includeFacets: false });
       appliedFast = true;
@@ -1762,10 +2062,9 @@
           await applyBootstrapPayload(fast.snapshot);
           await finalizeBootstrapRender({ includeFacets: true });
         } else {
-          await loadFacetsMeta();
+          loadFacetsMeta();
           renderCoachAnalytics();
         }
-        loadPerfTelemetry().catch(() => {});
         return;
       }
 
@@ -1790,7 +2089,6 @@
       }
       await applyBootstrapPayload(data);
       await finalizeBootstrapRender({ includeFacets: true });
-      loadPerfTelemetry().catch(() => {});
     } catch (err) {
       if (!appliedFast) {
         let fallback = null;
@@ -1843,35 +2141,13 @@
   }
 
   function renderHeader() {
-    const a = state.analytics;
-    const up = state.userProgress;
-    const b = state.baseline;
-    if (!a || !up || !b) return;
-
-    const buffered = a.bluebook_buffered_total ?? Math.max(400, a.total - 50);
-    $("hdr-spoiler-shield").textContent =
-      `PT5–PT11 Spoiler Shield (${state.quarantinedSpoilerCount} quarantined)`;
-    const hdrPred = $("hdr-predicted");
-    hdrPred.textContent = `Projected: ${buffered} · BB: ${a.total}`;
-    hdrPred.title = `Anchored to ${a.anchor_label || "Baseline"} · ${a.post_anchor_attempts ?? 0} post-anchor Qs`;
-    $("hdr-streak").textContent = `Streak: ${up.streak?.current ?? 0}d`;
-
-    const examMs = Date.parse(`${b.exam_date}T08:00:00+08:00`);
-    const diffMs = examMs - Date.now();
-    if (diffMs > 0 && diffMs < 48 * 3600_000) {
-      const daysPart = Math.floor(diffMs / 86_400_000);
-      const hrsPart = Math.floor((diffMs % 86_400_000) / 3600_000);
-      $("hdr-countdown").textContent = `Exam: ${b.exam_date} (${daysPart}d ${hrsPart}h)`;
-    } else {
-      const daysLeft = Math.max(0, Math.ceil(diffMs / 86_400_000));
-      $("hdr-countdown").textContent = `Exam: ${b.exam_date} (${daysLeft}d)`;
-    }
-
-    const pendingCount = (state.missJournal || []).filter((e) => !e.coldResolved).length;
-    const badge = $("tab-mj-badge");
-    if (badge) {
-      badge.textContent = String(pendingCount);
-      badge.classList.toggle("hidden", pendingCount === 0);
+    const dueCount =
+      state.coachSnapshot?.fsrs_miss_due_count ??
+      (state.missJournal || []).filter((e) => !e.coldResolved).length;
+    const reviewCountEl = $("tab-review-count");
+    if (reviewCountEl) {
+      reviewCountEl.textContent = String(dueCount);
+      reviewCountEl.classList.toggle("hidden", !dueCount || dueCount <= 0);
     }
   }
 
@@ -2029,71 +2305,36 @@
   function renderCoachAnalytics() {
     if (!window.RecallithmAnalytics) return;
     const snap = state.coachSnapshot;
-    if (window.RecallithmRichMedia && typeof window.RecallithmRichMedia.getPerfStats === "function") {
-      state.clientPerf.katexStats = window.RecallithmRichMedia.getPerfStats();
+    const attempts = state.userProgress?.attempts || [];
+
+    if ($("an-activity-heatmap") && typeof window.RecallithmAnalytics.renderCompactActivityHeatmap === "function") {
+      window.RecallithmAnalytics.renderCompactActivityHeatmap($("an-activity-heatmap"), attempts);
     }
-    if ($("dash-fatigue-guardrail") && typeof window.RecallithmAnalytics.renderFatigueGuardrail === "function") {
-      window.RecallithmAnalytics.renderFatigueGuardrail($("dash-fatigue-guardrail"), snap);
-    }
-    if ($("dash-readiness-ladder")) {
-      window.RecallithmAnalytics.renderReadinessAndLadder($("dash-readiness-ladder"), snap);
-    }
-    if ($("dash-mock-progression") && typeof window.RecallithmAnalytics.renderMockProgressionMatrix === "function") {
-      window.RecallithmAnalytics.renderMockProgressionMatrix(
-        $("dash-mock-progression"),
+    if ($("an-domain-skill-mastery") && typeof window.RecallithmAnalytics.renderUnifiedDomainSkillMastery === "function") {
+      window.RecallithmAnalytics.renderUnifiedDomainSkillMastery(
+        $("an-domain-skill-mastery"),
         snap,
-        state.userProgress,
-        state.baseline
+        state.analytics?.domain_stats || snap?.domain_stats,
+        (target) => {
+          clearBankFiltersToDefaults(null, { save: false });
+          updateBankCriteria(
+            {
+              section: target.section || "all",
+              domains: target.domain ? [target.domain] : [],
+              skills: target.skill ? [target.skill] : [],
+            },
+            { resetPage: true, save: true, render: false }
+          );
+          switchTab("practice");
+          syncPracticeLiveStream(true);
+        }
       );
-    }
-    if ($("dash-sprint-strip")) {
-      window.RecallithmAnalytics.renderSprintCalendarStrip($("dash-sprint-strip"), snap);
-    }
-    if ($("dash-heatmap-section") && typeof window.RecallithmAnalytics.renderDomainDifficultyHeatmap === "function") {
-      window.RecallithmAnalytics.renderDomainDifficultyHeatmap($("dash-heatmap-section"), snap, handleHeatmapCellDrill);
     }
     if ($("dash-time-quadrants") && typeof window.RecallithmAnalytics.renderTimeAccuracyQuadrants === "function") {
       window.RecallithmAnalytics.renderTimeAccuracyQuadrants($("dash-time-quadrants"), snap, handleQuadrantDrill);
     }
-    if ($("dash-cold-transfer") && typeof window.RecallithmAnalytics.renderColdTransferAndTrajectory === "function") {
-      window.RecallithmAnalytics.renderColdTransferAndTrajectory($("dash-cold-transfer"), snap);
-    }
-    if ($("dash-skill-matrix")) {
-      window.RecallithmAnalytics.renderSkillMatrix($("dash-skill-matrix"), snap, handleSkillMatrixDrill);
-    }
-    if ($("dash-pacing-diagnostics")) {
-      window.RecallithmAnalytics.renderPacingDiagnostics($("dash-pacing-diagnostics"), snap);
-    }
     if ($("dash-fsrs6-curve") && typeof window.RecallithmAnalytics.renderFsrs6ForgettingCurve === "function") {
       window.RecallithmAnalytics.renderFsrs6ForgettingCurve($("dash-fsrs6-curve"), snap);
-    }
-    const facetEl = $("dash-faceted-explorer");
-    if (facetEl && typeof window.RecallithmAnalytics.renderFacetedAccuracyExplorer === "function") {
-      const metaWithResult = {
-        ...(state.facetsMeta || {}),
-        initialResult: state.facetExplorerResult,
-      };
-      window.RecallithmAnalytics.renderFacetedAccuracyExplorer(
-        facetEl,
-        metaWithResult,
-        state.facetExplorerFilters || {},
-        queryFacetedAccuracy
-      );
-      if (!state.facetExplorerInitialized) {
-        state.facetExplorerInitialized = true;
-        queryFacetedAccuracy(state.facetExplorerFilters || {}).then((res) => {
-          state.facetExplorerResult = res;
-          window.RecallithmAnalytics.renderFacetedAccuracyExplorer(
-            facetEl,
-            { ...(state.facetsMeta || {}), initialResult: res },
-            state.facetExplorerFilters || {},
-            queryFacetedAccuracy
-          );
-        });
-      }
-    }
-    if ($("dash-perf-telemetry") && typeof window.RecallithmAnalytics.renderPerfTelemetryCard === "function") {
-      window.RecallithmAnalytics.renderPerfTelemetryCard($("dash-perf-telemetry"), state.perfData, state.clientPerf);
     }
   }
 
@@ -2201,216 +2442,285 @@
 
   function renderAll() {
     renderHeader();
-    renderDashboard();
+    renderToday();
+    renderReviewDueQueue();
+    renderAnalyticsView();
     renderBankList();
     renderMockHistory();
     renderMissJournalTab();
-    renderTipsTab();
     renderVocabTab();
-    renderPlanner();
   }
 
-  // ---------------- TAB 1: BENTO DASHBOARD ----------------
-  function buildRingTileHtml(title, score, minVal, maxVal, color, subText) {
-    const pct = Math.max(0, Math.min(1, (score - minVal) / (maxVal - minVal)));
-    const r = 40;
-    const c = 2 * Math.PI * r;
-    const offset = (c * (1 - pct)).toFixed(1);
-    return `
-      <div class="ring-tile">
-        <div class="ring-svg-wrap">
-          <svg class="ring-svg" viewBox="0 0 96 96" aria-hidden="true">
-            <circle class="ring-track" cx="48" cy="48" r="${r}" />
-            <circle
-              class="ring-progress"
-              cx="48"
-              cy="48"
-              r="${r}"
-              stroke="${color}"
-              stroke-dasharray="${c.toFixed(1)}"
-              stroke-dashoffset="${offset}"
-            />
-          </svg>
-          <div class="ring-center">
-            <span class="ring-val">${score}</span>
-            <span class="ring-sub">/${maxVal}</span>
-          </div>
-        </div>
-        <div class="ring-label">${esc(title)}</div>
-        <div class="muted" style="font-size:0.76rem;">${esc(subText)}</div>
-      </div>
-    `;
-  }
+  function renderToday() {
+    const heroSlot = $("today-hero-slot");
+    const kpiSlot = $("today-kpis-slot");
+    if (!heroSlot || !kpiSlot) return;
 
-  function renderDashboard() {
-    const a = state.analytics;
-    const b = state.baseline;
-    const up = state.userProgress;
-    if (!a || !b || !up) return;
-
+    const up = state.userProgress || {};
     const attempts = up.attempts || [];
-    const correctCount = attempts.filter((x) => x.correct).length;
+    const mjList = state.missJournal || [];
+    const openMisses = mjList.filter((e) => !e.coldResolved);
+    const dueCount = Number(state.coachSnapshot?.fsrs_miss_due_count ?? state.coldResolveQueue?.length ?? 0);
+    const coldSub = $("ql-cold-sub");
+    if (coldSub) {
+      coldSub.textContent = dueCount > 0 ? `${dueCount} due for review today` : `${openMisses.length} open in queue`;
+    }
+
+    if (attempts.length === 0 && !state.demoMode) {
+      kpiSlot.classList.add("hidden");
+      kpiSlot.innerHTML = "";
+      heroSlot.innerHTML = `
+        <article class="card today-welcome-card">
+          <div class="today-welcome-copy">
+            <span class="today-eyebrow">Free Digital SAT workbench · Local-first · Human-verified items</span>
+            <h2 class="today-headline">Practice Digital SAT questions with spaced repetition.</h2>
+            <p class="muted today-subcopy">Drill targeted Reading &amp; Writing and Math sets, catch traps in an automatic mistake journal, and review unresolved misses on an FSRS-6 forgetting curve. Zero ads, zero paywalls, zero AI-paraphrased questions.</p>
+          </div>
+          <div class="today-welcome-actions">
+            <button type="button" class="btn btn-primary" id="btn-today-start-5">Start 5-Question Drill</button>
+            <button type="button" class="btn btn-outline" id="btn-today-import-pdf">Import Official CB PDF</button>
+            <button type="button" class="btn btn-ghost btn-sm today-demo-link" id="btn-today-load-demo">Load sample data</button>
+          </div>
+        </article>
+      `;
+      $("btn-today-start-5")?.addEventListener("click", () => {
+        const items = state.questions.slice(0, 5);
+        launchBluebookDrill(items, 0, { mode: "drill", label: "5-Question Starter Drill", stayInChrome: true });
+      });
+      $("btn-today-import-pdf")?.addEventListener("click", openImportModal);
+      $("btn-today-load-demo")?.addEventListener("click", enterDemoMode);
+      return;
+    }
+
+    const correctCount = attempts.filter((a) => a.correct).length;
     const accPct = attempts.length > 0 ? Math.round((correctCount / attempts.length) * 100) : 0;
+    const rwAvg = Number(state.analytics?.pacing_summary?.rwAvgSec || 0);
+    const mathAvg = Number(state.analytics?.pacing_summary?.mathAvgSec || 0);
+    const paceLabel = rwAvg || mathAvg ? `${rwAvg || "—"}s RW · ${mathAvg || "—"}s Math` : "—";
+    const prof = state.settings?.studentProfile || {};
+    const customExamDate = prof.examDate && /^\d{4}-\d{2}-\d{2}$/.test(prof.examDate) ? prof.examDate : "";
+    const examDaysLeft = customExamDate
+      ? Math.max(0, Math.ceil((Date.parse(`${customExamDate}T08:00:00`) - Date.now()) / 86_400_000))
+      : null;
 
-    const rwPace = a.pacing_summary.rwAvgSec > 0 ? `${a.pacing_summary.rwAvgSec}s / 71s` : "— / 71s";
-    const mathPace = a.pacing_summary.mathAvgSec > 0 ? `${a.pacing_summary.mathAvgSec}s / 95s` : "— / 95s";
+    const weakestDom = Object.entries(state.analytics?.domain_stats || state.coachSnapshot?.domain_stats || {})
+      .filter(([, st]) => Number(st?.attempts || 0) > 0)
+      .sort((a, b) => Number(a[1].accuracy_pct || 0) - Number(b[1].accuracy_pct || 0))[0];
 
-    const bufferedTotal = a.bluebook_buffered_total ?? Math.max(400, a.total - 50);
-    const bufferGoal = a.bluebook_target_for_goal || b.bluebook_target_range || "1450–1500";
-    const dayIdx = currentStudyDayIndex();
-    const todayPlan = (state.dynamicSchedule || []).find((d) => d.day_index === dayIdx) || state.dynamicSchedule?.[0];
-    const coldQueue = state.coldResolveQueue || [];
-    const pendingTotal = (state.missJournal || []).filter((e) => !e.coldResolved).length;
-    const anchorShort = String(a.anchor_label || "Baseline").replace(/\s*\([^)]*\)/, "");
-    const anchorRw = a.anchor_rw ?? b.candidate_baseline.rw;
-    const anchorMath = a.anchor_math ?? b.candidate_baseline.math;
-    const todayMocks = (up.mockHistory || []).filter((m) => {
-      const ts = Date.parse(String(m?.timestamp || ""));
-      if (!Number.isFinite(ts) || !todayPlan?.date) return false;
-      const klYmd = new Date(ts + 8 * 3600_000).toISOString().slice(0, 10);
-      return klYmd === todayPlan.date;
-    });
-    const latestTodayMock = todayMocks.length > 0 ? todayMocks[todayMocks.length - 1] : null;
-    const latestTodayMockLabel = latestTodayMock
-      ? String(latestTodayMock.id || "Mock").match(/^(PT\d+)/i)?.[1]?.toUpperCase() || "Mock"
-      : "";
-    const todayCompletedBluebook = Boolean(todayPlan?.bluebook_day && latestTodayMock);
+    const hasDue = dueCount > 0;
+    const nextTitle = hasDue
+      ? `${dueCount} FSRS ${dueCount === 1 ? "review" : "reviews"} due today`
+      : weakestDom
+        ? `Strengthen ${weakestDom[0]} (${weakestDom[1].accuracy_pct}%)`
+        : "Continue focused practice stream";
+    const nextDesc = hasDue
+      ? "Solve due misses cold before memory decays below 90% retrievability."
+      : weakestDom
+        ? "Targeted Medium and Hard sets raise score fastest where accuracy lags."
+        : "Pick a section or jump straight into unanswered Hard questions.";
+    const nextCta = hasDue ? `Start Review (${dueCount})` : "Start Practice";
 
-    $("dashboard-hero-bento").innerHTML = `
-      <article class="card hero-rings-card">
-        <div class="card-header" style="margin-bottom:0;">
-          <div>
-            <h2>Readiness Rings &amp; Bluebook Buffer</h2>
-            <p class="muted">Adaptive projection anchored to ${esc(a.anchor_label || "PT4 (1190)")} vs. Dec 5 goal (${b.target_score}+)</p>
-          </div>
-          <span class="badge badge-blue">Band ${a.confidence_band.low}–${a.confidence_band.high}</span>
+    heroSlot.innerHTML = `
+      <article class="card today-next-card">
+        <div class="today-next-main">
+          <span class="today-eyebrow">Next best action</span>
+          <h2 class="today-headline">${esc(nextTitle)}</h2>
+          <p class="muted today-subcopy">${esc(nextDesc)}</p>
         </div>
-
-        <div class="rings-row">
-          ${buildRingTileHtml("Reading & Writing", a.rw, 200, 800, "#3730a3", `${anchorShort} ${anchorRw}`)}
-          ${buildRingTileHtml("Math", a.math, 200, 800, "#2563eb", `${anchorShort} ${anchorMath}`)}
-          ${buildRingTileHtml("Bluebook Total", a.total, 400, 1600, "#10b981", `Target BB ${bufferGoal}`)}
-        </div>
-
-        <div class="buffer-banner">
-          <div class="buffer-stat-pair">
-            <div>
-              <span class="muted" style="font-size:0.78rem;display:block;">Dec 5 Projected (−50 pt buffer)</span>
-              <strong>${bufferedTotal} / 1600</strong>
-            </div>
-            <div>
-              <span class="muted" style="font-size:0.78rem;display:block;">Bluebook Equivalent</span>
-              <strong>${a.total} / 1600</strong>
-            </div>
-          </div>
-          <span class="badge badge-indigo">Goal: ${esc(bufferGoal)} BB → 1400–1450+ Test Day</span>
-        </div>
-      </article>
-
-      <article class="card hero-cta-card">
-        <div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <span class="badge badge-warn">Day ${dayIdx} of 8 · ${todayPlan ? esc(todayPlan.date) : "Nov 27"}</span>
-            ${
-              todayCompletedBluebook
-                ? `<span class="badge badge-ok">${esc(latestTodayMockLabel)} Completed (${latestTodayMock.total}) ✓</span>`
-                : ""
-            }
-          </div>
-          <h2 style="margin:8px 0 4px;">${todayPlan ? esc(todayPlan.title) : "Day 1: Practice 4 Autopsy & Formulas"}</h2>
-          <p class="muted" style="font-size:0.86rem;">
-            ${
-              todayCompletedBluebook
-                ? esc(todayPlan.afternoon_block)
-                : todayPlan
-                  ? esc(todayPlan.morning_block)
-                  : "Dissect Practice 4 misses into the Miss Journal & lock core Math formulas."
-            }
-          </p>
-        </div>
-
-        <div class="hero-cta-actions">
-          <button type="button" class="btn btn-primary" id="hero-cold-resolve-btn">
-            ${coldQueue.length > 0 ? `Launch Cold Re-Solve (${coldQueue.length} queued)` : "Launch Weakest Domain Drill (Focus Mode)"}
-          </button>
-          <div class="btn-row">
-            <button type="button" class="btn btn-outline btn-sm" id="hero-open-mj-btn">
-              Miss Journal (${pendingTotal} open)
-            </button>
-            <button type="button" class="btn btn-outline btn-sm" id="hero-open-tips-btn">
-              Exam-Day Tips &amp; Packlist
-            </button>
-          </div>
+        <div class="today-next-actions">
+          <button type="button" class="btn btn-primary" id="btn-today-next-action">${esc(nextCta)}</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-today-open-analytics">View Analytics</button>
         </div>
       </article>
     `;
 
-    $("hero-cold-resolve-btn").addEventListener("click", () => {
-      if (coldQueue.length > 0) {
-        launchColdResolveFlow();
+    $("btn-today-next-action")?.addEventListener("click", () => {
+      if (hasDue) {
+        launchFsrsColdResolveFlow();
+      } else if (weakestDom) {
+        clearBankFiltersToDefaults(null, { save: false });
+        updateBankCriteria({ domains: [weakestDom[0]] }, { resetPage: true, save: true, render: false });
+        switchTab("practice");
+        syncPracticeLiveStream(true);
       } else {
-        $("btn-drill-weakest").click();
+        switchTab("practice");
       }
     });
-    $("hero-open-mj-btn").addEventListener("click", () => switchTab("miss-journal"));
-    $("hero-open-tips-btn").addEventListener("click", () => switchTab("tips"));
+    $("btn-today-open-analytics")?.addEventListener("click", () => switchTab("analytics"));
 
-    $("dashboard-kpis").innerHTML = `
-      <div class="kpi-card">
-        <div class="kpi-label">Practice Solved</div>
-        <div class="kpi-val">${attempts.length}</div>
-        <div class="kpi-sub">${attempts.length ? `${accPct}% accuracy (${correctCount} correct)` : "No live attempts yet"}</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Pacing (RW / Math)</div>
-        <div class="kpi-val" style="font-size:1.15rem;margin-top:8px;">${rwPace} · ${mathPace}</div>
-        <div class="kpi-sub">Official CB targets: 71s RW · 95s Math</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Active Question Pool</div>
-        <div class="kpi-val">${state.questions.length}</div>
-        <div class="kpi-sub">${state.officialCbCount} Official CB · ${state.calibratedCloneCount} Clones · ${state.vocab.length} Vocab</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Miss Journal</div>
-        <div class="kpi-val">${(state.missJournal || []).filter((e) => e.coldResolved).length} / ${(state.missJournal || []).length}</div>
-        <div class="kpi-sub">Cold Resolved · ${pendingTotal} open (${state.coachSnapshot?.fsrs_miss_due_count ?? coldQueue.length} due today)</div>
-      </div>
-    `;
+    const kpiItems = [
+      { label: "FSRS Due Today", val: String(dueCount), sub: `${openMisses.length} open misses` },
+      { label: "Accuracy & Pace", val: `${accPct}%`, sub: `${attempts.length} Qs · ${paceLabel}` },
+      { label: "Cold Re-Solves", val: `${mjList.filter((m) => m.coldResolved).length} / ${mjList.length}`, sub: "Verified cold mastery" },
+    ];
+    if (examDaysLeft !== null) {
+      kpiItems.push({ label: "Exam Countdown", val: `${examDaysLeft}d`, sub: customExamDate });
+    }
 
-    $("trend-band-badge").textContent = `Band: ${a.confidence_band.low}–${a.confidence_band.high}`;
+    kpiSlot.classList.remove("hidden");
+    kpiSlot.innerHTML = kpiItems
+      .map(
+        (k) => `
+          <div class="today-kpi-item">
+            <span class="today-kpi-label">${esc(k.label)}</span>
+            <strong class="today-kpi-val tabular">${esc(k.val)}</strong>
+            <span class="muted today-kpi-sub tabular">${esc(k.sub)}</span>
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  function renderReviewDueQueue() {
+    const listEl = $("review-due-list");
+    const subEl = $("review-due-subtitle");
+    const startBtn = $("btn-start-review-session");
+    if (!listEl) return;
+
+    const queue = (state.coldResolveQueue && state.coldResolveQueue.length > 0
+      ? state.coldResolveQueue
+      : (state.missJournal || []).filter((e) => !e.coldResolved));
+
+    if (subEl) {
+      subEl.textContent =
+        queue.length > 0
+          ? `${queue.length} unresolved ${queue.length === 1 ? "item" : "items"} ready for cold re-solve review`
+          : "All due FSRS-6 reviews cleared. Wrong drill answers queue here automatically.";
+    }
+    if (startBtn) {
+      startBtn.disabled = queue.length === 0;
+      startBtn.textContent = queue.length > 0 ? `Start Review Session (${queue.length})` : "No Reviews Due";
+    }
+
+    if (queue.length === 0) {
+      listEl.innerHTML = `<p class="muted" style="margin:6px 0;">Nothing due right now. Practice new questions to surface traps and build your spaced-repetition queue.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = queue
+      .slice(0, 12)
+      .map(
+        (entry) => `
+          <div class="stack-item review-due-row">
+            <div>
+              <strong>${esc(entry.questionId)}</strong>
+              <span class="badge">${esc(entry.section || "SAT")}</span>
+              <span class="muted"> · ${esc(entry.skill || entry.domain || "General")}</span>
+              <div class="muted" style="font-size:0.84rem;margin-top:2px;">${esc(entry.fixingRule || entry.whyMissed || "Solve cold without hints")}</div>
+            </div>
+            <div class="btn-row">
+              <span class="muted tabular" style="font-size:0.8rem;">Due ${esc(entry.fsrs?.dueDate || "today")}</span>
+              <button type="button" class="btn btn-outline btn-xs review-single-btn" data-review-id="${esc(entry.id || entry.questionId)}">Solve Cold</button>
+            </div>
+          </div>
+        `
+      )
+      .join("");
+
+    listEl.querySelectorAll(".review-single-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-review-id");
+        const found = queue.find((e) => String(e.id || e.questionId) === String(key));
+        if (found) launchColdResolveFlow(found);
+      });
+    });
+  }
+
+  function renderAnalyticsView() {
+    if (state.activeTab === "analytics" && !window.RecallithmAnalytics && window.RecallithmChunks?.loadAnalytics) {
+      window.RecallithmChunks.loadAnalytics()
+        .then(() => {
+          if (state.activeTab === "analytics") renderAnalyticsView();
+        })
+        .catch((err) => console.warn("[recallithm] Failed to lazy-load analytics chunk:", err));
+    }
+    const a = state.analytics;
+    const up = state.userProgress || {};
+    const attempts = up.attempts || [];
+    const mocks = up.mockHistory || [];
+
+    const bandEl = $("trend-band-badge");
+    if (bandEl) {
+      bandEl.textContent =
+        attempts.length > 0 || mocks.length > 0
+          ? `Band: ${a?.confidence_band?.low || 400}–${a?.confidence_band?.high || 1600}`
+          : "No score data yet";
+    }
+
+    const summaryEl = $("an-readiness-summary");
+    if (summaryEl) {
+      if (attempts.length === 0 && mocks.length === 0 && !state.demoMode) {
+        summaryEl.innerHTML = `<p class="muted" style="margin:0;">Complete a drill or adaptive mock (or click <strong>Load sample data</strong> on Today) to see live score projections.</p>`;
+      } else {
+        const total = a?.total ?? 0;
+        const rw = a?.rw ?? 0;
+        const math = a?.math ?? 0;
+        const buffered = a?.bluebook_buffered_total ?? Math.max(400, total - 50);
+        const target = state.settings?.studentProfile?.targetScore || 1450;
+        summaryEl.innerHTML = `
+          <div class="an-stat-cell">
+            <span class="muted">Projected Total</span>
+            <strong class="tabular">${total} / 1600</strong>
+          </div>
+          <div class="an-stat-cell">
+            <span class="muted">Reading &amp; Writing</span>
+            <strong class="tabular">${rw} / 800</strong>
+          </div>
+          <div class="an-stat-cell">
+            <span class="muted">Math</span>
+            <strong class="tabular">${math} / 800</strong>
+          </div>
+          <div class="an-stat-cell">
+            <span class="muted">Buffered (−50) / Goal</span>
+            <strong class="tabular">${buffered} / ${target}</strong>
+          </div>
+        `;
+      }
+    }
+
+    const calcTargetBadge = $("calc-target-badge");
+    if (calcTargetBadge) {
+      const target = state.settings?.studentProfile?.targetScore || 1450;
+      calcTargetBadge.textContent = `Target: ${target}+`;
+    }
+
     renderScoreTrendSvg();
-    renderDomainWeaknessMap();
-    renderRecentLogs();
     renderCoachAnalytics();
   }
 
-  function renderScoreTrendSvg() {
-    const a = state.analytics;
-    const b = state.baseline;
-    const mocks = state.userProgress?.mockHistory || [];
-    const pt5Score = Number(
-      state.coachSnapshot?.benchmarks?.pt5 ?? state.coachSnapshot?.totals?.pt5_score ?? 1280
-    );
-    const hasPt5 = mocks.some((m) => String(m?.id || "").startsWith("PT5"));
-    let extraMockNum = 0;
-    const mockPoints = mocks.slice(-6).map((m) => {
-      const id = String(m?.id || "");
-      if (id.startsWith("PT5")) return { label: `PT5 (${m.rw}/${m.math})`, score: m.total };
-      if (id.startsWith("PT6")) return { label: `PT6 (${m.rw}/${m.math})`, score: m.total };
-      extraMockNum += 1;
-      return { label: `Mock ${extraMockNum}`, score: m.total };
-    });
+  function renderDashboard() {
+    renderToday();
+    renderAnalyticsView();
+  }
 
-    const points = [
-      { label: "PT4 (1190)", score: b.candidate_baseline.total },
-      ...(!hasPt5 ? [{ label: "PT5 (650/630)", score: pt5Score }] : []),
-      ...mockPoints,
-      { label: "Live BB", score: a.total },
-    ];
+  function renderScoreTrendSvg() {
+    const chartEl = $("score-trend-chart");
+    if (!chartEl) return;
+    const a = state.analytics;
+    const mocks = state.userProgress?.mockHistory || [];
+    const attempts = state.userProgress?.attempts || [];
+    const targetScore = Number(state.settings?.studentProfile?.targetScore || 1450);
+    const baselineScore = Number(state.settings?.studentProfile?.baselineScore || 0);
+
+    if (attempts.length === 0 && mocks.length === 0 && !state.demoMode) {
+      chartEl.innerHTML = `<div class="empty-chart-placeholder muted">Complete an Adaptive Mock or practice set to chart your 400–1600 score progression.</div>`;
+      return;
+    }
+
+    const points = [];
+    if (baselineScore >= 400 && mocks.length === 0) {
+      points.push({ label: "Baseline", score: baselineScore });
+    }
+    mocks.slice(-6).forEach((m, idx) => {
+      points.push({ label: `Mock ${idx + 1} (${m.rw}/${m.math})`, score: Number(m.total || 1000) });
+    });
+    if (a?.total) {
+      points.push({ label: "Live Proj", score: Number(a.total) });
+    }
+    if (points.length === 0) return;
 
     const W = 560;
-    const H = 230;
+    const H = 220;
     const padL = 48;
     const padR = 26;
     const padT = 24;
@@ -2423,9 +2733,8 @@
       points.length === 1 ? padL + innerW / 2 : padL + (i / (points.length - 1)) * innerW;
 
     const coords = points.map((p, i) => ({ x: xFor(i), y: yFor(p.score), ...p }));
-    const targetY = yFor(b.target_score || 1430);
+    const targetY = yFor(targetScore);
 
-    // Smooth cubic path
     let lineD = "";
     if (coords.length === 1) {
       lineD = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
@@ -2445,7 +2754,7 @@
       .map((v) => {
         const y = yFor(v).toFixed(1);
         return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-width="1"/>
-                <text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="10" fill="var(--ink-muted)">${v}</text>`;
+                <text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="10" font-family="var(--font-mono, 'JetBrains Mono', monospace)" style="font-variant-numeric:tabular-nums;" fill="var(--ink-muted)">${v}</text>`;
       })
       .join("");
 
@@ -2453,25 +2762,24 @@
       .map((c) => {
         const x = c.x.toFixed(1);
         const y = c.y.toFixed(1);
-        return `<circle cx="${x}" cy="${y}" r="5" fill="#3730a3" stroke="#ffffff" stroke-width="2"/>
-                <text x="${x}" y="${Number(y) - 10}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">${c.score}</text>
-                <text x="${x}" y="${H - 10}" text-anchor="middle" font-size="10" fill="var(--ink-muted)">${esc(c.label)}</text>`;
+        return `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--accent-text, var(--accent, #C2410C))" stroke="var(--surface, #FFFDF9)" stroke-width="2"/>
+                <text x="${x}" y="${Number(y) - 10}" text-anchor="middle" font-size="10.5" font-weight="700" font-family="var(--font-mono, 'JetBrains Mono', monospace)" style="font-variant-numeric:tabular-nums;" fill="var(--ink)">${c.score}</text>
+                <text x="${x}" y="${H - 10}" text-anchor="middle" font-size="10" font-family="var(--font-mono, 'JetBrains Mono', monospace)" style="font-variant-numeric:tabular-nums;" fill="var(--ink-muted)">${esc(c.label)}</text>`;
       })
       .join("");
 
-    $("score-trend-chart").innerHTML = `
+    chartEl.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="400 to 1600 Score Trend">
         <defs>
           <linearGradient id="scoreAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#3730a3" stop-opacity="0.26" />
-            <stop offset="100%" stop-color="#2563eb" stop-opacity="0.01" />
+            <stop offset="0%" stop-color="var(--accent, #C2410C)" stop-opacity="0.24" />
+            <stop offset="100%" stop-color="var(--accent, #C2410C)" stop-opacity="0.01" />
           </linearGradient>
         </defs>
         ${gridLines}
-        <line x1="${padL}" y1="${targetY.toFixed(1)}" x2="${W - padR}" y2="${targetY.toFixed(1)}" stroke="#10b981" stroke-dasharray="5 4" stroke-width="1.6"/>
-        <text x="${W - padR}" y="${(targetY - 6).toFixed(1)}" text-anchor="end" font-size="10" font-weight="700" fill="#10b981">Dec 5 Goal ${b.target_score}</text>
-        <path d="${areaD}" fill="url(#scoreAreaGrad)" />
-        <path d="${lineD}" fill="none" stroke="#3730a3" stroke-width="2.6" stroke-linecap="round" />
+        <line x1="${padL}" y1="${targetY.toFixed(1)}" x2="${W - padR}" y2="${targetY.toFixed(1)}" stroke="var(--ok, #1F6F54)" stroke-dasharray="5 4" stroke-width="1.5"/>
+        <text x="${padL + 6}" y="${(targetY - 6).toFixed(1)}" text-anchor="start" font-size="10" font-weight="700" font-family="var(--font-mono, 'JetBrains Mono', monospace)" style="font-variant-numeric:tabular-nums;" fill="var(--ok-ink, var(--ok, #1F6F54))">Target ${targetScore}</text>
+        ${coords.length > 1 ? `<path d="${areaD}" fill="url(#scoreAreaGrad)" /><path d="${lineD}" fill="none" stroke="var(--accent-text, var(--accent, #C2410C))" stroke-width="2.4" stroke-linecap="square" />` : ""}
         ${dots}
       </svg>
     `;
@@ -2579,6 +2887,7 @@
       if ($("calc-rw-m2")) $("calc-rw-m2").value = String(latest.rwM2Correct);
       if ($("calc-math-m1")) $("calc-math-m1").value = String(latest.mathM1Correct);
       if ($("calc-math-m2")) $("calc-math-m2").value = String(latest.mathM2Correct);
+      if (typeof syncCalculatorRanges === "function") syncCalculatorRanges();
       state._calcHydrated = true;
     }
   }
@@ -2606,63 +2915,248 @@
       if ($("calc-buffer-out")) {
         $("calc-buffer-out").textContent = `Test-Day Buffered (~−50 pts): ${Math.max(400, res.total - 50)}`;
       }
-    } catch {
-      // ignore transient invalid inputs
+    } catch (err) {
+      console.warn("[recallithm] Score calculator update skipped:", err);
     }
   }
 
+  function syncCalculatorRanges() {
+    [
+      ["calc-rw-m1", "calc-rw-m1-range"],
+      ["calc-rw-m2", "calc-rw-m2-range"],
+      ["calc-math-m1", "calc-math-m1-range"],
+      ["calc-math-m2", "calc-math-m2-range"],
+    ].forEach(([numId, rangeId]) => {
+      const numEl = $(numId);
+      const rangeEl = $(rangeId);
+      if (numEl && rangeEl) rangeEl.value = String(numEl.value || 0);
+    });
+  }
+
   function bindDashboardEvents() {
-    ["calc-rw-m1", "calc-rw-m2", "calc-math-m1", "calc-math-m2"].forEach((id) => {
-      $(id).addEventListener("input", updateCalculator);
-    });
-
-    $("log-date").value = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
-    $("log-fatigue").addEventListener("input", (e) => {
-      $("log-fatigue-val").textContent = `${e.target.value} / 5`;
-    });
-    $("log-focus").addEventListener("input", (e) => {
-      $("log-focus-val").textContent = `${e.target.value} / 5`;
-    });
-
-    $("fatigue-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      try {
-        const res = await api("/api/daily-log", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            date: $("log-date").value,
-            sleepHours: Number($("log-sleep").value),
-            fatigue: Number($("log-fatigue").value),
-            focusScore: Number($("log-focus").value),
-            notes: $("log-notes").value,
-          }),
+    [
+      ["calc-rw-m1", "calc-rw-m1-range"],
+      ["calc-rw-m2", "calc-rw-m2-range"],
+      ["calc-math-m1", "calc-math-m1-range"],
+      ["calc-math-m2", "calc-math-m2-range"],
+    ].forEach(([numId, rangeId]) => {
+      const numEl = $(numId);
+      const rangeEl = $(rangeId);
+      if (numEl) {
+        numEl.addEventListener("input", () => {
+          if (rangeEl) rangeEl.value = String(numEl.value || 0);
+          updateCalculator();
         });
-        state.userProgress.dailyLog = res.dailyLog;
-        state.userProgress.streak = res.streak;
-        $("log-status").textContent = "Saved!";
-        renderHeader();
-        renderRecentLogs();
-        await refreshCoachSnapshot();
-        showToast("Daily fatigue & streak check-in saved");
-      } catch (err) {
-        $("log-status").textContent = err.message;
+      }
+      if (rangeEl) {
+        rangeEl.addEventListener("input", () => {
+          if (numEl) numEl.value = String(rangeEl.value || 0);
+          updateCalculator();
+        });
       }
     });
 
-    $("btn-drill-weakest").addEventListener("click", () => {
-      const list = Object.values(state.analytics?.domain_mastery || {}).sort(
-        (a, b) => b.priorityWeight - a.priorityWeight
-      );
-      if (list.length > 0) {
-        clearBankFiltersToDefaults(null, { save: false });
-        updateBankCriteria(
-          { domains: [list[0].domain] },
-          { resetPage: true, save: true, render: false }
-        );
-        switchTab("bank");
-        renderBankList();
+    document.querySelectorAll(".calc-preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const setVal = (id, val) => {
+          const el = $(id);
+          if (el && val !== undefined) el.value = String(val);
+        };
+        setVal("calc-rw-m1", btn.dataset.rwM1);
+        setVal("calc-rw-m2", btn.dataset.rwM2);
+        setVal("calc-math-m1", btn.dataset.mathM1);
+        setVal("calc-math-m2", btn.dataset.mathM2);
+        syncCalculatorRanges();
+        updateCalculator();
+      });
+    });
+
+    // Brand home link & topbar modal triggers
+    $("brand-home-link")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      switchTab("today");
+    });
+    $("btn-open-import-modal")?.addEventListener("click", openImportModal);
+    $("import-modal-close")?.addEventListener("click", closeImportModal);
+    $("import-modal")?.addEventListener("click", (e) => {
+      if (e.target === $("import-modal")) closeImportModal();
+    });
+
+    $("btn-open-settings-modal")?.addEventListener("click", openSettingsModal);
+    $("settings-modal-close")?.addEventListener("click", closeSettingsModal);
+    $("settings-modal")?.addEventListener("click", (e) => {
+      if (e.target === $("settings-modal")) closeSettingsModal();
+    });
+
+    $("btn-exit-demo")?.addEventListener("click", exitDemoMode);
+    $("btn-settings-demo-toggle")?.addEventListener("click", () => {
+      if (state.demoMode) exitDemoMode();
+      else enterDemoMode();
+    });
+
+    // Today Quick Launch buttons
+    $("ql-hard-rw")?.addEventListener("click", () => {
+      clearBankFiltersToDefaults(null, { save: false });
+      updateBankCriteria({ section: "RW", difficulty: "hard" }, { resetPage: true, save: true, render: false });
+      switchTab("practice");
+      syncPracticeLiveStream(true);
+    });
+    $("ql-hard-math")?.addEventListener("click", () => {
+      clearBankFiltersToDefaults(null, { save: false });
+      updateBankCriteria({ section: "Math", difficulty: "hard" }, { resetPage: true, save: true, render: false });
+      switchTab("practice");
+      syncPracticeLiveStream(true);
+    });
+    $("ql-cold-resolve")?.addEventListener("click", () => {
+      const queue = state.coldResolveQueue || [];
+      if (queue.length > 0) {
+        launchFsrsColdResolveFlow();
+      } else {
+        switchTab("review");
       }
+    });
+    $("ql-timed-mock")?.addEventListener("click", () => {
+      switchTab("mock");
+    });
+
+    // Sub-mode underline tabs for Practice & Review
+    document.querySelectorAll("[data-practice-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => setPracticeSubMode(btn.dataset.practiceMode));
+    });
+    document.querySelectorAll("[data-review-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => setReviewSubMode(btn.dataset.reviewMode));
+    });
+    $("btn-start-review-session")?.addEventListener("click", () => {
+      launchFsrsColdResolveFlow();
+    });
+    $("btn-toggle-manual-miss")?.addEventListener("click", () => {
+      $("mj-manual-drawer")?.classList.toggle("hidden");
+    });
+
+    // Practice quick status filter & More filters drawer
+    $("flt-status")?.addEventListener("change", (e) => {
+      const val = e.target.value;
+      updateBankCriteria({
+        unanswered: val === "unanswered",
+        incorrect: val === "incorrect",
+        fsrsDue: val === "fsrs_due",
+        marked: val === "marked",
+      });
+    });
+    $("btn-more-filters")?.addEventListener("click", () => {
+      const drawer = $("practice-more-filters-drawer");
+      if (!drawer) return;
+      const willOpen = drawer.classList.contains("hidden");
+      drawer.classList.toggle("hidden", !willOpen);
+      $("btn-more-filters")?.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+    $("btn-empty-reset-filters")?.addEventListener("click", () => {
+      clearBankFiltersToDefaults(null, { save: true });
+      if ($("flt-status")) $("flt-status").value = "all";
+      renderBankList();
+      syncPracticeLiveStream(true);
+    });
+    $("btn-empty-open-import")?.addEventListener("click", openImportModal);
+
+    // Profile form inside Settings modal
+    const profileForm = $("student-profile-form");
+    if (profileForm) {
+      profileForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const statusEl = $("prof-save-status");
+        const displayName = ($("prof-name")?.value || "").trim().slice(0, 60);
+        const examDate = ($("prof-exam-date")?.value || "").trim();
+        const targetRaw = Number($("prof-target-score")?.value || 0);
+        const baseRaw = Number($("prof-baseline-score")?.value || 0);
+        const analyticsConsent = Boolean($("prof-analytics-consent")?.checked);
+        const studentProfile = {
+          displayName,
+          examDate,
+          targetScore: targetRaw > 0 ? Math.min(1600, Math.max(400, Math.round(targetRaw / 10) * 10)) : undefined,
+          baselineScore: baseRaw > 0 ? Math.min(1600, Math.max(400, Math.round(baseRaw / 10) * 10)) : undefined,
+        };
+        if (statusEl) statusEl.textContent = "Saving...";
+        await saveUserSettings({ studentProfile, analyticsConsent });
+        if (window.RecallithmTelemetry && typeof window.RecallithmTelemetry.setConsent === "function") {
+          window.RecallithmTelemetry.setConsent(analyticsConsent);
+          if (analyticsConsent) window.RecallithmTelemetry.track("profile_saved", { source: "profile_form" });
+        }
+        renderAll();
+        if (statusEl) statusEl.textContent = state.demoMode ? "Updated in demo memory" : "Saved locally";
+      });
+    }
+
+    // Mission & Patronage / Trust modal
+    const trustModal = $("trust-modal");
+    const openTrust = () => {
+      if (!trustModal) return;
+      trustModal.classList.remove("hidden");
+      const closeBtn = $("trust-modal-close");
+      if (closeBtn) closeBtn.focus();
+    };
+    const closeTrust = () => {
+      if (trustModal) trustModal.classList.add("hidden");
+    };
+    $("btn-open-trust-modal")?.addEventListener("click", openTrust);
+    $("btn-footer-trust")?.addEventListener("click", openTrust);
+    $("trust-modal-close")?.addEventListener("click", closeTrust);
+    if (trustModal) {
+      trustModal.addEventListener("click", (e) => {
+        if (e.target === trustModal) closeTrust();
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (trustModal && !trustModal.classList.contains("hidden")) closeTrust();
+        if ($("import-modal") && !$("import-modal").classList.contains("hidden")) closeImportModal();
+        if ($("settings-modal") && !$("settings-modal").classList.contains("hidden")) closeSettingsModal();
+      }
+    });
+
+    // 1-click Local Data Erase (DSR)
+    const resetLocalBtn = $("btn-reset-local-data");
+    if (resetLocalBtn) {
+      resetLocalBtn.addEventListener("click", async () => {
+        if (state.demoMode) {
+          exitDemoMode();
+          return;
+        }
+        const confirmed = window.confirm(
+          "Erase all local study progress on this device? A safety backup will be created first if available. Export your backup before continuing if you want a separate copy."
+        );
+        if (!confirmed) return;
+        try {
+          await api("/api/data/reset", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({}),
+          });
+          if (window.RecallithmTelemetry && typeof window.RecallithmTelemetry.clear === "function") {
+            window.RecallithmTelemetry.clear();
+          }
+          try {
+            localStorage.removeItem("recallithm_local_telemetry_v1");
+          } catch (err) {
+            console.warn("[recallithm] Failed to clear telemetry storage key:", err);
+          }
+          window.location.reload();
+        } catch (err) {
+          showToast(`Reset failed: ${err.message}`, 4000);
+        }
+      });
+    }
+
+    $("btn-drill-weakest")?.addEventListener("click", () => {
+      const domStats = state.analytics?.domain_stats || state.coachSnapshot?.domain_stats || {};
+      const weakest = Object.entries(domStats)
+        .filter(([, st]) => Number(st?.attempts || 0) > 0)
+        .sort((a, b) => Number(a[1].accuracy_pct || 0) - Number(b[1].accuracy_pct || 0))[0];
+      clearBankFiltersToDefaults(null, { save: false });
+      if (weakest) {
+        updateBankCriteria({ domains: [weakest[0]] }, { resetPage: true, save: true, render: false });
+      }
+      switchTab("practice");
+      syncPracticeLiveStream(true);
     });
   }
 
@@ -2942,6 +3436,17 @@
     for (const [elId, key] of boolMap) {
       if ($(elId)) $(elId).checked = Boolean(c[key]);
     }
+    if ($("flt-status")) {
+      $("flt-status").value = c.unanswered
+        ? "unanswered"
+        : c.incorrect
+        ? "incorrect"
+        : c.fsrsDue
+        ? "fsrs_due"
+        : c.marked
+        ? "marked"
+        : "all";
+    }
   }
 
   function renderMultiFilterTray() {
@@ -2996,7 +3501,7 @@
     if (toggleBtn) {
       const multiCount =
         c.sources.length + c.domains.length + c.skills.length + c.cognitiveLevels.length;
-      const arrow = state.bankMultiTrayOpen ? "▴" : "▾";
+      const arrow = state.bankMultiTrayOpen ? "Hide" : "Show";
       toggleBtn.textContent =
         multiCount > 0
           ? `Multi-Select Chips (${multiCount} active) ${arrow}`
@@ -3078,7 +3583,7 @@
       .map(
         (p) => `
           <span class="custom-preset-chip-wrap">
-            <button type="button" class="preset-chip custom-preset-apply" data-preset-id="${esc(p.id)}" title="Apply saved preset: ${esc(p.name)}">★ ${esc(p.name)}</button>
+            <button type="button" class="preset-chip custom-preset-apply" data-preset-id="${esc(p.id)}" title="Apply saved preset: ${esc(p.name)}">${esc(p.name)}</button>
             <button type="button" class="preset-chip-delete" data-delete-preset-id="${esc(p.id)}" title="Delete preset ${esc(p.name)}" aria-label="Delete preset ${esc(p.name)}">×</button>
           </span>
         `
@@ -3228,149 +3733,76 @@
     `;
   }
 
-  function renderBankList() {
-    const criteria = getBankCriteria();
-    const pool = getBankSourcePool(criteria);
+  function countActiveHiddenFilters(criteria) {
+    let count = 0;
+    if (Array.isArray(criteria.sources) && criteria.sources.length > 0) count += 1;
+    if (Array.isArray(criteria.domains) && criteria.domains.length > 0) count += 1;
+    if (Array.isArray(criteria.cognitiveLevels) && criteria.cognitiveLevels.length > 0) count += 1;
+    if (criteria.prereq && criteria.prereq !== "all") count += 1;
+    if (criteria.type && criteria.type !== "all") count += 1;
+    if (criteria.skillTier && criteria.skillTier !== "all") count += 1;
+    if (criteria.sortMode && criteria.sortMode !== "default") count += 1;
+    if (criteria.search && String(criteria.search).trim()) count += 1;
+    if (criteria.hasGraphics) count += 1;
+    if (criteria.timeTrap) count += 1;
+    if (criteria.inMj) count += 1;
+    if (criteria.challenge) count += 1;
+    const shieldEl = $("flt-spoiler-shield");
+    if (shieldEl && !shieldEl.checked) count += 1;
+    return count;
+  }
+
+  function syncPracticeLiveStream(forceReload = false) {
     const orderedFiltered = getOrderedFilteredQuestions("all", state.bankShuffleSeed);
+    const emptyEl = $("practice-empty-state");
+    const runnerEl = $("bluebook-runner-view");
 
     if ($("bank-count-summary")) {
-      $("bank-count-summary").textContent =
-        `Showing ${orderedFiltered.length} matching of ${pool.length} active (${state.officialCbCount} Official CB · ${state.calibratedCloneCount} Clones)`;
-    }
-    if ($("bank-shield-badge")) {
-      $("bank-shield-badge").textContent = `PT5–PT11 Spoiler Shield (${state.quarantinedSpoilerCount} quarantined)`;
-    }
-
-    const customLaunchBtn = $("btn-launch-custom-drill");
-    if (customLaunchBtn) {
-      const targetN =
-        criteria.drillCount === "all"
-          ? orderedFiltered.length
-          : Math.min(orderedFiltered.length, Number(criteria.drillCount) || 15);
-      customLaunchBtn.textContent = `Launch Drill (${targetN} Qs) →`;
-      customLaunchBtn.disabled = orderedFiltered.length === 0;
-    }
-
-    renderMultiFilterTray();
-    renderActiveFilterChips();
-
-    const markedSet = new Set(state.userProgress?.markedIds || []);
-    const mjQidSet = getMissJournalQidSet();
-    const latestByQ = new Map();
-    for (const att of state.userProgress?.attempts || []) {
-      latestByQ.set(att.questionId, att);
+      $("bank-count-summary").textContent = `${orderedFiltered.length} ${orderedFiltered.length === 1 ? "item" : "items"}`;
     }
 
     if (orderedFiltered.length === 0) {
-      state._lastBankPageIds = [];
-      updateBankSelectionBar([]);
-      renderBankPagination("bank-pagination-top", 1, 1, 0, 0, 0);
-      renderBankPagination("bank-pagination-bottom", 1, 1, 0, 0, 0);
-      if ($("bank-question-list")) {
-        $("bank-question-list").innerHTML = `<p class="muted">No questions match these filters. Try resetting filters, switching Source, or importing a question pack.</p>`;
-      }
+      clearInterval(state.drill.timerHandle);
+      state.drill.active = false;
+      runnerEl?.classList.add("hidden");
+      emptyEl?.classList.remove("hidden");
       return;
     }
 
-    const totalPages = Math.max(1, Math.ceil(orderedFiltered.length / BANK_PAGE_SIZE));
-    if (state.bankPage > totalPages) state.bankPage = totalPages;
-    if (state.bankPage < 1) state.bankPage = 1;
-    const startIdx = (state.bankPage - 1) * BANK_PAGE_SIZE;
-    const endIdx = Math.min(orderedFiltered.length, startIdx + BANK_PAGE_SIZE);
-    const pageSlice = orderedFiltered.slice(startIdx, endIdx);
-    state._lastBankPageIds = pageSlice.map((q) => q.id).filter(Boolean);
-
-    updateBankSelectionBar(pageSlice);
-    renderBankPagination("bank-pagination-top", state.bankPage, totalPages, startIdx, endIdx, orderedFiltered.length);
-    renderBankPagination("bank-pagination-bottom", state.bankPage, totalPages, startIdx, endIdx, orderedFiltered.length);
-
-    $("bank-question-list").innerHTML = pageSlice
-      .map((q, localIdx) => {
-        const globalIdx = startIdx + localIdx;
-        const last = latestByQ.get(q.id);
-        const targetSec = q.target_sec || (q.section === "RW" ? 71 : 95);
-        const isSlow = Boolean(last && last.timeSec > targetSec);
-        const isLogged = mjQidSet.has(q.id) || (q.cb_qid && (mjQidSet.has(q.cb_qid) || mjQidSet.has(`CB-${q.cb_qid}`)));
-        const isSelected = state.selectedBankIds.has(q.id);
-        const statusBadge = !last
-          ? `<span class="badge">Unseen</span>`
-          : last.correct
-          ? `<span class="badge badge-ok">Correct (${last.timeSec}s)</span>`
-          : `<span class="badge badge-danger">Incorrect (${last.timeSec}s)</span>`;
-        const markedBadge = markedSet.has(q.id) ? `<span class="badge badge-warn">⚑ Marked</span>` : "";
-        const pdfBadge = q.has_graphics || q.render_mode === "pdf_image" ? `<span class="badge badge-pdf">PDF</span>` : "";
-        const sprBadge = q.type === "spr" ? `<span class="badge badge-spr">SPR</span>` : "";
-        const slowBadge = isSlow ? `<span class="badge badge-slow" title="Exceeded ${targetSec}s target">Slow</span>` : "";
-        const loggedBadge = isLogged ? `<span class="badge badge-logged" title="In Miss Journal">Logged</span>` : "";
-        const qFacets = getQuestionFacets(q);
-        const facetPill = `<span class="badge tabular" title="Difficulty 1-5 &amp; Cognitive Level">D${qFacets.difficulty_1_5} · ${esc(qFacets.cognitive_level)}</span>`;
-        const titlePreview = q.prompt || q.passage || "Official CB PDF Question";
-        const previewHtml = esc(titlePreview)
-          .replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>")
-          .replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s.,;:!?)]|$)/g, "$1<em>$2</em>");
-
-        return `
-          <div class="q-row${isSelected ? " is-selected" : ""}">
-            <label class="bank-q-select-wrap" title="Select question for custom drill">
-              <input type="checkbox" class="bank-q-select-cb" data-qid="${esc(q.id)}" ${isSelected ? "checked" : ""} aria-label="Select ${esc(q.id)}" />
-            </label>
-            <div class="q-row-main">
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
-                ${formatSourceBadge(q)}
-                <span class="badge">${esc(q.id)}</span>
-                <span class="badge badge-blue">${esc(q.section)} · ${esc(q.domain)}</span>
-                <span class="badge">${esc(q.difficulty)}</span>
-                ${facetPill}
-                ${sprBadge}
-                ${pdfBadge}
-                ${q.challenge ? `<span class="badge badge-warn">Challenge</span>` : ""}
-                ${statusBadge}
-                ${slowBadge}
-                ${loggedBadge}
-                ${markedBadge}
-              </div>
-              <div class="q-row-title">${esc(q.skill)} — ${previewHtml}</div>
-            </div>
-            <button class="btn btn-outline btn-sm start-from-btn" data-idx="${globalIdx}">Focus Practice →</button>
-          </div>
-        `;
-      })
-      .join("");
-    renderMathSafe($("bank-question-list"));
-
-    document.querySelectorAll(".bank-q-select-cb").forEach((cb) => {
-      cb.addEventListener("change", () => {
-        const qid = cb.dataset.qid;
-        if (!qid) return;
-        if (cb.checked) state.selectedBankIds.add(qid);
-        else state.selectedBankIds.delete(qid);
-        cb.closest(".q-row")?.classList.toggle("is-selected", cb.checked);
-        updateBankSelectionBar(pageSlice);
+    emptyEl?.classList.add("hidden");
+    const d = state.drill;
+    const curQ = d.active && d.items[d.index] ? d.items[d.index] : null;
+    const curStillMatches = Boolean(curQ && orderedFiltered.some((q) => q.id === curQ.id));
+    if (!d.active || forceReload || (d.mode === "drill" && !curStillMatches)) {
+      launchBluebookDrill(orderedFiltered, 0, {
+        mode: "drill",
+        label: "Practice Stream",
+        stayInChrome: true,
       });
-    });
+    } else if (runnerEl && runnerEl.classList.contains("hidden")) {
+      runnerEl.classList.remove("hidden");
+    }
+  }
 
-    document.querySelectorAll(".bank-page-prev").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (state.bankPage > 1) {
-          state.bankPage -= 1;
-          renderBankList();
-        }
-      });
-    });
-    document.querySelectorAll(".bank-page-next").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (state.bankPage < totalPages) {
-          state.bankPage += 1;
-          renderBankList();
-        }
-      });
-    });
+  function renderBankList() {
+    const criteria = getBankCriteria();
+    const orderedFiltered = getOrderedFilteredQuestions("all", state.bankShuffleSeed);
 
-    document.querySelectorAll(".start-from-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        launchBluebookDrill(orderedFiltered, Number(btn.dataset.idx));
-      });
-    });
+    if ($("bank-count-summary")) {
+      $("bank-count-summary").textContent = `${orderedFiltered.length} ${orderedFiltered.length === 1 ? "item" : "items"}`;
+    }
+    const hiddenCount = countActiveHiddenFilters(criteria);
+    const badgeEl = $("more-filters-count");
+    if (badgeEl) {
+      badgeEl.textContent = hiddenCount > 0 ? `(${hiddenCount})` : "";
+      badgeEl.classList.toggle("hidden", hiddenCount === 0);
+    }
+
+    renderActiveFilterChips();
+
+    if (state.activeTab === "practice" && state.practiceSubMode === "drill") {
+      syncPracticeLiveStream(true);
+    }
   }
 
   function sanitizeHighlightHtmlForStorage(rawHtml) {
@@ -3538,7 +3970,7 @@
         return tags.includes("pt5") || tags.includes("pt6") || qidUpper.startsWith("PT5") || qidUpper.startsWith("PT6");
       });
       if (queue.length === 0) {
-        showToast("All #pt5 + #pt6 Miss Journal entries are Cold Resolved ✓!");
+        showToast("All #pt5 and #pt6 Miss Journal entries are Cold Resolved.");
         switchTab("miss-journal");
         return;
       }
@@ -3559,6 +3991,9 @@
     d.coldEntryByQid = opts.coldEntryByQid || {};
     d.fsrsRated = {};
     d.fsrsRatingInFlight = {};
+    if (window.RecallithmTelemetry && typeof window.RecallithmTelemetry.track === "function") {
+      window.RecallithmTelemetry.track("drill_start", { mode: d.mode, count: items.length });
+    }
     d.items = items;
     d.index = Math.max(0, Math.min(startIdx, items.length - 1));
     d.answers = {};
@@ -3594,15 +4029,24 @@
         ? window.RecallithmTools.getSavedAntiRushGuard()
         : d.antiRushGuard;
 
-    switchTab("bank");
-    setFocusMode(true);
+    state.practiceSubMode = "drill";
+    if (state.activeTab !== "practice") {
+      switchTab("practice");
+    } else {
+      $("practice-pane-drill")?.classList.remove("hidden");
+      $("practice-pane-mock")?.classList.add("hidden");
+      $("practice-pane-rush")?.classList.add("hidden");
+      $("practice-quick-filters")?.classList.remove("hidden");
+    }
+    setFocusMode(!opts.stayInChrome);
     closeAllToolsPopovers();
-    $("bank-browser-view").classList.add("hidden");
-    $("bb-milestone-card").classList.add("hidden");
-    $("bb-split-container").classList.remove("hidden");
-    $("bluebook-runner-view").classList.remove("hidden");
+    $("bank-browser-view")?.classList.add("hidden");
+    $("practice-empty-state")?.classList.add("hidden");
+    $("bb-milestone-card")?.classList.add("hidden");
+    $("bb-split-container")?.classList.remove("hidden");
+    $("bluebook-runner-view")?.classList.remove("hidden");
     $("bb-bottom-footer")?.classList.remove("hidden");
-    $("bb-nav-popover").classList.add("hidden");
+    $("bb-nav-popover")?.classList.add("hidden");
     syncHideClockState(d.clockHidden);
     syncLineReaderButtons();
     syncZenButtons();
@@ -3657,6 +4101,23 @@
     renderDrillQuestion();
   }
 
+  function toggleDrillChoiceElimination(q, letter) {
+    const d = state.drill;
+    if (!q || q.type === "spr" || d.submitted[q.id]) return;
+    if (!d.eliminated[q.id]) d.eliminated[q.id] = new Set();
+    const set = d.eliminated[q.id];
+    if (set.has(letter)) {
+      set.delete(letter);
+    } else {
+      set.add(letter);
+      if (d.answers[q.id] === letter) {
+        delete d.answers[q.id];
+      }
+    }
+    persistQuestionToolState(q.id, { strikeouts: Array.from(set) });
+    renderDrillQuestion();
+  }
+
   function currentQSeconds(q) {
     const d = state.drill;
     const prev = d.qElapsedByQ[q.id] || 0;
@@ -3706,7 +4167,7 @@
     const hasNote = Boolean(ts.note && ts.note.trim());
     if (noteBtn) {
       noteBtn.classList.toggle("active", Boolean(d.noteOpen));
-      noteBtn.textContent = hasNote ? "🗒 Note •" : "🗒 Note";
+      noteBtn.textContent = hasNote ? "Note (saved)" : "Note";
     }
     if (!drawerEl || !q) return;
     drawerEl.classList.toggle("hidden", !d.noteOpen);
@@ -3714,7 +4175,7 @@
       const handle = window.RecallithmTools.renderPerQuestionNoteWidget(drawerEl, q.id, ts.note, async (qid, noteText) => {
         await persistQuestionToolState(qid, { note: noteText });
         const latestHas = Boolean(String(noteText || "").trim());
-        if (noteBtn) noteBtn.textContent = latestHas ? "🗒 Note •" : "🗒 Note";
+        if (noteBtn) noteBtn.textContent = latestHas ? "Note (saved)" : "Note";
       });
       if (focusInput && handle && typeof handle.focus === "function") {
         handle.focus();
@@ -3727,6 +4188,18 @@
     const q = d.items[d.index];
     if (!q) return;
 
+    const changedQuestion = d._lastRenderedQid !== q.id;
+    d._lastRenderedQid = q.id;
+    if (changedQuestion) {
+      [$("bb-passage-pane"), $("bb-question-pane")].forEach((pane) => {
+        if (!pane) return;
+        pane.classList.remove("bb-q-enter");
+        void pane.offsetWidth;
+        pane.classList.add("bb-q-enter");
+        pane.scrollTop = 0;
+      });
+    }
+
     const toolState = getQuestionToolState(q.id);
     if (!d.highlights[q.id] && toolState.highlightsHtml) {
       d.highlights[q.id] = toolState.highlightsHtml;
@@ -3737,7 +4210,7 @@
     if (toolState.uncertain) d.uncertain.add(q.id);
 
     $("bb-section-domain").textContent = `${q.section} · ${q.domain} · ${q.skill}`;
-    $("bb-diff-badge").textContent = q.challenge ? `${q.difficulty} ★ Challenge` : q.difficulty;
+    $("bb-diff-badge").textContent = q.challenge ? `${q.difficulty} · Challenge` : q.difficulty;
     $("bb-q-counter").textContent = `Question ${d.index + 1} of ${d.items.length}`;
     $("bb-q-id").textContent = q.id;
     $("bb-nav-pill-label").textContent = `Q ${d.index + 1} / ${d.items.length}`;
@@ -3760,13 +4233,13 @@
     const marked = (state.userProgress?.markedIds || []).includes(q.id) || toolState.flagged;
     const markBtn = $("bb-mark-btn");
     markBtn.classList.toggle("active", marked);
-    markBtn.textContent = marked ? "⚑ Flagged" : "⚑ Flag";
+    markBtn.textContent = marked ? "Flagged" : "Flag";
 
     const isUncertain = d.uncertain.has(q.id);
     const uncBtn = $("bb-uncertain-btn");
     if (uncBtn) {
       uncBtn.classList.toggle("active", isUncertain);
-      uncBtn.textContent = isUncertain ? "? ✓" : "? (U)";
+      uncBtn.textContent = isUncertain ? "Uncertain" : "? (U)";
     }
 
     if ($("bb-elim-mode-btn")) {
@@ -3787,10 +4260,10 @@
       if (canPdf) {
         pdfBtn.classList.toggle("active", pdfActive);
         pdfBtn.textContent = pdfActive
-          ? "📝 Text View"
+          ? "Text View"
           : q.render_mode === "text_with_pdf_toggle"
-          ? "📄 Original CB PDF"
-          : "📄 Official PDF";
+          ? "Original CB PDF"
+          : "Official PDF";
       }
     }
 
@@ -3855,7 +4328,7 @@
       if (q.hint && String(q.hint).trim()) {
         hintRow.classList.remove("hidden");
         hintBtn.setAttribute("aria-expanded", String(Boolean(d.hintOpen)));
-        hintBtn.textContent = d.hintOpen ? "💡 Hide Hint" : "💡 Show Hint";
+        hintBtn.textContent = d.hintOpen ? "Hide Hint" : "Show Hint";
         hintBox.classList.toggle("hidden", !d.hintOpen);
         if (d.hintOpen) {
           renderRichText(hintBox, q.hint, q);
@@ -3952,6 +4425,9 @@
               dueDate,
             });
           }
+          if (window.RecallithmTelemetry && typeof window.RecallithmTelemetry.track === "function") {
+            window.RecallithmTelemetry.track("fsrs_review", { rating });
+          }
         },
       });
       if (!res.offlineQueued) {
@@ -3966,8 +4442,9 @@
       renderHeader();
       if (d.active && d.items[d.index]?.id === q.id) {
         renderDrillFeedback(q, d.submitted[q.id]);
-      } else if (state.activeTab === "miss-journal") {
-        renderMissJournalTab();
+      } else if (state.activeTab === "review") {
+        if (state.reviewSubMode === "journal") renderMissJournalTab();
+        else if (state.reviewSubMode === "due") renderReviewDueQueue();
       }
       const labels = { 1: "Again", 2: "Hard", 3: "Good", 4: "Easy" };
       const prefix = res.offlineQueued ? "Offline FSRS" : opts.silentAuto ? "Auto-FSRS" : "FSRS-6 rated";
@@ -4006,10 +4483,19 @@
 
   function renderDrillFeedback(q, sub) {
     const box = $("bb-feedback-box");
+    const strip = $("bb-auto-miss-strip");
     if (!sub) {
       box.classList.add("hidden");
       box.innerHTML = "";
+      if (strip) {
+        strip.classList.add("hidden");
+        strip.innerHTML = "";
+      }
       return;
+    }
+    if (strip && (sub.correct || state.drill.mode === "cold_resolve")) {
+      strip.classList.add("hidden");
+      strip.innerHTML = "";
     }
 
     const d = state.drill;
@@ -4056,7 +4542,7 @@
       d.mode === "cold_resolve"
         ? ratedInfo
           ? ratedInfo.entry?.coldResolved
-            ? `<span class="badge badge-ok">Cold Resolved ✓ · Due ${esc(ratedInfo.entry.fsrs?.dueDate || "—")}</span>`
+            ? `<span class="badge badge-ok">Cold Resolved · Due ${esc(ratedInfo.entry.fsrs?.dueDate || "—")}</span>`
             : `<span class="badge badge-warn">Scheduled ${esc(ratedInfo.entry?.fsrs?.dueDate || "soon")}</span>`
           : sub.correct
           ? `<span class="badge badge-ok">Solved Cold · Rate FSRS-6 below</span>`
@@ -4079,7 +4565,7 @@
             <div class="cold-fsrs-panel">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                 <strong>Rate Cold Re-Solve Retention (FSRS-6 · ${Math.round(retention * 100)}%):</strong>
-                <span class="muted" style="font-size:0.8rem;">Good (3) / Easy (4) marks Cold Resolved ✓ · Shortcut <kbd>1</kbd>–<kbd>4</kbd>${state.settings?.autoFsrsOnNext !== false ? " · Auto-rates on Next →" : ""}</span>
+                <span class="muted" style="font-size:0.8rem;">Good (3) / Easy (4) marks Cold Resolved · Shortcut <kbd>1</kbd>–<kbd>4</kbd>${state.settings?.autoFsrsOnNext !== false ? " · Auto-rates on Next →" : ""}</span>
               </div>
               <div class="cold-fsrs-buttons">
                 <button type="button" class="btn sm2-again" data-cold-rate="1">Again (1)${fsrsPreviews?.[1] ? ` · ${esc(fsrsPreviews[1].label)}` : ""}</button>
@@ -4095,7 +4581,7 @@
     box.classList.remove("hidden");
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div>${sub.correct ? checkAnimHtml : `<strong>✕ Incorrect — Correct Answer: ${esc(acceptedDisplay)}</strong>`}</div>
+        <div>${sub.correct ? checkAnimHtml : `<strong>Incorrect — Correct Answer: ${esc(acceptedDisplay)}</strong>`}</div>
         <div class="btn-row">
           ${coldStatusHtml}
           <span class="badge">${paceMsg}</span>
@@ -4106,10 +4592,21 @@
       ${q.desmos_recipe ? `<div class="desmos-recipe-box"><strong>Desmos Recipe:</strong> <code>${esc(q.desmos_recipe)}</code></div>` : ""}
       ${q.trap_note ? `<div class="trap-box"><strong>Trap Note:</strong> <span id="bb-feedback-trap-body"></span></div>` : ""}
       ${coldFsrsHtml}
-      ${!sub.correct ? `<div id="bb-quick-error-capture"></div>` : ""}
-      <div class="btn-row">
-        <button type="button" class="btn btn-primary btn-sm" id="bb-log-mj-btn">Log to Miss Journal</button>
-        <button type="button" class="btn btn-outline btn-sm" id="bb-copy-tutor-btn">Copy for AI Tutor</button>
+      ${
+        window.RecallithmSocratic
+          ? window.RecallithmSocratic.renderBridgeHtml({
+              idPrefix: "bb-socratic",
+              copyButtonId: "bb-copy-tutor-btn",
+            })
+          : ""
+      }
+      <div class="btn-row" style="margin-top:10px;">
+        <button type="button" class="btn btn-outline btn-sm" id="bb-log-mj-btn">Edit Miss Entry</button>
+        ${
+          window.RecallithmSocratic
+            ? ""
+            : `<button type="button" class="btn btn-outline btn-sm" id="bb-copy-tutor-btn">Copy Socratic Prompt</button>`
+        }
       </div>
     `;
 
@@ -4118,63 +4615,13 @@
       renderRichText($("bb-feedback-trap-body"), q.trap_note, q);
     }
 
-    if (
-      !sub.correct &&
-      $("bb-quick-error-capture") &&
-      window.RecallithmFsrsUi &&
-      typeof window.RecallithmFsrsUi.renderQuickErrorCapture === "function"
-    ) {
-      window.RecallithmFsrsUi.renderQuickErrorCapture($("bb-quick-error-capture"), q, sub, async (errPayload) => {
-        const mjBody = {
-          questionId: q.id,
-          cb_qid: q.cb_qid || undefined,
-          section: q.section,
-          domain: q.domain,
-          skill: q.skill || "",
-          dayLogged: currentStudyDayIndex(),
-          errorCategory: errPayload.errorCategory,
-          error_category: errPayload.errorCategory,
-          whyMissed: errPayload.note || `Missed in Drill (${errPayload.errorCategory})`,
-          trapTemptation: q.trap_note || "Distractor selected under timed practice",
-          fixingRule: errPayload.fixingRule || q.trap_note || q.desmos_recipe || "Re-solve cold and verify steps",
-          tags: [errPayload.errorCategory],
-        };
-        const res = await mutateWithOutbox({
-          endpoint: "/api/miss-journal",
-          outboxType: "miss_journal",
-          payload: mjBody,
-          optimisticApply: async () => {
-            const localEntry = {
-              id: `local-${Date.now().toString(36)}`,
-              ...mjBody,
-              coldResolved: false,
-              coldAttempts: 0,
-              fsrs: {
-                dueDate: todayLocalYmd(),
-                stability: 1,
-                difficulty: 5,
-              },
-            };
-            state.missJournal = [...(state.missJournal || []), localEntry];
-            if (window.RecallithmOfflineDb && typeof window.RecallithmOfflineDb.appendLocalReviewLog === "function") {
-              await window.RecallithmOfflineDb.appendLocalReviewLog({
-                itemId: localEntry.id,
-                questionId: q.id,
-                target: "quick_error_capture",
-                errorCategory: errPayload.errorCategory,
-              });
-            }
-          },
-        });
-        if (!res.offlineQueued) {
-          state.missJournal = res.missJournal || state.missJournal;
-          state.coldResolveQueue = res.coldResolveQueue || state.coldResolveQueue;
-          await refreshCoachSnapshot();
-        }
-        renderHeader();
-        if (state.activeTab === "miss-journal") renderMissJournalTab();
-        showToast(res.offlineQueued ? "Error queued offline & scheduled!" : "Logged & FSRS scheduled!");
-      });
+    if (!sub.correct && d.mode !== "cold_resolve") {
+      const existingEntry = (state.missJournal || []).find(
+        (m) => m.questionId === q.id || (q.cb_qid && (m.cb_qid === q.cb_qid || m.questionId === `CB-${q.cb_qid}`))
+      );
+      if (existingEntry) {
+        renderAutoMissStrip(q, existingEntry);
+      }
     }
 
     renderMathSafe(box);
@@ -4201,27 +4648,58 @@
       });
     });
 
-    $("bb-copy-tutor-btn").addEventListener("click", async () => {
-      const promptText = [
-        `SAT Question Autopsy (${q.id} · ${q.section} · ${q.domain} · ${q.difficulty})`,
-        q.passage ? `Passage:\n${q.passage}` : "",
-        `Question:\n${q.prompt}`,
-        q.choices?.length ? `Choices:\n${q.choices.join("\n")}` : "",
-        `My Answer: ${sub.userAnswer || "(blank)"} (Time: ${sub.timeSec}s vs ${target}s target)`,
-        `Official Answer: ${q.answer}`,
-        `Trap Note: ${q.trap_note || "N/A"}`,
-        `Please diagnose why I missed or slowed down on this, and give me the fastest repeatable decision rule or Desmos shortcut.`,
-      ]
-        .filter(Boolean)
-        .join("\n\n");
+    const buildDrillSocraticContext = () => {
+      const existingEntry = (state.missJournal || []).find(
+        (m) => m.questionId === q.id || (q.cb_qid && (m.cb_qid === q.cb_qid || m.questionId === `CB-${q.cb_qid}`))
+      );
+      return {
+        questionId: q.id,
+        section: q.section,
+        domain: q.domain,
+        skill: q.skill || "",
+        difficulty: q.difficulty || "",
+        type: q.type || "mcq",
+        passage: q.passage || "",
+        prompt: q.prompt || "",
+        choices: Array.isArray(q.choices) ? q.choices : [],
+        userAnswer: sub.userAnswer || "",
+        correctAnswer: q.answer || "",
+        acceptedAnswers: Array.isArray(q.accepted_answers) ? q.accepted_answers : [],
+        correct: Boolean(sub.correct),
+        timeSec: sub.timeSec,
+        targetSec: target,
+        trapNote: q.trap_note || existingEntry?.trapTemptation || "",
+        desmosRecipe: q.desmos_recipe || "",
+        whyMissed: existingEntry?.whyMissed || "",
+        existingFixingRule: existingEntry?.fixingRule || "",
+      };
+    };
 
-      try {
-        await navigator.clipboard.writeText(promptText);
-        showToast("Copied question + autopsy prompt for AI Tutor Chat!");
-      } catch {
-        showToast("Clipboard unavailable — select text manually", 3000);
-      }
-    });
+    if (window.RecallithmSocratic && typeof window.RecallithmSocratic.wireBridge === "function") {
+      window.RecallithmSocratic.wireBridge(box, buildDrillSocraticContext, showToast);
+    } else if ($("bb-copy-tutor-btn")) {
+      $("bb-copy-tutor-btn").addEventListener("click", async () => {
+        const promptText = [
+          `SAT Question Autopsy (${q.id} · ${q.section} · ${q.domain} · ${q.difficulty})`,
+          q.passage ? `Passage:\n${q.passage}` : "",
+          `Question:\n${q.prompt}`,
+          q.choices?.length ? `Choices:\n${q.choices.join("\n")}` : "",
+          `My Answer: ${sub.userAnswer || "(blank)"} (Time: ${sub.timeSec}s vs ${target}s target)`,
+          `Official Answer: ${q.answer}`,
+          `Trap Note: ${q.trap_note || "N/A"}`,
+          `Give me one focused Socratic question first (never dump the full solution immediately). If I reply "explain", give a concise derivation and a 1-line "Fixing rule:" for my Mistake Journal.`,
+        ]
+          .filter(Boolean)
+          .join("\n\n");
+
+        try {
+          await navigator.clipboard.writeText(promptText);
+          showToast("Socratic prompt copied — paste into ChatGPT, Claude, or Gemini.");
+        } catch {
+          showToast("Clipboard unavailable — select text manually", 3000);
+        }
+      });
+    }
   }
 
   function renderDrillNavGrid() {
@@ -4245,9 +4723,9 @@
       summaryEl.innerHTML = `
         <span class="badge badge-blue tabular">Answered: ${counts.answered}</span>
         <span class="badge ${counts.unanswered > 0 ? "badge-warn" : "badge-ok"} tabular">Unanswered: ${counts.unanswered}</span>
-        <span class="badge ${counts.flagged > 0 ? "badge-warn" : ""} tabular">⚑ Flagged: ${counts.flagged}</span>
+        <span class="badge ${counts.flagged > 0 ? "badge-warn" : ""} tabular">Flagged: ${counts.flagged}</span>
         <span class="badge ${counts.uncertain > 0 ? "badge-warn" : ""} tabular">? Uncertain: ${counts.uncertain}</span>
-        <span class="badge ${counts.wrong > 0 ? "badge-danger" : ""} tabular">✕ Wrong: ${counts.wrong}</span>
+        <span class="badge ${counts.wrong > 0 ? "badge-danger" : ""} tabular">Wrong: ${counts.wrong}</span>
       `;
     }
 
@@ -4256,7 +4734,7 @@
     if (markBadge) {
       const isCurMarked = curQ && markedSet.has(curQ.id);
       markBadge.classList.toggle("active", Boolean(isCurMarked));
-      markBadge.innerHTML = isCurMarked ? `<kbd>M</kbd> Flagged ⚑` : `<kbd>M</kbd> Mark`;
+      markBadge.innerHTML = isCurMarked ? `<kbd>M</kbd> Flagged` : `<kbd>M</kbd> Mark`;
     }
 
     if ($("bb-nav-next-unanswered")) $("bb-nav-next-unanswered").disabled = counts.unanswered === 0;
@@ -4474,13 +4952,159 @@
     cleanupFocusTools();
     closeAllToolsPopovers();
     setFocusMode(false);
-    $("desmos-drawer").classList.add("hidden");
+    $("desmos-drawer")?.classList.add("hidden");
     closeDrillNavPopover();
-    $("bb-milestone-card").innerHTML = "";
-    $("bluebook-runner-view").classList.add("hidden");
-    $("bank-browser-view").classList.remove("hidden");
-    if (wasCold) switchTab("miss-journal");
+    if ($("bb-milestone-card")) $("bb-milestone-card").innerHTML = "";
+    $("bluebook-runner-view")?.classList.add("hidden");
+    $("bank-browser-view")?.classList.add("hidden");
+    if (wasCold) {
+      state.reviewSubMode = "due";
+      switchTab("review");
+    } else {
+      switchTab("today");
+    }
     renderAll();
+  }
+
+  const AUTO_MISS_CAUSES = [
+    { key: "Concept", label: "Concept" },
+    { key: "Misread / Trap", label: "Misread / Trap" },
+    { key: "Rush", label: "Rush" },
+    { key: "Careless", label: "Careless" },
+    { key: "Desmos", label: "Desmos" },
+  ];
+
+  async function persistAutoMissUpdate(q, entry, patch) {
+    const nextEntry = {
+      ...entry,
+      ...patch,
+      questionId: q.id,
+      cb_qid: q.cb_qid || entry.cb_qid || undefined,
+      section: q.section || entry.section || "RW",
+      domain: q.domain || entry.domain || "General",
+      skill: q.skill || entry.skill || "",
+      dayLogged: entry.dayLogged || currentStudyDayIndex(),
+    };
+    const res = await mutateWithOutbox({
+      endpoint: "/api/miss-journal",
+      outboxType: "miss_journal",
+      payload: nextEntry,
+      optimisticApply: () => {
+        const list = Array.isArray(state.missJournal) ? [...state.missJournal] : [];
+        const idx = list.findIndex((m) => m.id === nextEntry.id || m.questionId === q.id);
+        if (idx >= 0) {
+          list[idx] = { ...list[idx], ...nextEntry };
+        } else {
+          list.push({
+            ...nextEntry,
+            id: nextEntry.id || `auto-${Date.now().toString(36)}`,
+            coldResolved: false,
+            coldAttempts: 0,
+            fsrs: nextEntry.fsrs || { dueDate: todayLocalYmd(), stability: 1, difficulty: 5 },
+          });
+        }
+        state.missJournal = list;
+        if (state.demoMode) recomputeDemoStateInMemory();
+      },
+    });
+    if (!res.offlineQueued && !res.demoOnly) {
+      state.missJournal = res.missJournal || state.missJournal;
+      state.coldResolveQueue = res.coldResolveQueue || state.coldResolveQueue;
+      await refreshCoachSnapshot();
+    }
+    const updated =
+      (state.missJournal || []).find((m) => m.id === nextEntry.id || m.questionId === q.id) || nextEntry;
+    renderHeader();
+    return updated;
+  }
+
+  function renderAutoMissStrip(q, entry) {
+    const strip = $("bb-auto-miss-strip");
+    if (!strip || !q || !entry) return;
+    const activeCause = entry.rootCause || entry.errorCategory || "Concept";
+    const existingRule = entry.fixingRule && entry.fixingRule !== "Re-solve cold and verify steps" ? entry.fixingRule : "";
+    strip.classList.remove("hidden");
+    strip.innerHTML = `
+      <div class="auto-miss-row">
+        <span class="auto-miss-label">Auto-logged to Miss Journal &amp; FSRS · Root cause:</span>
+        <div class="auto-miss-chips" role="group" aria-label="Root cause tag">
+          ${AUTO_MISS_CAUSES.map(
+            (c) => `<button type="button" class="auto-miss-chip${activeCause === c.key ? " active" : ""}" data-auto-cause="${esc(c.key)}">${esc(c.label)}</button>`
+          ).join("")}
+        </div>
+        <button type="button" class="btn btn-ghost btn-xs" id="btn-auto-rule-toggle">${existingRule ? "Edit fixing rule" : "Add fixing rule"}</button>
+      </div>
+      <div class="inline-rule-editor${existingRule ? "" : " hidden"}" id="auto-rule-editor">
+        <input type="text" id="auto-rule-input" value="${esc(existingRule)}" placeholder="1-line rule to prevent this miss next time..." maxlength="240" />
+        <button type="button" class="btn btn-primary btn-xs" id="btn-auto-rule-save">Save rule</button>
+      </div>
+    `;
+
+    strip.querySelectorAll("[data-auto-cause]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const cause = btn.dataset.autoCause;
+        const updated = await persistAutoMissUpdate(q, entry, {
+          rootCause: cause,
+          errorCategory: cause,
+          error_category: cause,
+          whyMissed: `Missed in Practice (${cause})`,
+          tags: [q.section, cause].filter(Boolean),
+        });
+        renderAutoMissStrip(q, updated);
+        showToast(`Tagged miss as ${cause}`);
+      });
+    });
+
+    $("btn-auto-rule-toggle")?.addEventListener("click", () => {
+      const ed = $("auto-rule-editor");
+      if (!ed) return;
+      ed.classList.toggle("hidden");
+      if (!ed.classList.contains("hidden")) $("auto-rule-input")?.focus();
+    });
+
+    const saveRule = async () => {
+      const ruleText = ($("auto-rule-input")?.value || "").trim();
+      if (!ruleText) return;
+      const updated = await persistAutoMissUpdate(q, entry, { fixingRule: ruleText });
+      renderAutoMissStrip(q, updated);
+      showToast("Fixing rule saved");
+    };
+    $("btn-auto-rule-save")?.addEventListener("click", saveRule);
+    $("auto-rule-input")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveRule();
+      }
+    });
+  }
+
+  async function autoCaptureMissEntry(q, sub) {
+    const existing = (state.missJournal || []).find(
+      (m) => m.questionId === q.id || (q.cb_qid && (m.cb_qid === q.cb_qid || m.questionId === `CB-${q.cb_qid}`))
+    );
+    if (existing) {
+      renderAutoMissStrip(q, existing);
+      return existing;
+    }
+    const baseEntry = {
+      id: `auto-${Date.now().toString(36)}`,
+      questionId: q.id,
+      cb_qid: q.cb_qid || undefined,
+      section: q.section,
+      domain: q.domain,
+      skill: q.skill || "",
+      dayLogged: currentStudyDayIndex(),
+      rootCause: "Concept",
+      errorCategory: "Concept",
+      error_category: "Concept",
+      whyMissed: `Auto-captured from Practice (answered ${sub?.userAnswer || "—"})`,
+      trapTemptation: q.trap_note || "Distractor selected during practice",
+      fixingRule: q.trap_note || q.desmos_recipe || "Re-solve cold and verify steps",
+      tags: [q.section, "Concept"].filter(Boolean),
+    };
+    const saved = await persistAutoMissUpdate(q, baseEntry, {});
+    renderAutoMissStrip(q, saved);
+    return saved;
   }
 
   async function submitCurrentDrillQuestion() {
@@ -4500,7 +5124,7 @@
         : Boolean(d.antiRushGuard) && (d.mode === "drill" || d.mode === "cold_resolve") && liveSec < 12;
     if (isRush && d.antiRushConfirmedId !== q.id) {
       d.antiRushConfirmedId = q.id;
-      showToast(`🛡 Quick click (${liveSec}s) — verify final ask & polarity, then click Check again to submit`, 3800);
+      showToast(`Quick click (${liveSec}s) — verify final ask and polarity, then click Check again to submit.`, 3800);
       return;
     }
     d.antiRushConfirmedId = null;
@@ -4540,9 +5164,17 @@
           }
         },
       });
-      const finalCorrect = res.offlineQueued ? localOk : Boolean(res.correct);
+      const finalCorrect = res.offlineQueued || res.demoOnly ? localOk : Boolean(res.correct);
       d.submitted[q.id] = { correct: finalCorrect, userAnswer: ans, timeSec };
-      if (!res.offlineQueued) {
+      if (window.RecallithmTelemetry && typeof window.RecallithmTelemetry.track === "function") {
+        window.RecallithmTelemetry.track("attempt_submit", {
+          mode: payload.mode,
+          section: q.section || "",
+          domain: q.domain || "",
+          correct: finalCorrect,
+        });
+      }
+      if (!res.offlineQueued && !res.demoOnly) {
         state.userProgress = res.userProgress || state.userProgress;
         state.analytics = res.analytics || state.analytics;
         state.dynamicSchedule = res.dynamicSchedule || state.dynamicSchedule;
@@ -4550,14 +5182,17 @@
 
       renderHeader();
       renderDrillQuestion();
-      if (!res.offlineQueued) refreshCoachSnapshot();
+      if (!finalCorrect && d.mode !== "cold_resolve") {
+        await autoCaptureMissEntry(q, d.submitted[q.id]);
+      }
+      if (!res.offlineQueued && !res.demoOnly) refreshCoachSnapshot();
 
       if (res.offlineQueued) {
         showToast("Checked offline — attempt queued for sync!");
       } else if (d.mode === "cold_resolve" && d.coldEntryByQid[q.id]) {
         showToast("Checked! Rate Again / Hard / Good / Easy below to update FSRS-6 schedule.");
       } else if (Object.keys(d.submitted).length === d.items.length) {
-        showToast("All items in this set checked! Click 'Finish & Summary ✓' when ready.");
+        showToast("All items in this set checked. Click Finish & Summary when ready.");
       }
     } catch (err) {
       showToast(err.message);
@@ -5313,7 +5948,7 @@
       summaryEl.innerHTML = `
         <span class="badge badge-blue tabular">Answered: ${answeredCount}</span>
         <span class="badge ${unansweredCount > 0 ? "badge-warn" : "badge-ok"} tabular">Unanswered: ${unansweredCount}</span>
-        <span class="badge ${flaggedCount > 0 ? "badge-warn" : ""} tabular">⚑ Flagged: ${flaggedCount}</span>
+        <span class="badge ${flaggedCount > 0 ? "badge-warn" : ""} tabular">Flagged: ${flaggedCount}</span>
         <span class="badge ${uncertainCount > 0 ? "badge-warn" : ""} tabular">? Uncertain: ${uncertainCount}</span>
       `;
     }
@@ -5323,7 +5958,7 @@
     if (markBadge) {
       const isCurMarked = curQ && m.marked.has(curQ.id);
       markBadge.classList.toggle("active", Boolean(isCurMarked));
-      markBadge.innerHTML = isCurMarked ? `<kbd>M</kbd> Flagged ⚑` : `<kbd>M</kbd> Mark`;
+      markBadge.innerHTML = isCurMarked ? `<kbd>M</kbd> Flagged` : `<kbd>M</kbd> Mark`;
     }
 
     if ($("mock-nav-next-unanswered")) $("mock-nav-next-unanswered").disabled = unansweredCount === 0;
@@ -5398,7 +6033,7 @@
     const hasNote = Boolean(ts.note && ts.note.trim());
     if (noteBtn) {
       noteBtn.classList.toggle("active", Boolean(m.noteOpen));
-      noteBtn.textContent = hasNote ? "🗒 Note •" : "🗒 Note";
+      noteBtn.textContent = hasNote ? "Note (saved)" : "Note";
     }
     if (!drawerEl || !q) return;
     drawerEl.classList.toggle("hidden", !m.noteOpen);
@@ -5406,7 +6041,7 @@
       const handle = window.RecallithmTools.renderPerQuestionNoteWidget(drawerEl, q.id, ts.note, async (qid, noteText) => {
         await persistQuestionToolState(qid, { note: noteText });
         const latestHas = Boolean(String(noteText || "").trim());
-        if (noteBtn) noteBtn.textContent = latestHas ? "🗒 Note •" : "🗒 Note";
+        if (noteBtn) noteBtn.textContent = latestHas ? "Note (saved)" : "Note";
       });
       if (focusInput && handle && typeof handle.focus === "function") {
         handle.focus();
@@ -5456,7 +6091,7 @@
       mockPdfBtn.classList.toggle("hidden", !canPdf);
       if (canPdf) {
         mockPdfBtn.classList.toggle("active", pdfActive);
-        mockPdfBtn.textContent = pdfActive ? "📝 Text View" : "📄 Official PDF";
+        mockPdfBtn.textContent = pdfActive ? "Text View" : "Official PDF";
       }
     }
 
@@ -5529,12 +6164,12 @@
       $("mock-bottom-next-btn").textContent = isLast ? "Check Work →" : "Next";
     }
     $("mock-mark-btn").classList.toggle("active", m.marked.has(q.id));
-    $("mock-mark-btn").textContent = m.marked.has(q.id) ? "⚑ Flagged" : "⚑ Flag";
+    $("mock-mark-btn").textContent = m.marked.has(q.id) ? "Flagged" : "Flag";
     const mockUncBtn = $("mock-uncertain-btn");
     if (mockUncBtn) {
       const isUnc = m.uncertain.has(q.id);
       mockUncBtn.classList.toggle("active", isUnc);
-      mockUncBtn.textContent = isUnc ? "? ✓" : "? (U)";
+      mockUncBtn.textContent = isUnc ? "Uncertain" : "? (U)";
     }
 
     renderMockNavGrid();
@@ -5704,6 +6339,9 @@
         await refreshCoachSnapshot();
         renderAll();
         r = res.mockResult;
+        if (window.RecallithmTelemetry && typeof window.RecallithmTelemetry.track === "function") {
+          window.RecallithmTelemetry.track("mock_complete", { mode: m.sizeMode });
+        }
       } catch (err) {
         if (!err.isNetworkError) throw err;
         // Offline graceful summary + queue individual attempts into outbox
@@ -6137,7 +6775,7 @@
       pdfBtn.classList.toggle("hidden", !canPdf);
       if (canPdf) {
         pdfBtn.classList.toggle("active", pdfActive);
-        pdfBtn.textContent = pdfActive ? "📝 Text View" : "📄 Official PDF";
+        pdfBtn.textContent = pdfActive ? "Text View" : "Official PDF";
       }
     }
 
@@ -6270,8 +6908,8 @@
     banner.className = `rush-banner ${ok ? "ok" : "err"}`;
     banner.classList.remove("hidden");
     banner.textContent = ok
-      ? `✓ Correct in ${timeSec}s!`
-      : `✕ Wrong (Answer: ${q.answer}) — ${q.trap_note || ""}`;
+      ? `Correct in ${timeSec}s`
+      : `Wrong (Answer: ${q.answer}) — ${q.trap_note || ""}`;
 
     api("/api/attempt", {
       method: "POST",
@@ -6340,7 +6978,7 @@
               ${misses
                 .map(
                   (m, idx) => `
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);flex-wrap:wrap;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:2px;background:var(--bg);flex-wrap:wrap;">
                     <div>
                       <strong>${esc(m.q.id)}</strong>
                       <span class="badge">${esc(m.q.domain)}</span>
@@ -6582,7 +7220,7 @@
 
     if (items.length === 0) {
       showToast(
-        `${manualOnlyCount} pending miss(es) are manual Bluebook entries not in the local bank — re-solve in Bluebook and click "Mark Cold Resolved ✓" below.`,
+        `${manualOnlyCount} pending miss(es) are manual Bluebook entries not in the local bank — re-solve in Bluebook and click "Mark Cold Resolved" below.`,
         4000
       );
       switchTab("miss-journal");
@@ -6617,7 +7255,7 @@
       .sort((a, b) => (Number(a.dayLogged) || 1) - (Number(b.dayLogged) || 1) || String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
 
     if (unresolved.length === 0) {
-      showToast("All Miss Journal entries are Cold Resolved ✓!");
+      showToast("All Miss Journal entries are Cold Resolved.");
       return;
     }
 
@@ -6633,7 +7271,7 @@
     const toggleBtn = $("btn-toggle-rule-deck");
     if (toggleBtn) {
       toggleBtn.classList.toggle("active", Boolean(state.mjRuleDeckOpen));
-      toggleBtn.textContent = state.mjRuleDeckOpen ? "Hide Rule Recall Deck" : "🧠 Rule Active-Recall Deck (Optional)";
+      toggleBtn.textContent = state.mjRuleDeckOpen ? "Hide Rule Recall Deck" : "Rule Active-Recall Deck (Optional)";
     }
     if (!deckEl) return;
     if (!state.mjRuleDeckOpen) {
@@ -6801,7 +7439,7 @@
         <div class="kpi-sub">${pendingDays14} Days 1–4 · ${totalUnresolved} unresolved total</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Cold Resolved ✓</div>
+        <div class="kpi-label">Cold Resolved</div>
         <div class="kpi-val">${resolvedCount}</div>
         <div class="kpi-sub">${entries.length ? Math.round((resolvedCount / entries.length) * 100) : 0}% fixed cold</div>
       </div>
@@ -6843,7 +7481,7 @@
         activeTagChipEl.classList.remove("hidden");
         activeTagChipEl.innerHTML = `
           <button type="button" class="mj-tag-chip active" id="mj-clear-tag-btn" title="Clear tag filter">
-            Tag: #${esc(state.mjTagFilter)} ✕
+            Tag: #${esc(state.mjTagFilter)} (Clear)
           </button>
         `;
         $("mj-clear-tag-btn")?.addEventListener("click", () => {
@@ -6977,36 +7615,55 @@
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
                 <strong>${esc(e.questionId)}</strong>
                 <span class="badge ${e.section === "RW" ? "badge-blue" : "badge-navy"}">${esc(e.section)} · ${esc(e.domain)}</span>
-                <span class="badge tabular">Day ${e.dayLogged}</span>
+                ${
+                  e.createdAt
+                    ? `<span class="badge tabular">${esc(String(e.createdAt).slice(0, 10))}</span>`
+                    : Number.isFinite(Number(e.dayLogged)) && Number(e.dayLogged) > 0
+                    ? `<span class="badge tabular">Day ${Number(e.dayLogged)}</span>`
+                    : ""
+                }
                 ${e.skill ? `<span class="badge">${esc(e.skill)}</span>` : ""}
                 <span class="badge badge-cause badge-cause-${esc(causeKey)}">${esc(causeLabel)}</span>
                 ${fsrsDueBadge}
                 ${
                   e.coldResolved
-                    ? `<span class="badge badge-ok">Cold Resolved ✓ (${e.coldAttempts || 1}x)</span>`
+                    ? `<span class="badge badge-ok">Cold Resolved (${e.coldAttempts || 1}x)</span>`
                     : `<span class="badge badge-warn">Pending Cold (${e.coldAttempts || 0} tries)</span>`
                 }
               </div>
               <div class="btn-row">
-                ${bankMatch ? `<button type="button" class="btn btn-outline btn-xs mj-toggle-q-btn" data-id="${esc(e.id)}">👁 Show Question</button>` : ""}
+                ${bankMatch ? `<button type="button" class="btn btn-outline btn-xs mj-toggle-q-btn" data-id="${esc(e.id)}">Show Question</button>` : ""}
                 ${bankMatch && !e.coldResolved ? `<button type="button" class="btn btn-primary btn-xs mj-resolve-drill-btn" data-id="${esc(e.id)}">Re-Solve Cold</button>` : ""}
-                <button type="button" class="btn btn-outline btn-xs mj-analogous-btn" data-id="${esc(e.id)}" title="Launch 3 fresh matching CB questions">⚡ 3-Q Analogous Drill</button>
-                ${!e.coldResolved ? `<button type="button" class="btn btn-outline btn-xs mj-mark-resolved-btn" data-id="${esc(e.id)}">Mark Cold Resolved ✓</button>` : ""}
+                <button type="button" class="btn btn-outline btn-xs mj-analogous-btn" data-id="${esc(e.id)}" title="Launch 3 fresh matching CB questions">3-Q Analogous Drill</button>
+                ${
+                  window.RecallithmSocratic
+                    ? `<button type="button" class="btn btn-outline btn-xs mj-socratic-btn" data-id="${esc(e.id)}" aria-expanded="false">Socratic Tutor</button>`
+                    : ""
+                }
+                ${!e.coldResolved ? `<button type="button" class="btn btn-outline btn-xs mj-mark-resolved-btn" data-id="${esc(e.id)}">Mark Cold Resolved</button>` : ""}
                 <button type="button" class="btn btn-outline btn-xs mj-edit-btn" data-id="${esc(e.id)}">Edit</button>
-                <button type="button" class="btn btn-ghost btn-xs mj-del-btn" data-id="${esc(e.id)}" title="Delete entry">✕</button>
+                <button type="button" class="btn btn-ghost btn-xs mj-del-btn" data-id="${esc(e.id)}" title="Delete entry">Delete</button>
               </div>
             </div>
             ${tagsHtml}
             ${
               bankMatch
-                ? `<div class="mj-question-preview hidden" id="mj-qprev-${esc(e.id)}" style="margin-top:10px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--bg);">${buildMissQuestionPreviewHtml(bankMatch)}</div>`
+                ? `<div class="mj-question-preview hidden" id="mj-qprev-${esc(e.id)}" style="margin-top:10px;padding:12px 14px;border:1px solid var(--border);border-radius:2px;background:var(--bg);">${buildMissQuestionPreviewHtml(bankMatch)}</div>`
                 : ""
             }
             <div class="mj-entry-columns">
-              <div class="mj-col-box"><strong>Why I Missed</strong>${esc(e.whyMissed)}</div>
-              <div class="mj-col-box"><strong>Trap Temptation</strong>${esc(e.trapTemptation)}</div>
-              <div class="mj-col-box"><strong>Fixing Rule</strong>${esc(e.fixingRule)}</div>
+              <div class="mj-col-box"><strong>Why I Missed</strong>${esc(e.whyMissed || "—")}</div>
+              <div class="mj-col-box"><strong>Trap Temptation</strong>${esc(e.trapTemptation || e.whyTrapTempted || "—")}</div>
+              <div class="mj-col-box"><strong>Fixing Rule</strong>${esc(e.fixingRule || "—")}</div>
             </div>
+            ${
+              window.RecallithmSocratic
+                ? `<div class="mj-socratic-panel hidden" id="mj-socratic-${esc(e.id)}">${window.RecallithmSocratic.renderBridgeHtml({
+                    idPrefix: `mj-socratic-${e.id}`,
+                    compact: true,
+                  })}</div>`
+                : ""
+            }
           </div>
         `;
       })
@@ -7028,10 +7685,63 @@
         if (!box) return;
         const willShow = box.classList.contains("hidden");
         box.classList.toggle("hidden", !willShow);
-        btn.textContent = willShow ? "Hide Question" : "👁 Show Question";
+        btn.textContent = willShow ? "Hide Question" : "Show Question";
         if (willShow) renderMathSafe(box);
       });
     });
+
+    if (window.RecallithmSocratic && typeof window.RecallithmSocratic.wireBridge === "function") {
+      listEl.querySelectorAll(".mj-socratic-btn").forEach((btn) => {
+        const entryId = btn.dataset.id;
+        const panel = document.getElementById(`mj-socratic-${entryId}`);
+        const entry = entries.find((x) => x.id === entryId);
+        if (!panel || !entry) return;
+        let wired = false;
+        btn.addEventListener("click", () => {
+          const willShow = panel.classList.contains("hidden");
+          if (willShow && !wired) {
+            wired = true;
+            window.RecallithmSocratic.wireBridge(
+              panel,
+              () => {
+                const bankMatch = findQuestionForMissEntry(entry);
+                const latestAttempt = (state.userProgress?.attempts || [])
+                  .slice()
+                  .reverse()
+                  .find((a) => a.questionId === (bankMatch?.id || entry.questionId));
+                return {
+                  questionId: bankMatch?.id || entry.questionId,
+                  section: bankMatch?.section || entry.section,
+                  domain: bankMatch?.domain || entry.domain,
+                  skill: bankMatch?.skill || entry.skill || "",
+                  difficulty: bankMatch?.difficulty || "",
+                  type: bankMatch?.type || "mcq",
+                  passage: bankMatch?.passage || "",
+                  prompt: bankMatch?.prompt || "",
+                  choices: Array.isArray(bankMatch?.choices) ? bankMatch.choices : [],
+                  userAnswer: latestAttempt?.userAnswer || "",
+                  correctAnswer: bankMatch?.answer || "",
+                  acceptedAnswers: Array.isArray(bankMatch?.accepted_answers)
+                    ? bankMatch.accepted_answers
+                    : [],
+                  correct: latestAttempt ? Boolean(latestAttempt.correct) : null,
+                  timeSec: latestAttempt?.timeSec,
+                  targetSec: bankMatch?.target_sec || (entry.section === "RW" ? 71 : 95),
+                  trapNote: entry.trapTemptation || entry.whyTrapTempted || bankMatch?.trap_note || "",
+                  desmosRecipe: bankMatch?.desmos_recipe || "",
+                  whyMissed: entry.whyMissed || "",
+                  existingFixingRule: entry.fixingRule || "",
+                };
+              },
+              showToast
+            );
+          }
+          panel.classList.toggle("hidden", !willShow);
+          btn.setAttribute("aria-expanded", String(willShow));
+          btn.textContent = willShow ? "Hide Tutor" : "Socratic Tutor";
+        });
+      });
+    }
 
     listEl.querySelectorAll(".mj-resolve-drill-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -7075,7 +7785,7 @@
           renderHeader();
           renderDashboard();
           renderMissJournalTab();
-          showToast("Marked Cold Resolved ✓");
+          showToast("Marked Cold Resolved");
         } catch (err) {
           showToast(err.message);
         }
@@ -7454,7 +8164,7 @@
                 <a class="yt-card" href="${esc(y.url)}" target="_blank" rel="noopener noreferrer">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                     <span class="badge ${y.section === "RW" ? "badge-blue" : y.section === "Math" ? "badge-navy" : "badge-indigo"}">${esc(y.section)}</span>
-                    <span class="muted" style="font-size:0.78rem;">Watch ↗</span>
+                    <span class="muted" style="font-size:0.78rem;">Watch</span>
                   </div>
                   <strong>${esc(y.title)}</strong>
                   <span class="badge">${esc(y.creator)}</span>
@@ -7510,7 +8220,7 @@
           map[chk.dataset.item] = chk.checked;
           try {
             localStorage.setItem(PACKLIST_KEY, JSON.stringify(map));
-          } catch {}
+          } catch (err) { console.warn("[recallithm] Recoverable storage/cache error:", err); }
           renderTipsTab();
         });
       });
@@ -7784,6 +8494,9 @@
           document.body.appendChild(link);
           link.click();
           link.remove();
+          if (window.RecallithmTelemetry && typeof window.RecallithmTelemetry.track === "function") {
+            window.RecallithmTelemetry.track("backup_exported", { source: "db_health_card" });
+          }
         },
         onSyncNow: async () => {
           try {
@@ -7793,7 +8506,7 @@
               renderCoachAnalytics();
             }
             await loadAndRenderDbHealth();
-            const okLabel = res.integrity?.quick_check_ok ? "PRAGMA quick_check ✓" : "check integrity";
+            const okLabel = res.integrity?.quick_check_ok ? "PRAGMA quick_check OK" : "check integrity";
             showToast(`SQLite re-synced · ${okLabel}`);
           } catch (err) {
             showToast(err.message);
@@ -7828,56 +8541,64 @@
     const dropzone = $("pdf-dropzone");
     const pdfInput = $("pdf-file-input");
 
-    dropzone.addEventListener("dragover", (e) => {
+    dropzone?.addEventListener("dragover", (e) => {
       e.preventDefault();
       dropzone.classList.add("drag-over");
     });
-    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag-over"));
-    dropzone.addEventListener("drop", (e) => {
+    dropzone?.addEventListener("dragleave", () => dropzone.classList.remove("drag-over"));
+    dropzone?.addEventListener("drop", (e) => {
       e.preventDefault();
       dropzone.classList.remove("drag-over");
       if (e.dataTransfer.files?.length) {
         selectedPdf = e.dataTransfer.files[0];
-        $("pdf-upload-status").textContent = `Selected: ${selectedPdf.name}`;
+        if ($("pdf-upload-status")) $("pdf-upload-status").textContent = `Selected: ${selectedPdf.name}`;
       }
     });
-    pdfInput.addEventListener("change", () => {
+    pdfInput?.addEventListener("change", () => {
       if (pdfInput.files?.length) {
         selectedPdf = pdfInput.files[0];
-        $("pdf-upload-status").textContent = `Selected: ${selectedPdf.name}`;
+        if ($("pdf-upload-status")) $("pdf-upload-status").textContent = `Selected: ${selectedPdf.name}`;
       }
     });
 
-    $("btn-upload-pdf").addEventListener("click", async () => {
-      const file = selectedPdf || pdfInput.files?.[0];
+    $("btn-upload-pdf")?.addEventListener("click", async () => {
+      if (state.demoMode) {
+        showToast("Exit demo mode to import PDFs into your local bank.");
+        return;
+      }
+      const file = selectedPdf || pdfInput?.files?.[0];
       if (!file) {
-        showToast("Please select or drop a PDF file first.");
+        showToast("Select or drop a PDF file first.");
         return;
       }
       const fd = new FormData();
       fd.append("file", file);
-      fd.append("section", $("pdf-section-select").value);
-      fd.append("domain", $("pdf-domain-select").value);
+      fd.append("section", $("pdf-section-select")?.value || "auto");
+      fd.append("domain", $("pdf-domain-select")?.value || "auto");
 
-      $("pdf-upload-status").textContent = "Ingesting PDF via Python parser...";
+      if ($("pdf-upload-status")) $("pdf-upload-status").textContent = "Ingesting PDF via local parser...";
       try {
         const res = await api("/api/import-pdf", { method: "POST", body: fd });
-        $("pdf-upload-status").textContent = `Imported ${res.addedCount} questions from ${res.pdfFile}!`;
+        if ($("pdf-upload-status")) $("pdf-upload-status").textContent = `Imported ${res.addedCount} questions from ${res.pdfFile}.`;
         showToast(`Added ${res.addedCount} questions from PDF`);
         await loadBootstrap();
       } catch (err) {
-        $("pdf-upload-status").textContent = `Error: ${err.message}`;
+        if ($("pdf-upload-status")) $("pdf-upload-status").textContent = `Error: ${err.message}`;
       }
     });
 
-    $("json-file-input").addEventListener("change", async (e) => {
+    $("json-file-input")?.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      $("json-paste-area").value = await file.text();
+      if ($("json-paste-area")) $("json-paste-area").value = await file.text();
     });
 
-    $("btn-import-json").addEventListener("click", async () => {
-      const jsonText = $("json-paste-area").value.trim();
+    $("btn-import-json")?.addEventListener("click", async () => {
+      if (state.demoMode) {
+        showToast("Exit demo mode to import JSON packs into your local bank.");
+        return;
+      }
+      const jsonText = ($("json-paste-area")?.value || "").trim();
       if (!jsonText) {
         showToast("Paste JSON or select a .json file first.");
         return;
@@ -7888,54 +8609,13 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ jsonText }),
         });
-        $("json-import-status").textContent = `Imported ${res.addedCount} questions (total imported: ${res.totalImported}).`;
+        if ($("json-import-status")) {
+          $("json-import-status").textContent = `Imported ${res.addedCount} questions (total imported: ${res.totalImported}).`;
+        }
         showToast(`Imported ${res.addedCount} JSON questions`);
         await loadBootstrap();
       } catch (err) {
-        $("json-import-status").textContent = `Error: ${err.message}`;
-      }
-    });
-
-    const AUTHOR_PREVIEW_SAMPLE = [
-      "### Linear Model Transformation",
-      "",
-      "Suppose **Data set E** follows $y = 12 + 1.5x$, and **Data set F** scales every $y$-value by $k = 3.9$:",
-      "",
-      "$$\\hat{y}_F = 3.9(12 + 1.5x) = 46.8 + 5.85x$$",
-      "",
-      "| Dataset | Intercept | Slope |",
-      "|---|---|---|",
-      "| Set E | $12.0$ | $1.50$ |",
-      "| Set F | $46.8$ | $5.85$ |",
-      "",
-      "```python",
-      "def scale_line(a, b, k):",
-      "    return round(a * k, 2), round(b * k, 2)",
-      "```",
-      "",
-      "![Regression Plot Set E vs Set F](/api/fixture-media/regression-svg)",
-    ].join("\n");
-
-    const previewIn = $("author-preview-input");
-    const previewOut = $("author-preview-output");
-    const renderAuthorPreview = () => {
-      if (!previewIn || !previewOut) return;
-      if (window.RecallithmRichMedia && typeof window.RecallithmRichMedia.renderRichMarkdown === "function") {
-        window.RecallithmRichMedia.renderRichMarkdown(previewIn.value, previewOut);
-      } else {
-        previewOut.textContent = previewIn.value;
-        renderMathSafe(previewOut);
-      }
-    };
-    if (previewIn && previewOut) {
-      if (!previewIn.value.trim()) previewIn.value = AUTHOR_PREVIEW_SAMPLE;
-      renderAuthorPreview();
-      previewIn.addEventListener("input", renderAuthorPreview);
-    }
-    $("author-preview-reset-btn")?.addEventListener("click", () => {
-      if (previewIn) {
-        previewIn.value = AUTHOR_PREVIEW_SAMPLE;
-        renderAuthorPreview();
+        if ($("json-import-status")) $("json-import-status").textContent = `Error: ${err.message}`;
       }
     });
   }
@@ -7959,8 +8639,8 @@
           await updateCalculator();
         }
         showToast("Connection restored");
-      } catch {
-        // api() keeps banner visible
+      } catch (err) {
+        console.warn("[recallithm] Reconnect check failed:", err);
       }
     });
     $("hdr-offline-sim-btn")?.addEventListener("click", async () => {
@@ -7989,15 +8669,15 @@
   let cmdPaletteSelectedIdx = 0;
 
   async function navigateFromCommandPalette(tabId) {
-    if (state.mock.active && tabId !== "mock") {
-      showToast("Finish or exit the active Adaptive Mock before switching tabs.");
+    if (state.mock.active && tabId !== "mock" && tabId !== "practice") {
+      showToast("Finish or exit the active Adaptive Mock before switching views.");
       return;
     }
-    if (state.rush.active && tabId !== "rush") {
-      showToast("Finish or exit the active Question Rush before switching tabs.");
+    if (state.rush.active && tabId !== "rush" && tabId !== "practice") {
+      showToast("Finish or exit the active Question Rush before switching views.");
       return;
     }
-    if (state.drill.active && tabId !== "bank") {
+    if (state.drill.active && state.drill.mode === "cold_resolve" && tabId !== "practice") {
       await exitDrillRunner();
     }
     switchTab(tabId);
@@ -8008,48 +8688,52 @@
     const actions = [
       {
         kind: "Preset",
-        title: "⚡ Launch PT6 RW SEC + Words",
-        sub: "9-item targeted Practice 6 RW drill",
-        keywords: "preset pt6 rw sec words boundaries context",
-        run: () => runStudyPreset("pt6_rw_sec_words"),
-      },
-      {
-        kind: "Preset",
-        title: "⚡ Launch PT6 All 18",
-        sub: "All 18 Practice 6 missed items in Focus Mode",
-        keywords: "preset pt6 all 18 practice 6",
-        run: () => runStudyPreset("pt6_all"),
-      },
-      {
-        kind: "Preset",
-        title: "⚡ Filter Hard Math M2 D4–D5",
-        sub: "Official CB · Math · D4–D5 · Unanswered",
-        keywords: "preset hard math m2 d4 d5 official",
-        run: () => runStudyPreset("hard_math_m2_d4_d5"),
-      },
-      {
-        kind: "Preset",
-        title: "⚡ Launch Unresolved PT5 + PT6 Cold Re-Solve",
-        sub: "Cold Re-Solve all open #pt5 + #pt6 Miss Journal entries",
-        keywords: "preset unresolved pt5 pt6 cold resolve miss journal",
-        run: () => runStudyPreset("unresolved_pt5_pt6"),
-      },
-      {
-        kind: "Preset",
-        title: "🧠 Launch FSRS Due Cold Re-Solve",
+        title: "Launch FSRS Due Cold Re-Solve",
         sub: "Review due Miss Journal items via FSRS-6",
         keywords: "fsrs due cold resolve review",
         run: () => launchFsrsColdResolveFlow(),
       },
-      { kind: "Tab", title: "Dashboard", sub: "Readiness, 13-Pillar Bento & Perf Telemetry", keywords: "tab dashboard home analytics", run: () => navigateFromCommandPalette("dashboard") },
-      { kind: "Tab", title: "Question Bank", sub: "Browse, filter & launch Focus Drills", keywords: "tab question bank drill", run: () => navigateFromCommandPalette("bank") },
-      { kind: "Tab", title: "Adaptive Mock", sub: "2-stage RW + Math simulated Bluebook exam", keywords: "tab adaptive mock exam", run: () => navigateFromCommandPalette("mock") },
-      { kind: "Tab", title: "Question Rush", sub: "60s speed & accuracy sprint", keywords: "tab question rush speed", run: () => navigateFromCommandPalette("rush") },
-      { kind: "Tab", title: "Miss Journal", sub: "3-column autopsies & FSRS Cold Re-Solve", keywords: "tab miss journal autopsy", run: () => navigateFromCommandPalette("miss-journal") },
-      { kind: "Tab", title: "Exam-Day Tips", sub: "Desmos recipes, grammar rules & packlist", keywords: "tab exam day tips shortcuts packlist", run: () => navigateFromCommandPalette("tips") },
-      { kind: "Tab", title: "Vocab (Opt)", sub: "Words-in-Context FSRS flashcards", keywords: "tab vocab flashcards", run: () => navigateFromCommandPalette("vocab") },
-      { kind: "Tab", title: "8-Day Planner", sub: "Dynamic Nov 27 – Dec 4 sprint schedule", keywords: "tab planner schedule", run: () => navigateFromCommandPalette("planner") },
-      { kind: "Tab", title: "Import / Papers", sub: "PDF ingest, JSON import & Rich Media preview", keywords: "tab import papers pdf json", run: () => navigateFromCommandPalette("import") },
+      {
+        kind: "Preset",
+        title: "Drill Hard Math (D4–D5)",
+        sub: "Hard Math questions in live focus stream",
+        keywords: "preset hard math m2 d4 d5",
+        run: () => {
+          clearBankFiltersToDefaults(null, { save: false });
+          updateBankCriteria({ section: "Math", difficulty: "hard" }, { resetPage: true, save: true, render: false });
+          switchTab("practice");
+          syncPracticeLiveStream(true);
+        },
+      },
+      {
+        kind: "Preset",
+        title: "Drill Hard Reading & Writing",
+        sub: "Hard RW questions in live focus stream",
+        keywords: "preset hard rw reading writing boundaries",
+        run: () => {
+          clearBankFiltersToDefaults(null, { save: false });
+          updateBankCriteria({ section: "RW", difficulty: "hard" }, { resetPage: true, save: true, render: false });
+          switchTab("practice");
+          syncPracticeLiveStream(true);
+        },
+      },
+      {
+        kind: "Action",
+        title: state.demoMode ? "Exit Demo Mode" : "Load Sample Data (Demo Mode)",
+        sub: state.demoMode ? "Return cleanly to your local workspace" : "Inspect populated 3-week telemetry in memory",
+        keywords: "demo sample data preview",
+        run: () => (state.demoMode ? exitDemoMode() : enterDemoMode()),
+      },
+      { kind: "View", title: "Today", sub: "Calm start screen, next action & quick launches", keywords: "tab today home start", run: () => navigateFromCommandPalette("today") },
+      { kind: "View", title: "Practice (Drill Stream)", sub: "Live single-question SAT stream with filters", keywords: "tab practice bank drill stream", run: () => navigateFromCommandPalette("bank") },
+      { kind: "View", title: "Practice · Adaptive Mock", sub: "2-stage RW + Math simulated Bluebook exam", keywords: "tab adaptive mock exam", run: () => navigateFromCommandPalette("mock") },
+      { kind: "View", title: "Practice · Question Rush", sub: "60s speed & accuracy sprint", keywords: "tab question rush speed", run: () => navigateFromCommandPalette("rush") },
+      { kind: "View", title: "Review · Due Queue", sub: "FSRS-6 spaced repetition & Cold Re-Solve queue", keywords: "tab review fsrs due queue", run: () => { state.reviewSubMode = "due"; navigateFromCommandPalette("review"); } },
+      { kind: "View", title: "Review · Miss Journal", sub: "Auto-captured misses & fixing rules", keywords: "tab miss journal autopsy", run: () => navigateFromCommandPalette("miss-journal") },
+      { kind: "View", title: "Review · Vocab", sub: "Words-in-Context FSRS flashcards", keywords: "tab vocab flashcards", run: () => navigateFromCommandPalette("vocab") },
+      { kind: "View", title: "Analytics", sub: "Readiness, 8-domain mastery, quadrants, FSRS & calculator", keywords: "tab analytics dashboard score calculator", run: () => navigateFromCommandPalette("analytics") },
+      { kind: "Action", title: "Import Official CB PDF / JSON", sub: "Open BYOD local question importer", keywords: "import pdf json college board byod", run: () => openImportModal() },
+      { kind: "Action", title: "Settings, Profile & Diagnostics", sub: "Exam date, target score, export & local telemetry", keywords: "settings profile export erase telemetry", run: () => openSettingsModal() },
     ];
 
     const matchedActions = query
@@ -8254,19 +8938,47 @@
       const tag = (e.target?.tagName || "").toUpperCase();
       const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target?.isContentEditable;
 
+      if (typing) {
+        if (e.key === "Escape" && typeof e.target?.blur === "function") {
+          e.preventDefault();
+          e.target.blur();
+          return;
+        }
+        if (e.key === "Enter" && e.target?.id === "bb-spr-input") {
+          e.preventDefault();
+          submitCurrentDrillQuestion();
+          return;
+        }
+        if (e.key === "Enter" && e.target?.id === "rush-spr-input") {
+          e.preventDefault();
+          submitRushAnswer($("rush-spr-input")?.value?.trim() || "");
+          return;
+        }
+        return;
+      }
+
       if (e.key === "Escape") {
         closeCommandPalette();
         closeMissJournalModal();
+        closeImportModal();
+        closeSettingsModal();
         closeDrillNavPopover();
         closeMockNavPopover();
         closeAllToolsPopovers();
+        $("desmos-drawer")?.classList.add("hidden");
+        $("mock-calc-drawer")?.classList.add("hidden");
+        $("rush-calc-drawer")?.classList.add("hidden");
+        if (window.RecallithmTools && typeof window.RecallithmTools.isZenMode === "function" && window.RecallithmTools.isZenMode()) {
+          toggleRunnerZenMode();
+        }
         requestAnimationFrame(syncLineReaderButtons);
         return;
       }
 
       if (
-        typing ||
         !$("mj-modal").classList.contains("hidden") ||
+        ($("import-modal") && !$("import-modal").classList.contains("hidden")) ||
+        ($("settings-modal") && !$("settings-modal").classList.contains("hidden")) ||
         ($("cmd-palette-backdrop") && !$("cmd-palette-backdrop").classList.contains("hidden")) ||
         Boolean(document.querySelector(".shortcuts-modal-backdrop:not(.hidden)"))
       ) {
@@ -8275,9 +8987,23 @@
 
       const keyUpper = e.key.toUpperCase();
       const letterMap = { "1": "A", "2": "B", "3": "C", "4": "D", A: "A", B: "B", C: "C", D: "D" };
+      const shiftElimMap = {
+        KeyA: "A",
+        KeyB: "B",
+        KeyC: "C",
+        KeyD: "D",
+        Digit1: "A",
+        Digit2: "B",
+        Digit3: "C",
+        Digit4: "D",
+        "!": "A",
+        "@": "B",
+        "#": "C",
+        $: "D",
+      };
 
       // 1. Drill / Cold Re-Solve Runner Shortcuts
-      if (state.drill.active && state.activeTab === "bank") {
+      if (state.drill.active && state.activeTab === "practice" && state.practiceSubMode === "drill") {
         const d = state.drill;
         const q = d.items[d.index];
         if (!q) return;
@@ -8333,9 +9059,32 @@
           rateColdResolveQuestion(q, Number(e.key));
           return;
         }
+        if (e.shiftKey && q.type !== "spr" && !d.submitted[q.id]) {
+          const elimLetter = shiftElimMap[e.code] || shiftElimMap[e.key] || letterMap[keyUpper];
+          if (elimLetter) {
+            e.preventDefault();
+            toggleDrillChoiceElimination(q, elimLetter);
+            return;
+          }
+        }
         if (letterMap[keyUpper] && q.type !== "spr" && !d.submitted[q.id]) {
           e.preventDefault();
           selectDrillAnswer(q, letterMap[keyUpper]);
+          return;
+        }
+        if (keyUpper === "J" && d.submitted[q.id]) {
+          e.preventDefault();
+          const editor = $("auto-rule-editor");
+          const ruleInput = $("auto-rule-input");
+          if (editor && ruleInput && $("bb-auto-miss-strip") && !$("bb-auto-miss-strip").classList.contains("hidden")) {
+            editor.classList.remove("hidden");
+            requestAnimationFrame(() => {
+              ruleInput.focus();
+              ruleInput.select();
+            });
+          } else {
+            $("bb-log-mj-btn")?.click();
+          }
           return;
         }
         if (e.key === "Enter") {
@@ -8389,7 +9138,7 @@
       }
 
       // 2. Adaptive Mock Shortcuts
-      if (state.mock.active && state.activeTab === "mock" && state.mock.stage !== "BREAK") {
+      if (state.mock.active && state.activeTab === "practice" && state.practiceSubMode === "mock" && state.mock.stage !== "BREAK") {
         const m = state.mock;
         const q = m.items[m.index];
         if (!q) return;
@@ -8470,7 +9219,7 @@
       }
 
       // 3. Question Rush Shortcuts
-      if (state.rush.active && state.activeTab === "rush") {
+      if (state.rush.active && state.activeTab === "practice" && state.practiceSubMode === "rush") {
         const q = state.rush.currentQ;
         if (keyUpper === "L") {
           e.preventDefault();
@@ -8505,7 +9254,7 @@
       }
 
       // 4. Vocab Builder Spacebar Reveal & 1-4 Rating
-      if (state.activeTab === "vocab") {
+      if (state.activeTab === "review" && state.reviewSubMode === "vocab") {
         if (e.key === " ") {
           if (!state.vocabSession.revealed) {
             e.preventDefault();
@@ -8525,6 +9274,9 @@
   // ---------------- INIT ----------------
   async function init() {
     initTheme();
+    if (window.RecallithmTelemetry && typeof window.RecallithmTelemetry.init === "function") {
+      window.RecallithmTelemetry.init();
+    }
     try {
       state.simOffline = localStorage.getItem(SIM_OFFLINE_KEY) === "1";
     } catch {
@@ -8534,7 +9286,7 @@
     if (window.RecallithmOfflineDb) {
       try {
         await window.RecallithmOfflineDb.init();
-      } catch {}
+      } catch (err) { console.warn("[recallithm] Recoverable storage/cache error:", err); }
       if (typeof window.RecallithmOfflineDb.registerServiceWorker === "function") {
         window.RecallithmOfflineDb.registerServiceWorker().catch(() => {});
       }
@@ -8566,18 +9318,29 @@
     const savedBank = bfApi && typeof bfApi.loadLastBankFilters === "function" ? bfApi.loadLastBankFilters() : null;
     state.bankCriteria = savedBank
       ? normalizeBankCriteria(savedBank)
-      : normalizeBankCriteria({ sources: ["official_cb"], drillCount: 15 });
+      : normalizeBankCriteria({ sources: [], drillCount: "all" });
     state._bankFiltersHydrated = true;
     syncBankControlsFromCriteria();
     renderCustomPresets();
     bindMockEvents();
     bindRushEvents();
     bindMissJournalEvents();
-    bindTipsEvents();
     bindVocabEvents();
     bindImportEvents();
     bindCommandPaletteEvents();
     bindGlobalShortcuts();
+    document.querySelectorAll('[data-launch-desmos="1"]').forEach((btn) => {
+      btn.addEventListener("click", launchDesmosCompanionWindow);
+    });
+    $("bb-shortcuts-btn")?.addEventListener("click", () => {
+      window.RecallithmTools?.toggleShortcutsModal?.(true);
+    });
+    window.addEventListener("recallithm:spoiler-settings-updated", () => {
+      if (!state.demoMode) void loadBootstrap();
+    });
+    window.addEventListener("recallithm:byod-imported", () => {
+      if (!state.demoMode) void loadBootstrap();
+    });
 
     try {
       await loadBootstrap();
@@ -8590,5 +9353,9 @@
     }
   }
 
-  document.addEventListener("DOMContentLoaded", init);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    void init();
+  }
 })();

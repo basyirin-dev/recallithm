@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, static build, test, and security checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Validate JSON config and data files
+        run: |
+          bun -e '
+            for (const file of ["package.json", "app/public/manifest.json", "data/baseline_state.json", "data/starter_bank.json", "data/vocab_bank.json"]) {
+              JSON.parse(await Bun.file(file).text());
+              console.log("OK JSON:", file);
+            }
+          '
+
+      - name: Typecheck modular TypeScript (tsc --noEmit)
+        run: bun run typecheck
+
+      - name: Build static Cloudflare Workers distribution (dist/)
+        run: bun run build
+
+      - name: Check legacy server and client syntax
+        run: |
+          bun build --target=bun --outdir=/tmp/recallithm-server-check app/server.ts
+          for f in app/public/*.js; do
+            bun build --no-bundle --outdir=/tmp/recallithm-js-check "$f" >/dev/null
+            echo "OK JS: $f"
+          done
+          rm -rf /tmp/recallithm-server-check /tmp/recallithm-js-check
+
+      - name: Run unit, scoring, static engine, build, and hardening tests
+        run: bun test scripts/*.test.ts
+
+      - name: Check off-palette purple/indigo hex drift
+        run: |
+          PATTERN='#6366f1|#4f46e5|#818cf8|#7c3aed|#3730a3|#6d28d9|#2563eb|#3b82f6|#60a5fa|#eef2ff'
+          if grep -rnE -i "$PATTERN" src/ app/server.ts app/public/*.css app/public/*.js dist/assets/ 2>/dev/null; then
+            echo "ERROR: Found off-palette purple/indigo/blue hex color."
+            exit 1
+          fi
+          echo "OK: Zero off-palette purple/indigo/blue hex colors found."
+
+      - name: Check strict CSP inline script hygiene (source and dist)
+        run: |
+          bun -e '
+            for (const htmlPath of ["app/public/index.html", "dist/index.html", "dist/guides/index.html", "dist/privacy/index.html"]) {
+              const html = await Bun.file(htmlPath).text();
+              const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
+              for (const m of scripts) {
+                const attrs = m[1] || "";
+                const hasSrc = /\bsrc\s*=/i.test(attrs);
+                const isLdJson = /type\s*=\s*["'\'']application\/ld\+json["'\'']/i.test(attrs);
+                if (!hasSrc && !isLdJson) {
+                  console.error("ERROR: Disallowed inline <script> in", htmlPath, ":", m[0]);
+                  process.exit(1);
+                }
+              }
+              console.log(`OK CSP (${htmlPath}): ${scripts.length} script tags verified.`);
+            }
+          '
+
+      - name: Smoke check static dist/ preview server headers and routes
+        run: |
+          PORT=4299 bun run scripts/preview_static.ts &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4299/ >/dev/null; then break; fi
+            sleep 0.2
+          done
+          HEADERS=$(curl -sI http://127.0.0.1:4299/)
+          for H in "content-security-policy" "x-content-type-options" "x-frame-options" "referrer-policy" "permissions-policy" "cross-origin-opener-policy" "cross-origin-resource-policy"; do
+            echo "$HEADERS" | grep -qi "^$H:" || { echo "MISSING HEADER: $H"; exit 1; }
+          done
+          for R in / /robots.txt /sitemap.xml /privacy/ /terms/ /accessibility/ /guides/ /guides/desmos-speed-playbook/ /guides/sec-10-rule-tree/ /guides/math-psda-geometry/ /guides/exam-day-checklist/ /data/starter_bank.json /data/vocab_bank.json; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:4299$R")
+            test "$CODE" = "200" || { echo "Expected 200 for $R, got $CODE"; exit 1; }
+          done
+          CODE_404=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:4299/does-not-exist")
+          test "$CODE_404" = "404" || { echo "Expected 404 for unknown route, got $CODE_404"; exit 1; }
+          echo "OK: Static dist preview smoke check passed."

@@ -1,7 +1,7 @@
 # 02 — Standard English Conventions: 10-Rule Mechanical Decision Tree
 
 **Target:** Standard English Conventions **3/7 bars → 7/7 bars** in 48 hours (**+60 to +100 RW points**)  
-**Weight:** 11–15 questions per SAT (~26% of Reading & Writing). Because these rules are 100% deterministic, SEC is the fastest score jump on the entire exam.
+**Weight:** 11–15 questions per SAT (~26% of Reading & Writing). Because these rules are deterministic, SEC offers the fastest predictable score gain on the exam.
 
 ---
 
@@ -76,7 +76,7 @@ On the Digital SAT, **Period (`.`) = Semicolon (`;`) = `, and/but/so`**. If Choi
 
 ### Rule 1: Clause Boundaries (IC vs. DC & The Comma Splice Killer)
 - **Independent Clause (IC):** Subject + Finite Verb + complete thought (`The sensor failed.`).
-- **Dependent Clause (DC):** Starts with subordinator (`although`, `because`, `since`, `while`, `if`, `when`, `that`, `which`). Cannot stand alone!
+- **Dependent Clause (DC):** Starts with subordinator (`although`, `because`, `since`, `while`, `if`, `when`, `that`, `which`). Cannot stand alone.
 
 | Structure | Legal Connectors | Illegal Connectors |
 | :--- | :--- | :--- |
@@ -85,16 +85,16 @@ On the Digital SAT, **Period (`.`) = Semicolon (`;`) = `, and/but/so`**. If Choi
 | **IC + DC** | Usually nothing (sometimes `,` before `although`/`whereas`) | `;` or `.` |
 
 - **Conjunctive Adverb Trap (`however`, `therefore`, `moreover`, `nevertheless`, `consequently`, `instead`):** These are **NOT** FANBOYS!
-  - **WRONG:** `The sample cooled, however, the reaction continued.` *(Comma splice!)*
+  - **WRONG:** `The sample cooled, however, the reaction continued.` *(Comma splice)*
   - **RIGHT:** `The sample cooled; however, the reaction continued.` *(Or `. However,`)*
-  - **EXCEPTION (Parenthetical Mid-Clause):** `The sample, however, continued to react.` *(Here `however` interrupts ONE IC—paired commas are required!)*
+  - **EXCEPTION (Parenthetical Mid-Clause):** `The sample, however, continued to react.` *(Here `however` interrupts ONE IC—paired commas are required.)*
 
 ---
 
 ### Rule 2: Colon (`:`) & Single Dash (`—`)
 **Golden Law:** What comes **BEFORE** a colon or single dash **MUST be a complete Independent Clause**. What comes **AFTER** can be a list, noun phrase, or another IC that explains/defines/elaborates on the first IC.
 
-- **WRONG:** `The lab requires three items: which are goggles, gloves, and aprons.` / `The lab requires: goggles, gloves, and aprons.` *(Incomplete clause before `:`!)*
+- **WRONG:** `The lab requires three items: which are goggles, gloves, and aprons.` / `The lab requires: goggles, gloves, and aprons.` *(Incomplete clause before `:`)*
 - **RIGHT:** `The lab requires three items: goggles, gloves, and aprons.`
 - **Colon-Killer Prepositions/Verbs:** **NEVER** place a colon after `such as`, `including`, `for example`, `is/are/was/were`, or a preposition (`of`, `for`, `with`, `by`).
 
@@ -105,11 +105,11 @@ On the Digital SAT, **Period (`.`) = Semicolon (`;`) = `, and/but/so`**. If Choi
   - `, ... ,` (paired commas)
   - `— ... —` (paired dashes)
   - `( ... )` (paired parentheses)
-  - **NEVER mix `, ... —` or `— ... ,`!**
+  - **NEVER mix `, ... —` or `— ... ,`.**
 - **`that` vs. `which`:**
   - `that` = restrictive/essential $\to$ **NO comma** before `that`.
   - `, which` = nonessential $\to$ **comma required** before `which`.
-- **Zero-Punctuation Name/Title Trap (Tested on almost every SAT!):**
+- **Zero-Punctuation Name/Title Trap (Tested on most SAT forms):**
   - When a title/profession precedes a specific name that narrows down "which one", use **NO commas**:
     - **RIGHT:** `Malaysian physicist Wan Ahmad discovered...`
     - **RIGHT:** `The 1953 paper "Molecular Structure of Nucleic Acids" changed...`
@@ -143,7 +143,7 @@ On the Digital SAT, **Period (`.`) = Semicolon (`;`) = `, and/but/so`**. If Choi
 
 ### Rule 6: Pronoun-Antecedent Agreement & Case
 - **Number Match:** Identify the exact antecedent noun.
-  - Singular institutions/concepts (`the university`, `each species`, `the team`, `a bacterium`) $\to$ **`it` / `its`** (never `they` / `their` when referring to one unit!).
+  - Singular institutions/concepts (`the university`, `each species`, `the team`, `a bacterium`) $\to$ **`it` / `its`** (never `they` / `their` when referring to one unit).
   - Plural nouns (`studies`, `bacteria`, `criteria`, `phenomena`) $\to$ **`they` / `their`**.
 - **Confused Contractions:**
   - `its` = possessive (`the bird spread its wings`) | `it's` = `it is` / `it has` | `its'` = **NEVER EXISTS**.
@@ -162,9 +162,9 @@ On the Digital SAT, **Period (`.`) = Semicolon (`;`) = `, and/but/so`**. If Choi
 | **Regular Plural (`-s`)** | Add `'` after the `s` | `three students' calculators`, `two weeks' data` |
 | **Irregular Plural (no `-s`)** | Add `'s` | `children's books`, `people's choices`, `mice's behavior` |
 | **Possessive Pronouns** | **NO apostrophe ever** | `its`, `hers`, `ours`, `yours`, `theirs`, `whose` |
-| **Plural Noun (NOT possessive)** | **NO apostrophe** | `The scientists published` (NOT `scientist's`!) |
+| **Plural Noun (NOT possessive)** | **NO apostrophe** | `The scientists published` (NOT `scientist's`) |
 
-**Quick Check:** Ask *"Does the next noun belong to this noun?"* If it's `noun + verb`, it is a plural subject, NOT a possessive!
+**Quick Check:** Ask *"Does the next noun belong to this noun?"* If it's `noun + verb`, it is a plural subject, NOT a possessive.
 
 ---
 
@@ -173,9 +173,9 @@ When a sentence opens with a descriptive phrase followed by a comma:
 > `[Descriptive Phrase], [FIRST NOUN / PRONOUN]...`
 
 **The VERY FIRST noun/pronoun immediately after the comma MUST be the logical subject/doer of the opening phrase.**
-- **WRONG:** `Walking through the Kuala Lumpur botanical garden, the orchids captivated Amsyar.` *(The orchids weren't walking!)*
-- **WRONG (Possessive Trap!):** `Walking through the garden, Amsyar's camera captured the orchids.` *(The first noun is `camera`, not `Amsyar`!)*
-- **RIGHT:** `Walking through the garden, Amsyar photographed the orchids.`
+- **WRONG:** `Walking through the botanical garden, the orchids captivated Maya.` *(The orchids weren't walking.)*
+- **WRONG (Possessive Trap):** `Walking through the garden, Maya's camera captured the orchids.` *(The first noun is `camera`, not `Maya`.)*
+- **RIGHT:** `Walking through the garden, Maya photographed the orchids.`
 
 ---
 
@@ -183,8 +183,8 @@ When a sentence opens with a descriptive phrase followed by a comma:
 1. **Parallel Lists & Correlatives:** Items joined by `and`, `or`, `but`, `both...and`, `not only...but also`, `either...or`, `from...to` must match grammatically (all nouns, all `-ing`, or all bare verbs).
    - **WRONG:** `The robot can sort packages, scan barcodes, and **delivering** mail.`
    - **RIGHT:** `The robot can sort packages, scan barcodes, and **deliver** mail.`
-2. **Apples-to-Apples Comparisons (`than`, `as`, `like`, `unlike`):** Compare a property to a property, or a person to a person—never a property to an object!
-   - **WRONG:** `The boiling point of ethanol is lower than water.` *(Boiling point compared to water!)*
+2. **Apples-to-Apples Comparisons (`than`, `as`, `like`, `unlike`):** Compare a property to a property, or a person to a person—never a property to an object.
+   - **WRONG:** `The boiling point of ethanol is lower than water.` *(Boiling point compared to water)*
    - **RIGHT:** `The boiling point of ethanol is lower than **that of** water.` *(Use `that of` for singular, `those of` for plural.)*
 
 ---
@@ -194,10 +194,10 @@ When a sentence opens with a descriptive phrase followed by a comma:
 - **Non-Finite Verbs** CANNOT act as the main verb of an Independent Clause:
   - Present participles: `creating`, `being`, `having`
   - Infinitives: `to create`, `to be`
-- **SAT Trap Pattern:** Long subject + long nonessential clause + `[BLANK]` + rest of predicate (no other finite verb!).
+- **SAT Trap Pattern:** Long subject + long nonessential clause + `[BLANK]` + rest of predicate (no other finite verb).
   - `The newly discovered exoplanet, orbiting a dim red dwarf star 40 light-years away, ______ astronomers with evidence of liquid water.`
   - Choices: `(A) providing` `(B) to provide` `(C) having provided` `(D) provides`
-  - Cross out the nonessential clause `, orbiting ... away,`: `The newly discovered exoplanet ______ astronomers...` $\to$ needs a **finite verb** $\to$ **(D) `provides`**!
+  - Cross out the nonessential clause `, orbiting ... away,`: `The newly discovered exoplanet ______ astronomers...` $\to$ needs a **finite verb** $\to$ **(D) `provides`**.
 
 ---
 
@@ -234,12 +234,12 @@ Cover the answers below and solve all 12 first:
 1. **(A)** — Rule 1: Semicolon already precedes the blank; `however,` needs a comma after it to introduce the second IC.
 2. **(B)** — Rule 3: Restrictive title + name (`Scottish bacteriologist Alexander Fleming`) takes **zero** punctuation.
 3. **(B)** — Rule 4: Subject is singular `Each` (cross out `of the twelve solar panels...`), so singular `contains`.
-4. **(B)** — Rule 8: Only `the researchers` can logically *use high-speed X-ray imaging* (`team's view` makes `view` the subject!).
+4. **(B)** — Rule 8: Only `the researchers` can logically *use high-speed X-ray imaging* (`team's view` makes `view` the subject).
 5. **(B)** — Rule 9: Apples-to-apples comparison: singular `salinity` compared to `that of most oceans`.
 6. **(C)** — Rule 10 & 1: Main IC already has finite verb `bioluminesces`; comma + participle `emitting` avoids a comma splice.
 7. **(A)** — Rule 6 & 7: Singular collective noun `The committee` takes singular possessive `its` (never `it's` or `their`).
 8. **(A)** — Rule 2: Complete IC before the colon (`Three primary factors drive coral bleaching`), list after.
-9. **(B)** — Rule 3: Opening `—` must close with matching `—` (never mix dash and comma!).
+9. **(B)** — Rule 3: Opening `—` must close with matching `—` (never mix dash and comma).
 10. **(C)** — Rule 7: `several` signals plural `researchers`, and laptops belong to them $\to$ `researchers'`.
 11. **(B)** — Rule 4 & 10: Inverted plural subject `two narrow trails` requires plural finite verb `wind`.
 12. **(B)** — Rule 6: Critics praised *him/her* (object of `praised`) $\to$ `whom`.

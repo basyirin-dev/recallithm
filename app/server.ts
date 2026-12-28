@@ -53,11 +53,278 @@ import {
 } from "../scripts/sync_study_db";
 
 const ROOT_DIR = path.resolve(import.meta.dir, "..");
-const DATA_DIR = path.join(ROOT_DIR, "data");
-const PAPERS_DIR = path.join(ROOT_DIR, "papers");
+const ENV_DATA_DIR = process.env.RECALLITHM_DATA_DIR?.trim();
+const DATA_DIR = ENV_DATA_DIR ? path.resolve(ENV_DATA_DIR) : path.join(ROOT_DIR, "data");
+const PAPERS_DIR = ENV_DATA_DIR ? path.join(DATA_DIR, "papers") : path.join(ROOT_DIR, "papers");
+const SYNC_ROOT_DIR = ENV_DATA_DIR
+  ? path.basename(DATA_DIR) === "data"
+    ? path.dirname(DATA_DIR)
+    : null
+  : ROOT_DIR;
 const PUBLIC_DIR = path.join(import.meta.dir, "public");
 const INGEST_SCRIPT = path.join(ROOT_DIR, "scripts", "ingest_pdf.py");
 const RENDER_SCRIPT = path.join(ROOT_DIR, "scripts", "render_cb_question.py");
+
+const MAX_JSON_BODY_BYTES = 1 * 1024 * 1024; // 1 MB
+const MAX_PDF_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_WRITE_MAX = (() => {
+  const n = Number(process.env.RECALLITHM_RATE_LIMIT_WRITE);
+  return Number.isInteger(n) && n > 0 ? n : 120;
+})();
+const RATE_LIMIT_IMPORT_MAX = (() => {
+  const n = Number(process.env.RECALLITHM_RATE_LIMIT_IMPORT);
+  return Number.isInteger(n) && n > 0 ? n : 15;
+})();
+const ALLOWED_ORIGINS: ReadonlySet<string> = new Set(
+  (process.env.ALLOWED_ORIGINS ?? "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean)
+);
+const CSP_HEADER = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: blob:",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join("; ");
+
+const rateLimitBuckets = new Map<string, number[]>();
+
+function applySecurityHeaders(res: Response, req: Request): Response {
+  const headers = new Headers(res.headers);
+  headers.set("Content-Security-Policy", CSP_HEADER);
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("X-Frame-Options", "DENY");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set(
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  );
+  headers.set("Cross-Origin-Opener-Policy", "same-origin");
+  headers.set("Cross-Origin-Resource-Policy", "same-origin");
+
+  const fwdProto = (req.headers.get("x-forwarded-proto") ?? "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  let isHttps = fwdProto === "https";
+  if (!isHttps) {
+    try {
+      isHttps = new URL(req.url).protocol === "https:";
+    } catch {
+      isHttps = false;
+    }
+  }
+  if (isHttps) {
+    headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+
+  return new Response(res.status === 204 || res.status === 304 ? null : res.body, {
+    status: res.status,
+    statusText: res.statusText,
+    headers,
+  });
+}
+
+function validateSameOrigin(req: Request): boolean {
+  const originHeader = req.headers.get("origin");
+  if (!originHeader) return true;
+  const trimmed = originHeader.trim();
+  if (!trimmed || trimmed.toLowerCase() === "null") return false;
+
+  let originUrl: URL;
+  try {
+    originUrl = new URL(trimmed);
+  } catch {
+    return false;
+  }
+  if (originUrl.protocol !== "http:" && originUrl.protocol !== "https:") {
+    return false;
+  }
+
+  const originFull = originUrl.origin.toLowerCase();
+  const originHost = originUrl.host.toLowerCase();
+  const originHostname = originUrl.hostname.toLowerCase();
+
+  if (ALLOWED_ORIGINS.has(originFull) || ALLOWED_ORIGINS.has(originHost)) {
+    return true;
+  }
+  if (originHostname === "localhost" || originHostname === "127.0.0.1") {
+    return true;
+  }
+
+  try {
+    const reqUrl = new URL(req.url);
+    if (originHost === reqUrl.host.toLowerCase()) return true;
+  } catch {
+    // ignore malformed req.url
+  }
+
+  const fwdHost = (req.headers.get("x-forwarded-host") ?? "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  if (fwdHost && originHost === fwdHost) return true;
+
+  return false;
+}
+
+function getClientIp(req: Request, reqIp?: string | null): string {
+  const fwd = req.headers.get("x-forwarded-for");
+  if (fwd) {
+    const first = fwd.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  return reqIp || "127.0.0.1";
+}
+
+function checkRateLimit(
+  bucketKey: string,
+  limit: number,
+  windowMs: number = RATE_LIMIT_WINDOW_MS
+): { allowed: boolean; remaining: number; retryAfterSec: number; limit: number } {
+  const now = Date.now();
+  const cutoff = now - windowMs;
+  if (rateLimitBuckets.size > 1024) {
+    for (const [k, list] of rateLimitBuckets.entries()) {
+      const pruned = list.filter((ts) => ts > cutoff);
+      if (pruned.length === 0) rateLimitBuckets.delete(k);
+      else rateLimitBuckets.set(k, pruned);
+    }
+  }
+
+  const existing = rateLimitBuckets.get(bucketKey) ?? [];
+  const active = existing.filter((ts) => ts > cutoff);
+  if (active.length >= limit) {
+    const oldest = active[0] ?? now;
+    const retryAfterSec = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
+    rateLimitBuckets.set(bucketKey, active);
+    return { allowed: false, remaining: 0, retryAfterSec, limit };
+  }
+
+  active.push(now);
+  rateLimitBuckets.set(bucketKey, active);
+  return {
+    allowed: true,
+    remaining: Math.max(0, limit - active.length),
+    retryAfterSec: 0,
+    limit,
+  };
+}
+
+class PayloadTooLargeError extends Error {
+  constructor(message = "Payload too large") {
+    super(message);
+    this.name = "PayloadTooLargeError";
+  }
+}
+
+class InvalidJsonError extends Error {
+  constructor(message = "Invalid JSON payload") {
+    super(message);
+    this.name = "InvalidJsonError";
+  }
+}
+
+async function readJsonWithLimit(
+  req: Request,
+  maxBytes: number = MAX_JSON_BODY_BYTES
+): Promise<Record<string, unknown>> {
+  const clRaw = req.headers.get("content-length");
+  if (clRaw !== null) {
+    const cl = Number(clRaw);
+    if (Number.isFinite(cl) && cl > maxBytes) {
+      throw new PayloadTooLargeError();
+    }
+  }
+
+  if (!req.body) {
+    return {};
+  }
+
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try {
+          await reader.cancel();
+        } catch {
+          // ignore cancel error
+        }
+        throw new PayloadTooLargeError();
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  if (total === 0) return {};
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  const text = new TextDecoder("utf-8").decode(merged).trim();
+  if (!text) return {};
+  try {
+    return JSON.parse(text) as Record<string, unknown>;
+  } catch {
+    throw new InvalidJsonError();
+  }
+}
+
+function sanitizeClientError(err: unknown, fallback = "Internal server error"): string {
+  const raw = err instanceof Error ? err.message : String(err ?? "");
+  if (!raw) return fallback;
+  if (raw.includes("\n") || /(?:\/home\/|\/tmp\/|\/usr\/|\/var\/|\/etc\/|[A-Za-z]:\\)/.test(raw)) {
+    return fallback;
+  }
+  return raw.slice(0, 240);
+}
+
+function runSyncStudyCoachDb(): CoachSnapshot {
+  if (SYNC_ROOT_DIR !== null) {
+    return syncStudyCoachDb({ rootDir: SYNC_ROOT_DIR });
+  }
+  const existing = safeReadJson<CoachSnapshot | null>(COACH_SNAPSHOT_PATH, null);
+  if (existing && existing.readiness && Array.isArray(existing.all_skills)) {
+    return existing;
+  }
+  return {
+    schema_version: "fsrs6-v2",
+    generated_at: new Date().toISOString(),
+    readiness: {
+      score: 0,
+      band: "isolated",
+      predicted_total: 1190,
+      projected_dec5_total: 1190,
+    },
+    all_skills: [],
+    db_integrity: {
+      quick_check_ok: true,
+      parity_ok: true,
+      json_attempts: 0,
+      db_attempts: 0,
+    },
+  } as unknown as CoachSnapshot;
+}
 
 const STARTER_BANK_PATH = path.join(DATA_DIR, "starter_bank.json");
 const OFFICIAL_CB_BANK_PATH = path.join(DATA_DIR, "official_cb_bank.json");
@@ -158,9 +425,20 @@ export interface DailyLogEntry {
   updatedAt: string;
 }
 
+export interface StudentProfile {
+  displayName?: string;
+  examDate?: string;
+  targetScore?: number;
+  baselineScore?: number;
+  timezone?: string;
+  showCaseStudy?: boolean;
+}
+
 export interface UserSettings {
   fsrsRetention: number;
   autoFsrsOnNext: boolean;
+  studentProfile?: StudentProfile;
+  analyticsConsent?: boolean;
 }
 
 export interface QuestionToolState {
@@ -207,14 +485,96 @@ function defaultUserSettings(): UserSettings {
   return {
     fsrsRetention: 0.9,
     autoFsrsOnNext: true,
+    analyticsConsent: false,
   };
+}
+
+function isValidYmdDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [yStr, mStr, dStr] = value.split("-");
+  const y = Number(yStr);
+  const m = Number(mStr);
+  const d = Number(dStr);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
+function clampSatScore(raw: unknown): number | undefined {
+  if (raw === undefined || raw === null || raw === "") return undefined;
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return undefined;
+  return Math.min(1600, Math.max(400, Math.round(num)));
+}
+
+function sanitizeStudentProfile(
+  raw: unknown,
+  base?: StudentProfile
+): StudentProfile | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return base;
+  }
+  const obj = raw as Record<string, unknown>;
+  const next: StudentProfile = { ...(base ?? {}) };
+
+  if (obj.displayName !== undefined) {
+    const cleaned = String(obj.displayName ?? "")
+      .replace(/[\u0000-\u001F\u007F]/g, "")
+      .trim()
+      .slice(0, 80);
+    if (cleaned) next.displayName = cleaned;
+    else delete next.displayName;
+  }
+
+  if (obj.examDate !== undefined) {
+    const cleaned = String(obj.examDate ?? "").trim();
+    if (!cleaned) {
+      delete next.examDate;
+    } else if (isValidYmdDate(cleaned)) {
+      next.examDate = cleaned;
+    }
+  }
+
+  if (obj.targetScore !== undefined) {
+    const score = clampSatScore(obj.targetScore);
+    if (score !== undefined) next.targetScore = score;
+    else delete next.targetScore;
+  }
+
+  if (obj.baselineScore !== undefined) {
+    const score = clampSatScore(obj.baselineScore);
+    if (score !== undefined) next.baselineScore = score;
+    else delete next.baselineScore;
+  }
+
+  if (obj.timezone !== undefined) {
+    const cleaned = String(obj.timezone ?? "")
+      .trim()
+      .replace(/[^A-Za-z0-9_/+:-]/g, "")
+      .slice(0, 64);
+    if (cleaned) next.timezone = cleaned;
+    else delete next.timezone;
+  }
+
+  if (obj.showCaseStudy !== undefined) {
+    next.showCaseStudy = Boolean(obj.showCaseStudy);
+  }
+
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 function normalizeUserSettings(raw: unknown): UserSettings {
   const obj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const studentProfile = sanitizeStudentProfile(obj.studentProfile);
   return {
     fsrsRetention: clampRetention(Number(obj.fsrsRetention ?? 0.9)),
     autoFsrsOnNext: typeof obj.autoFsrsOnNext === "boolean" ? obj.autoFsrsOnNext : true,
+    ...(studentProfile ? { studentProfile } : {}),
+    analyticsConsent: typeof obj.analyticsConsent === "boolean" ? obj.analyticsConsent : false,
   };
 }
 
@@ -281,16 +641,18 @@ function writeRollingDailyBackup(serializedJson: string): void {
   }
 }
 
-function saveUserProgress(progress: UserProgress): void {
+function saveUserProgress(progress: UserProgress, options?: { skipBackup?: boolean }): void {
   ensureDir(DATA_DIR);
   const serialized = JSON.stringify(progress, null, 2) + "\n";
   const tmpPath = `${USER_PROGRESS_PATH}.${process.pid}.${Date.now()}.tmp`;
   writeFileSync(tmpPath, serialized, "utf-8");
   renameSync(tmpPath, USER_PROGRESS_PATH);
   invalidateServerReadCaches();
-  writeRollingDailyBackup(serialized);
+  if (!options?.skipBackup) {
+    writeRollingDailyBackup(serialized);
+  }
   try {
-    syncStudyCoachDb();
+    runSyncStudyCoachDb();
   } catch (e) {
     console.error("syncStudyCoachDb warn:", e);
   }
@@ -703,7 +1065,7 @@ function getLatestCoachSnapshot(): CoachSnapshot {
   if (existing && existing.readiness && Array.isArray(existing.all_skills)) {
     return existing;
   }
-  return syncStudyCoachDb();
+  return runSyncStudyCoachDb();
 }
 
 export interface BackupFileInfo {
@@ -737,7 +1099,7 @@ function listBackups(): BackupFileInfo[] {
 
 function getDbStats() {
   if (!existsSync(DB_PATH)) {
-    syncStudyCoachDb();
+    runSyncStudyCoachDb();
   }
   const snapshot = getLatestCoachSnapshot();
   const progress = loadUserProgress();
@@ -818,7 +1180,7 @@ function buildBootstrapPayload() {
   const dynamicSchedule = rebalanceSchedule(baseline.daily_plan, analytics.domain_mastery, baseline.exam_date);
   const enrichedMissJournal = enrichMissEntriesNonDestructive(progress.missJournal);
   const coldResolveQueue = getColdResolveQueue(enrichedMissJournal);
-  const coachSnapshot = syncStudyCoachDb();
+  const coachSnapshot = runSyncStudyCoachDb();
   return {
     questions: pool.questions,
     practice4Bank,
@@ -880,10 +1242,11 @@ async function renderCbQuestionPng(qid: string, part: "question" | "rationale"):
       const stderr = await new Response(proc.stderr).text();
       const exitCode = await proc.exited;
       if (exitCode !== 0 || !existsSync(cachePath) || statSync(cachePath).size === 0) {
+        console.error(`render_cb_question.py failed (${exitCode}): ${stderr.slice(0, 500)}`);
         return {
           ok: false,
           status: 404,
-          error: stderr.slice(0, 500) || `render_cb_question.py exited with code ${exitCode}`,
+          error: "Question render unavailable",
         };
       }
       return { ok: true };
@@ -1268,7 +1631,7 @@ function getCachedCoachSnapshotEntry(): CachedPayloadEntry {
     return coachSnapshotCache;
   }
 
-  const snapshot = syncStudyCoachDb();
+  const snapshot = runSyncStudyCoachDb();
   const postSyncFingerprint = getFilesFingerprint(COACH_SNAPSHOT_FINGERPRINT_PATHS);
   const rawJson = JSON.stringify(snapshot);
   const rawBytes = textEncoder.encode(rawJson);
@@ -1330,6 +1693,174 @@ function contentTypeForPath(filePath: string): string {
   }
 }
 
+function renderLegalPageShell(title: string, lead: string, bodyHtml: string): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${title} — RECALLITHM</title>
+  <meta name="description" content="${lead}" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script src="/theme-init.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <header class="app-header" role="banner" style="max-width:780px;margin:20px auto 0;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1.25px solid var(--border-strong,#18181B);background:transparent;">
+    <div class="brand-lockup" style="display:flex;flex-direction:column;gap:2px;">
+      <a href="/" class="brand-title" style="text-decoration:none;color:var(--ink,#18181B);font-weight:700;letter-spacing:-0.01em;">RECALLITHM</a>
+      <span class="brand-sub" style="color:var(--ink-muted,#52525B);font-size:0.82rem;">Adaptive SAT prep, free for students</span>
+    </div>
+    <nav aria-label="Legal navigation" style="display:flex;gap:12px;align-items:center;flex-shrink:0;">
+      <a href="/" class="btn btn-outline btn-xs">Back to app</a>
+    </nav>
+  </header>
+  <main id="main-content" class="legal-doc-shell" tabindex="-1" style="max-width:780px;margin:32px auto;padding:24px 28px;background:var(--surface,#FFFDF9);border:1.25px solid var(--border-strong,#18181B);border-radius:2px;line-height:1.65;">
+    <h1 style="margin:0 0 8px 0;font-size:1.75rem;line-height:1.2;color:var(--ink,#18181B);">${title}</h1>
+    <p style="margin:0 0 24px 0;color:var(--ink-muted,#52525B);font-size:0.95rem;">${lead}</p>
+    ${bodyHtml}
+  </main>
+  <footer class="site-footer" style="max-width:780px;margin:0 auto 48px auto;padding:16px 4px;border-top:1px solid var(--border,rgba(24,24,27,0.22));color:var(--ink-muted,#52525B);font-size:0.85rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
+    <nav aria-label="Footer links" style="display:flex;gap:16px;flex-wrap:wrap;">
+      <a href="/">Workspace</a>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms of Use</a>
+      <a href="/accessibility">Accessibility</a>
+    </nav>
+    <span>Independent open-source software. Not affiliated with College Board.</span>
+  </footer>
+</body>
+</html>
+`;
+}
+
+function renderPrivacyPage(): string {
+  return renderLegalPageShell(
+    "Privacy Policy",
+    "Local-first Digital SAT practice with zero third-party trackers, zero ads, and full student data control.",
+    `
+    <p><strong>Status note:</strong> This document is a technical privacy architecture summary prepared prior to public launch. It is not formal legal advice and should be reviewed by licensed counsel before commercial or institutional deployment.</p>
+    <p><strong>Last updated:</strong> December 27, 2026</p>
+
+    <h2>1. Local-first data storage</h2>
+    <p>RECALLITHM stores your study progress, attempts, FSRS-6 review schedules, mistake journal entries, and preferences locally on your device (in browser storage and IndexedDB, or inside your local self-hosted <code>data/user_progress.json</code> and SQLite WAL database). By default, no study records are transmitted to external servers.</p>
+
+    <h2>2. Zero trackers, ads, or data resale</h2>
+    <p>We do not run third-party advertising networks, behavioral tracking pixels, cross-site cookies, or session-replay scripts. Student data is never sold, rented, or brokered.</p>
+
+    <h2>3. Consent-gated local diagnostics</h2>
+    <p>Optional Core Web Vitals and funnel diagnostics are disabled by default (<code>analyticsConsent: false</code>). If you enable diagnostics in your study profile, events remain strictly in your browser storage (<code>localStorage</code>) and make zero network requests.</p>
+
+    <h2>4. Optional patronage processors</h2>
+    <p>RECALLITHM is free forever for students. When optional patronage opens at public launch, voluntary donations will be handled by a third-party hosted checkout processor (such as Open Collective, Stripe, or Ko-fi). RECALLITHM will not collect, process, or store raw payment card numbers.</p>
+
+    <h2>5. Minor safety (COPPA, GDPR-K, and Malaysia PDPA)</h2>
+    <p>Because default operation collects no personal information on remote servers, students can practice without creating an account. If optional cloud sync is introduced later, age-appropriate consent gates will apply for users under 13 (US COPPA), ages 13 to 16 (EU/UK GDPR-K, varying by member state), and minors under the Malaysia Personal Data Protection Act 2010 (as amended in 2024).</p>
+
+    <h2>6. Your data rights (export and erasure)</h2>
+    <ul>
+      <li><strong>Export:</strong> Download a complete JSON archive anytime via <a href="/api/backup/export"><code>/api/backup/export</code></a> or the footer Export button.</li>
+      <li><strong>Erasure:</strong> Delete local study history via the footer "Erase local data" control or <code>POST /api/data/reset</code>.</li>
+      <li><strong>Correction:</strong> Edit your optional study profile or mistake journal entries directly in the app.</li>
+    </ul>
+
+    <h2>7. Contact</h2>
+    <p>Privacy questions or data-rights requests: <code>[CONTACT_EMAIL_PLACEHOLDER — replace before public launch]</code>.</p>
+    `
+  );
+}
+
+function renderTermsPage(): string {
+  return renderLegalPageShell(
+    "Terms of Use",
+    "Free-forever access for students, optional voluntary patronage, and open-source software terms.",
+    `
+    <p><strong>Status note:</strong> This summary reflects open-source project terms before formal entity formation. It is not formal legal advice and should be reviewed by qualified counsel before public launch.</p>
+    <p><strong>Last updated:</strong> December 27, 2026</p>
+
+    <h2>1. Free forever for students</h2>
+    <p>Core RECALLITHM functionality—practice drills, FSRS-6 scheduling, mistake journaling, adaptive mock routing, and score analytics—is free for students without paywalls, locked tiers, or required accounts.</p>
+
+    <h2>2. Optional patronage guarantee</h2>
+    <p>Voluntary donations support hosting and maintenance costs only. Donating does not unlock gated study features, and non-donating students receive the exact same learning tools. Donations are not tax-deductible unless a qualifying nonprofit entity is formally registered and disclosed.</p>
+
+    <h2>3. Open-source license</h2>
+    <p>Source code is distributed under the MIT License (see <code>LICENSE</code> in the project repository). Third-party vendored libraries (such as KaTeX) retain their respective open-source licenses.</p>
+
+    <h2>4. Acceptable use</h2>
+    <p>Do not attempt to disrupt public hosting, bypass rate limits, upload malicious files, or misrepresent unofficial practice items as official exam materials.</p>
+
+    <h2>5. Bring-your-own-data (BYOD) copyright responsibility</h2>
+    <p>Users who import local PDFs or JSON question banks are solely responsible for ensuring they have the legal right to use those materials for personal study. Imported files remain on your local machine and are not redistributed by RECALLITHM.</p>
+
+    <h2>6. College Board non-affiliation notice</h2>
+    <p>RECALLITHM is independent open-source software. It is not affiliated with, endorsed by, or sponsored by College Board. SAT and Bluebook are registered trademarks of College Board.</p>
+
+    <h2>7. Disclaimer and liability cap</h2>
+    <p>The software is provided "as is" without warranty of any kind, express or implied, including score guarantees. To the maximum extent permitted by applicable law, the maintainers are not liable for indirect, incidental, or consequential damages arising from use of this project. No formal corporate entity is claimed prior to incorporation.</p>
+
+    <h2>8. Contact</h2>
+    <p>Terms or copyright notices: <code>[CONTACT_EMAIL_PLACEHOLDER — replace before public launch]</code>.</p>
+    `
+  );
+}
+
+function renderAccessibilityPage(): string {
+  return renderLegalPageShell(
+    "Accessibility Statement",
+    "WCAG 2.1 AA commitment, contrast floor verification, keyboard navigation, and honest gap tracking.",
+    `
+    <p><strong>Last updated:</strong> December 27, 2026</p>
+
+    <h2>1. Conformance goal</h2>
+    <p>RECALLITHM targets WCAG 2.1 Level AA conformance across both light and dark themes. Automated contrast checks and keyboard tests run as part of our benchmark suite.</p>
+
+    <h2>2. Visual contrast and color discipline</h2>
+    <p>The Warm Cream Light theme (ground <code>#F5F0E6</code> / card <code>#FFFDF9</code> / ink <code>#18181B</code> / accent <code>#C2410C</code>) and Deep Espresso Dark theme (ground <code>#12100E</code> / card <code>#1D1A17</code> / ink <code>#F5F0E6</code> / accent text <code>#E07A52</code>) are verified for at least 4.5:1 text contrast on primary reading surfaces.</p>
+
+    <h2>3. Keyboard navigation and motion</h2>
+    <ul>
+      <li>A skip link at the top of each page jumps directly to the main content landmark.</li>
+      <li>Visible 2px focus outlines appear on keyboard-focused controls.</li>
+      <li>Main workspace tabs use ARIA tablist semantics with Left and Right arrow-key navigation.</li>
+      <li>Dialogs support closing via the Escape key and return focus safely.</li>
+      <li><code>prefers-reduced-motion: reduce</code> disables transitions and animations.</li>
+    </ul>
+
+    <h2>4. Screen-reader structure</h2>
+    <p>Pages use semantic landmarks (<code>header</code>, <code>nav</code>, <code>main</code>, <code>footer</code>), labeled form controls, and tabular monospace figures for timers and scores.</p>
+
+    <h2>5. Known gaps</h2>
+    <ul>
+      <li>Rendered PDF question snapshots and complex math diagrams rely on image-level alt text rather than full MathML DOM descriptions.</li>
+      <li>Manual screen-reader verification across NVDA, VoiceOver, and TalkBack is scheduled prior to public v1.0 launch.</li>
+    </ul>
+
+    <h2>6. Feedback channel</h2>
+    <p>Report accessibility barriers or request alternate formats via <code>[CONTACT_EMAIL_PLACEHOLDER — replace before public launch]</code>.</p>
+    `
+  );
+}
+
+function renderNotFoundPage(): string {
+  return renderLegalPageShell(
+    "Page not found",
+    "The route you requested does not exist on this RECALLITHM instance.",
+    `
+    <p>Check the address or return to the study workspace.</p>
+    <p style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+      <a href="/" class="btn btn-primary">Return to workspace</a>
+      <a href="/privacy" class="btn btn-outline">Privacy Policy</a>
+      <a href="/terms" class="btn btn-outline">Terms of Use</a>
+    </p>
+    `
+  );
+}
+
 function serveStatic(req: Request, pathname: string): Response {
   const relPath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
   const resolved = path.resolve(PUBLIC_DIR, relPath);
@@ -1337,17 +1868,35 @@ function serveStatic(req: Request, pathname: string): Response {
     return new Response("Forbidden", { status: 403 });
   }
   if (!existsSync(resolved)) {
-    return new Response("Not Found", { status: 404 });
+    return new Response(renderNotFoundPage(), {
+      status: 404,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    });
   }
 
   let st;
   try {
     st = statSync(resolved);
     if (!st.isFile()) {
-      return new Response("Not Found", { status: 404 });
+      return new Response(renderNotFoundPage(), {
+        status: 404,
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store",
+        },
+      });
     }
   } catch {
-    return new Response("Not Found", { status: 404 });
+    return new Response(renderNotFoundPage(), {
+      status: 404,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    });
   }
 
   let entry = staticAssetCache.get(resolved);
@@ -1370,11 +1919,15 @@ function serveStatic(req: Request, pathname: string): Response {
     staticAssetCache.set(resolved, entry);
   }
 
+  const cacheControl = pathname.startsWith("/vendor/katex/")
+    ? "public, max-age=31536000, immutable"
+    : "public, max-age=0, must-revalidate";
+
   return sendOptimizedResponse(
     req,
     entry.rawBytes,
     entry.contentType,
-    "public, max-age=0, must-revalidate",
+    cacheControl,
     {
       precompressedGzip: entry.gzippedBytes,
       precomputedEtag: entry.etag,
@@ -1419,34 +1972,34 @@ function renderRegressionSvg(): string {
   const setFPoints = xTicks.map((x) => ({ x, y: 46.8 + 5.85 * x }));
 
   const dotsE = setEPoints
-    .map((pt) => `<circle cx="${px(pt.x)}" cy="${py(pt.y)}" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.5" />`)
+    .map((pt) => `<circle cx="${px(pt.x)}" cy="${py(pt.y)}" r="4" fill="#C2410C" stroke="#FFFDF9" stroke-width="1.5" />`)
     .join("\n  ");
   const dotsF = setFPoints
-    .map((pt) => `<circle cx="${px(pt.x)}" cy="${py(pt.y)}" r="4" fill="#ea580c" stroke="#ffffff" stroke-width="1.5" />`)
+    .map((pt) => `<circle cx="${px(pt.x)}" cy="${py(pt.y)}" r="4" fill="#1F6F54" stroke="#FFFDF9" stroke-width="1.5" />`)
     .join("\n  ");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Linear Regression Comparison: Set E vs Set F">
-  <rect x="0" y="0" width="${width}" height="${height}" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
-  <text x="${padLeft}" y="26" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Linear Regression Comparison: Set E vs Set F</text>
+  <rect x="0" y="0" width="${width}" height="${height}" rx="2" fill="#FFFDF9" stroke="#18181B" stroke-width="1" />
+  <text x="${padLeft}" y="26" font-family="Plus Jakarta Sans, Helvetica Neue, sans-serif" font-size="15" font-weight="700" fill="#18181B">Linear Regression Comparison: Set E vs Set F</text>
   ${gridLines}
   <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + plotH}" stroke="#334155" stroke-width="1.5" />
   <line x1="${padLeft}" y1="${padTop + plotH}" x2="${padLeft + plotW}" y2="${padTop + plotH}" stroke="#334155" stroke-width="1.5" />
-  <line x1="${px(0)}" y1="${py(12)}" x2="${px(10)}" y2="${py(27)}" stroke="#2563eb" stroke-width="2.75" />
-  <line x1="${px(0)}" y1="${py(46.8)}" x2="${px(10)}" y2="${py(105.3)}" stroke="#ea580c" stroke-width="2.75" stroke-dasharray="6 3" />
+  <line x1="${px(0)}" y1="${py(12)}" x2="${px(10)}" y2="${py(27)}" stroke="#C2410C" stroke-width="2.75" />
+  <line x1="${px(0)}" y1="${py(46.8)}" x2="${px(10)}" y2="${py(105.3)}" stroke="#1F6F54" stroke-width="2.75" stroke-dasharray="6 3" />
   ${dotsE}
   ${dotsF}
   <g transform="translate(${padLeft + 14}, ${padTop + 10})">
-    <rect x="0" y="0" width="232" height="52" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
-    <line x1="12" y1="18" x2="36" y2="18" stroke="#2563eb" stroke-width="2.75" />
-    <circle cx="24" cy="18" r="3.5" fill="#2563eb" />
-    <text x="44" y="22" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#0f172a">Set E: y = 12 + 1.5x</text>
-    <line x1="12" y1="38" x2="36" y2="38" stroke="#ea580c" stroke-width="2.75" stroke-dasharray="6 3" />
-    <circle cx="24" cy="38" r="3.5" fill="#ea580c" />
-    <text x="44" y="42" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#0f172a">Set F: y = 46.8 + 5.85x</text>
+    <rect x="0" y="0" width="232" height="52" rx="2" fill="#F5F0E6" stroke="#18181B" stroke-width="1" />
+    <line x1="12" y1="18" x2="36" y2="18" stroke="#C2410C" stroke-width="2.75" />
+    <circle cx="24" cy="18" r="3.5" fill="#C2410C" />
+    <text x="44" y="22" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#18181B">Set E: y = 12 + 1.5x</text>
+    <line x1="12" y1="38" x2="36" y2="38" stroke="#1F6F54" stroke-width="2.75" stroke-dasharray="6 3" />
+    <circle cx="24" cy="38" r="3.5" fill="#1F6F54" />
+    <text x="44" y="42" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#18181B">Set F: y = 46.8 + 5.85x</text>
   </g>
-  <text x="${padLeft + plotW / 2}" y="${height - 12}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#334155">x</text>
-  <text x="20" y="${padTop + plotH / 2}" text-anchor="middle" transform="rotate(-90 20 ${padTop + plotH / 2})" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#334155">y</text>
+  <text x="${padLeft + plotW / 2}" y="${height - 12}" text-anchor="middle" font-family="Plus Jakarta Sans, Helvetica Neue, sans-serif" font-size="12" font-weight="600" fill="#334155">x</text>
+  <text x="20" y="${padTop + plotH / 2}" text-anchor="middle" transform="rotate(-90 20 ${padTop + plotH / 2})" font-family="Plus Jakarta Sans, Helvetica Neue, sans-serif" font-size="12" font-weight="600" fill="#334155">y</text>
 </svg>
 `;
 }
@@ -1850,19 +2403,159 @@ const PORT = Number(process.env.PORT || 4173);
 const server = Bun.serve({
   hostname: "127.0.0.1",
   port: PORT,
-  async fetch(req) {
+  async fetch(req, srv) {
+    const res = await handleRequest(req, srv);
+    return applySecurityHeaders(res, req);
+  },
+});
+
+async function handleRequest(req: Request, srv: ReturnType<typeof Bun.serve>): Promise<Response> {
     const url = new URL(req.url);
     const { pathname } = url;
+    const isApiRoute = pathname.startsWith("/api/");
+    const isWriteMethod = req.method === "POST" || req.method === "PUT" || req.method === "DELETE";
+    let rateLimitHeaders: Record<string, string> | null = null;
+
+    const withRateHeaders = (res: Response): Response => {
+      if (!rateLimitHeaders) return res;
+      const headers = new Headers(res.headers);
+      for (const [k, v] of Object.entries(rateLimitHeaders)) {
+        headers.set(k, v);
+      }
+      return new Response(res.status === 204 || res.status === 304 ? null : res.body, {
+        status: res.status,
+        statusText: res.statusText,
+        headers,
+      });
+    };
 
     try {
+      if (isApiRoute && isWriteMethod) {
+        if (!validateSameOrigin(req)) {
+          return jsonResponse(
+            { ok: false, error: "Cross-origin state-changing request blocked" },
+            403
+          );
+        }
+
+        const clientIp = getClientIp(req, srv.requestIP(req)?.address);
+        const isImportEndpoint =
+          pathname === "/api/import-pdf" || pathname === "/api/import-json";
+        const rl = isImportEndpoint
+          ? checkRateLimit(`import:${clientIp}`, RATE_LIMIT_IMPORT_MAX)
+          : checkRateLimit(`write:${clientIp}`, RATE_LIMIT_WRITE_MAX);
+        rateLimitHeaders = {
+          "X-RateLimit-Limit": String(rl.limit),
+          "X-RateLimit-Remaining": String(rl.remaining),
+        };
+        if (!rl.allowed) {
+          return new Response(
+            JSON.stringify({
+              ok: false,
+              error: "Rate limit exceeded. Please wait before retrying.",
+            }),
+            {
+              status: 429,
+              headers: {
+                "Content-Type": "application/json; charset=utf-8",
+                "Cache-Control": "no-store",
+                "Retry-After": String(rl.retryAfterSec),
+                ...rateLimitHeaders,
+              },
+            }
+          );
+        }
+
+        const clRaw = req.headers.get("content-length");
+        if (clRaw !== null) {
+          const cl = Number(clRaw);
+          const maxBytes =
+            pathname === "/api/import-pdf" ? MAX_PDF_UPLOAD_BYTES : MAX_JSON_BODY_BYTES;
+          if (Number.isFinite(cl) && cl > maxBytes) {
+            return withRateHeaders(jsonResponse({ ok: false, error: "Payload too large" }, 413));
+          }
+        }
+      }
+
+      if (req.method === "GET" && pathname === "/robots.txt") {
+        return new Response(
+          "User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://recallithm.pages.dev/sitemap.xml\n",
+          {
+            status: 200,
+            headers: {
+              "Content-Type": "text/plain; charset=utf-8",
+              "Cache-Control": "public, max-age=3600",
+            },
+          }
+        );
+      }
+
+      if (req.method === "GET" && pathname === "/sitemap.xml") {
+        const lastmod = "2026-12-27";
+        const urls = [
+          { loc: "https://recallithm.pages.dev/", priority: "1.0", changefreq: "weekly" },
+          { loc: "https://recallithm.pages.dev/privacy", priority: "0.4", changefreq: "monthly" },
+          { loc: "https://recallithm.pages.dev/terms", priority: "0.4", changefreq: "monthly" },
+          { loc: "https://recallithm.pages.dev/accessibility", priority: "0.4", changefreq: "monthly" },
+        ];
+        const xml =
+          `<?xml version="1.0" encoding="UTF-8"?>\n` +
+          `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+          urls
+            .map(
+              (u) =>
+                `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+            )
+            .join("\n") +
+          `\n</urlset>\n`;
+        return new Response(xml, {
+          status: 200,
+          headers: {
+            "Content-Type": "application/xml; charset=utf-8",
+            "Cache-Control": "public, max-age=3600",
+          },
+        });
+      }
+
+      if (req.method === "GET" && pathname === "/privacy") {
+        return sendOptimizedResponse(
+          req,
+          renderPrivacyPage(),
+          "text/html; charset=utf-8",
+          "public, max-age=300",
+          { metricKind: "static" }
+        );
+      }
+
+      if (req.method === "GET" && pathname === "/terms") {
+        return sendOptimizedResponse(
+          req,
+          renderTermsPage(),
+          "text/html; charset=utf-8",
+          "public, max-age=300",
+          { metricKind: "static" }
+        );
+      }
+
+      if (req.method === "GET" && pathname === "/accessibility") {
+        return sendOptimizedResponse(
+          req,
+          renderAccessibilityPage(),
+          "text/html; charset=utf-8",
+          "public, max-age=300",
+          { metricKind: "static" }
+        );
+      }
+
       if (req.method === "GET" && pathname === "/api/health") {
         const progress = loadUserProgress();
         const pool = getPoolSnapshot(progress);
+        const backups = listBackups();
         return jsonResponse({
           ok: true,
           service: "recallithm-lite",
           host: "127.0.0.1",
-          port: PORT,
+          port: srv.port,
           starterCount: pool.starterCount,
           officialCbCount: pool.officialCbCount,
           quarantinedSpoilerCount: pool.quarantinedSpoilerCount,
@@ -1874,6 +2567,11 @@ const server = Bun.serve({
           attemptsCount: progress.attempts.length,
           missJournalCount: progress.missJournal.length,
           uptimeSec: Math.round(process.uptime()),
+          securityHeadersEnabled: true,
+          csrfProtection: true,
+          rateLimitEnabled: true,
+          schemaVersion: 2,
+          lastBackupAt: backups[0]?.mtime ?? null,
         });
       }
 
@@ -1939,7 +2637,7 @@ const server = Bun.serve({
 
       if (req.method === "GET" && pathname === "/api/analytics/faceted") {
         if (!existsSync(DB_PATH)) {
-          syncStudyCoachDb();
+          runSyncStudyCoachDb();
         }
         const filters: FacetedAccuracyFilter = {
           subject: url.searchParams.get("subject") ?? "all",
@@ -2073,7 +2771,7 @@ const server = Bun.serve({
       }
 
       if (req.method === "POST" && pathname === "/api/db-sync") {
-        const coachSnapshot = syncStudyCoachDb();
+        const coachSnapshot = runSyncStudyCoachDb();
         invalidateServerReadCaches();
         let quickCheckOk = coachSnapshot.db_integrity?.quick_check_ok ?? false;
         if (existsSync(DB_PATH)) {
@@ -2101,7 +2799,7 @@ const server = Bun.serve({
       }
 
       if (req.method === "POST" && pathname === "/api/settings") {
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
         const progress = loadUserProgress();
         const current = progress.settings ?? defaultUserSettings();
         const nextRetention =
@@ -2112,13 +2810,53 @@ const server = Bun.serve({
           typeof body.autoFsrsOnNext === "boolean"
             ? body.autoFsrsOnNext
             : current.autoFsrsOnNext;
+        const nextProfile =
+          body.studentProfile !== undefined
+            ? body.studentProfile === null
+              ? undefined
+              : sanitizeStudentProfile(body.studentProfile, current.studentProfile)
+            : current.studentProfile;
+        const nextConsent =
+          typeof body.analyticsConsent === "boolean"
+            ? body.analyticsConsent
+            : current.analyticsConsent ?? false;
 
         progress.settings = {
           fsrsRetention: nextRetention,
           autoFsrsOnNext: nextAutoFsrs,
+          ...(nextProfile ? { studentProfile: nextProfile } : {}),
+          analyticsConsent: nextConsent,
         };
         saveUserProgress(progress);
-        return jsonResponse({ ok: true, settings: progress.settings });
+        return withRateHeaders(jsonResponse({ ok: true, settings: progress.settings }));
+      }
+
+      if (req.method === "POST" && pathname === "/api/data/reset") {
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
+        const skipBackup = body.skipBackup === true;
+        let backupCreated = false;
+
+        if (!skipBackup && existsSync(USER_PROGRESS_PATH)) {
+          try {
+            ensureDir(BACKUPS_DIR);
+            const preTs = new Date().toISOString().replace(/[:.]/g, "-");
+            const backupPath = path.join(BACKUPS_DIR, `pre_reset_${preTs}.json`);
+            const currentRaw = readFileSync(USER_PROGRESS_PATH, "utf-8");
+            const tmpBackup = `${backupPath}.${process.pid}.${Date.now()}.tmp`;
+            writeFileSync(tmpBackup, currentRaw, "utf-8");
+            renameSync(tmpBackup, backupPath);
+            backupCreated = true;
+          } catch (backupErr) {
+            console.error("pre-reset backup error:", backupErr);
+          }
+        }
+
+        const fresh = defaultUserProgress();
+        saveUserProgress(fresh, { skipBackup });
+        invalidateServerReadCaches();
+        return withRateHeaders(
+          jsonResponse({ ok: true, cleared: true, backupCreated })
+        );
       }
 
       if (req.method === "GET" && pathname === "/api/backups") {
@@ -2126,7 +2864,7 @@ const server = Bun.serve({
       }
 
       if (req.method === "POST" && pathname === "/api/backup/restore") {
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
         let parsedRaw: unknown;
 
         if (
@@ -2221,7 +2959,7 @@ const server = Bun.serve({
         writeFileSync(tmpRestorePath, serialized, "utf-8");
         renameSync(tmpRestorePath, USER_PROGRESS_PATH);
 
-        const coachSnapshot = syncStudyCoachDb();
+        const coachSnapshot = runSyncStudyCoachDb();
         invalidateServerReadCaches();
         return jsonResponse({
           ok: true,
@@ -2234,7 +2972,7 @@ const server = Bun.serve({
 
       if (req.method === "GET" && pathname === "/api/backup/export") {
         const userProgress = loadUserProgress();
-        const coachSnapshot = syncStudyCoachDb();
+        const coachSnapshot = runSyncStudyCoachDb();
         const dbStats = getDbStats();
         const ymd = todayLocalYmd();
         return new Response(
@@ -2363,7 +3101,11 @@ const server = Bun.serve({
         if (!match) {
           return jsonResponse({ ok: false, error: "Invalid pt4-media filename" }, 400);
         }
-        const imgPath = path.join(PT4_MEDIA_DIR, match[1]);
+        const resolvedMediaDir = path.resolve(PT4_MEDIA_DIR);
+        const imgPath = path.resolve(resolvedMediaDir, match[1]);
+        if (!imgPath.startsWith(resolvedMediaDir + path.sep)) {
+          return jsonResponse({ ok: false, error: "Invalid pt4-media path" }, 400);
+        }
         if (!existsSync(imgPath)) {
           return jsonResponse({ ok: false, error: "Media file not found" }, 404);
         }
@@ -2397,7 +3139,7 @@ const server = Bun.serve({
       }
 
       if (req.method === "POST" && pathname === "/api/score-calc") {
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
         const rwM1Correct = Number(body.rwM1Correct ?? 0);
         const rwM1Total = Math.max(1, Number(body.rwM1Total ?? 27));
         const rwM2Correct = Number(body.rwM2Correct ?? 0);
@@ -2429,7 +3171,7 @@ const server = Bun.serve({
       }
 
       if (req.method === "POST" && pathname === "/api/attempt") {
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
         const progress = loadUserProgress();
         const idempotencyKey = extractIdempotencyKey(req, body);
 
@@ -2478,7 +3220,7 @@ const server = Bun.serve({
       }
 
       if (req.method === "POST" && pathname === "/api/toggle-mark") {
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
         const questionId = String(body.questionId ?? "").trim();
         if (!questionId) return jsonResponse({ ok: false, error: "questionId is required" }, 400);
 
@@ -2497,7 +3239,7 @@ const server = Bun.serve({
       }
 
       if (req.method === "POST" && (pathname === "/api/mock-submit" || pathname === "/api/mock/submit")) {
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
         const rwM1Correct = Number(body.rwM1Correct ?? 0);
         const rwM1Total = Math.max(1, Number(body.rwM1Total ?? 27));
         const rwM2Correct = Number(body.rwM2Correct ?? 0);
@@ -2588,7 +3330,7 @@ const server = Bun.serve({
       }
 
       if (req.method === "POST" && (pathname === "/api/vocab-review" || pathname === "/api/vocab/review")) {
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
         const progress = loadUserProgress();
         const res = applyVocabReviewMutation(progress, body);
         if (!res.ok) return jsonResponse({ ok: false, error: res.error }, res.status);
@@ -2604,7 +3346,7 @@ const server = Bun.serve({
       }
 
       if (req.method === "POST" && pathname === "/api/daily-log") {
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
         const date = String(body.date ?? todayLocalYmd()).slice(0, 10);
         const progress = loadUserProgress();
         const existing: DailyLogEntry = progress.dailyLog[date] ?? {
@@ -2634,7 +3376,7 @@ const server = Bun.serve({
       }
 
       if (req.method === "POST" && pathname === "/api/tools-state") {
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
         const progress = loadUserProgress();
 
         if (body.questionToolsState && typeof body.questionToolsState === "object" && !Array.isArray(body.questionToolsState)) {
@@ -2675,7 +3417,7 @@ const server = Bun.serve({
       }
 
       if (req.method === "POST" && pathname === "/api/sync-outbox") {
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
         const rawEvents = Array.isArray(body)
           ? body
           : Array.isArray(body.events)
@@ -2879,7 +3621,7 @@ const server = Bun.serve({
       };
 
       if (req.method === "POST" && pathname === "/api/miss-journal") {
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
         return handleMissJournalUpsert(req, body);
       }
 
@@ -2888,7 +3630,7 @@ const server = Bun.serve({
         if (!id || id === "resolve" || id === "export" || id.includes("/")) {
           return jsonResponse({ ok: false, error: "Invalid miss journal entry id" }, 400);
         }
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
         return handleMissJournalUpsert(req, body, id);
       }
 
@@ -2898,7 +3640,7 @@ const server = Bun.serve({
           return jsonResponse({ ok: false, error: "Invalid miss journal fsrs-review path" }, 400);
         }
         const id = decodeURIComponent(match[1]).trim();
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
         const progress = loadUserProgress();
         const idempotencyKey = extractIdempotencyKey(req, body);
 
@@ -2936,7 +3678,7 @@ const server = Bun.serve({
       }
 
       if (req.method === "POST" && pathname === "/api/miss-journal/resolve") {
-        const body = (await req.json()) as Record<string, unknown>;
+        const body = (await readJsonWithLimit(req)) as Record<string, unknown>;
         const id = String(body.id ?? "").trim();
         const questionId = String(body.questionId ?? "").trim();
         if (!id && !questionId) {
@@ -3006,7 +3748,7 @@ const server = Bun.serve({
       }
 
       if (req.method === "POST" && pathname === "/api/import-json") {
-        const body = (await req.json()) as unknown;
+        const body = (await readJsonWithLimit(req)) as unknown;
         let itemsRaw: unknown[] = [];
 
         if (Array.isArray(body)) {
@@ -3054,29 +3796,52 @@ const server = Bun.serve({
       }
 
       if (req.method === "POST" && pathname === "/api/import-pdf") {
+        const clRaw = req.headers.get("content-length");
+        if (clRaw !== null && Number(clRaw) > MAX_PDF_UPLOAD_BYTES) {
+          return withRateHeaders(jsonResponse({ ok: false, error: "Payload too large" }, 413));
+        }
+
         const formData = await req.formData();
         const file = formData.get("file");
         if (!(file instanceof File)) {
-          return jsonResponse({ ok: false, error: "PDF file field 'file' is required" }, 400);
+          return withRateHeaders(
+            jsonResponse({ ok: false, error: "PDF file field 'file' is required" }, 400)
+          );
+        }
+        if (file.size > MAX_PDF_UPLOAD_BYTES) {
+          return withRateHeaders(jsonResponse({ ok: false, error: "Payload too large" }, 413));
         }
 
         const section = String(formData.get("section") ?? "auto");
-        const domain = String(formData.get("domain") ?? "auto");
+        const domain = String(formData.get("domain") ?? "auto")
+          .replace(/[\u0000-\u001F\u007F]/g, "")
+          .trim()
+          .slice(0, 80) || "auto";
         const safeSection = section === "RW" || section === "Math" ? section : "auto";
 
         ensureDir(PAPERS_DIR);
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_") || "uploaded.pdf";
         const baseName = `${Date.now()}_${safeName}`;
-        const pdfPath = path.join(PAPERS_DIR, baseName);
-        const outJsonPath = path.join(PAPERS_DIR, `${baseName}.ingested.json`);
+        const resolvedPapersDir = path.resolve(PAPERS_DIR);
+        const pdfPath = path.resolve(resolvedPapersDir, baseName);
+        const outJsonPath = path.resolve(resolvedPapersDir, `${baseName}.ingested.json`);
+        if (
+          !pdfPath.startsWith(resolvedPapersDir + path.sep) ||
+          !outJsonPath.startsWith(resolvedPapersDir + path.sep)
+        ) {
+          return withRateHeaders(jsonResponse({ ok: false, error: "Invalid upload filename" }, 400));
+        }
 
         const bytes = await file.arrayBuffer();
+        if (bytes.byteLength > MAX_PDF_UPLOAD_BYTES) {
+          return withRateHeaders(jsonResponse({ ok: false, error: "Payload too large" }, 413));
+        }
         writeFileSync(pdfPath, new Uint8Array(bytes));
 
         if (!existsSync(INGEST_SCRIPT)) {
-          return jsonResponse(
-            { ok: false, error: "scripts/ingest_pdf.py not found on disk" },
-            500
+          console.error("scripts/ingest_pdf.py not found");
+          return withRateHeaders(
+            jsonResponse({ ok: false, error: "PDF ingestion service unavailable" }, 500)
           );
         }
 
@@ -3100,13 +3865,9 @@ const server = Bun.serve({
         const exitCode = await proc.exited;
 
         if (exitCode !== 0) {
-          return jsonResponse(
-            {
-              ok: false,
-              error: `PDF ingestion failed (exit ${exitCode})`,
-              stderr: stderr.slice(0, 1000),
-            },
-            500
+          console.error(`PDF ingestion failed (exit ${exitCode}): ${stderr.slice(0, 1000)}`);
+          return withRateHeaders(
+            jsonResponse({ ok: false, error: `PDF ingestion failed (exit ${exitCode})` }, 500)
           );
         }
 
@@ -3136,13 +3897,19 @@ const server = Bun.serve({
           stats = { rawStdout: stdout.slice(0, 500) };
         }
 
-        return jsonResponse({
-          ok: true,
-          addedCount: added.length,
-          totalImported: progress.importedQuestions.length,
-          pdfFile: baseName,
-          stats,
-        });
+        return withRateHeaders(
+          jsonResponse({
+            ok: true,
+            addedCount: added.length,
+            totalImported: progress.importedQuestions.length,
+            pdfFile: baseName,
+            stats,
+          })
+        );
+      }
+
+      if (isApiRoute) {
+        return jsonResponse({ ok: false, error: "Not found" }, 404);
       }
 
       if (req.method === "GET") {
@@ -3151,15 +3918,23 @@ const server = Bun.serve({
 
       return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
     } catch (err) {
-      return jsonResponse(
-        {
-          ok: false,
-          error: err instanceof Error ? err.message : String(err),
-        },
-        500
+      if (err instanceof PayloadTooLargeError) {
+        return withRateHeaders(jsonResponse({ ok: false, error: "Payload too large" }, 413));
+      }
+      if (err instanceof InvalidJsonError) {
+        return withRateHeaders(jsonResponse({ ok: false, error: "Invalid JSON payload" }, 400));
+      }
+      console.error("RECALLITHM server error:", err);
+      return withRateHeaders(
+        jsonResponse(
+          {
+            ok: false,
+            error: sanitizeClientError(err, "Internal server error"),
+          },
+          500
+        )
       );
     }
-  },
-});
+}
 
 console.log(`RECALLITHM server listening on http://${server.hostname}:${server.port}`);

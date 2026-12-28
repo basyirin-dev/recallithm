@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "scripts/fsrs.ts",
+    "scripts/scoring.ts",
+    "scripts/facets.ts",
+    "scripts/build_static.ts",
+    "scripts/preview_static.ts",
+    "scripts/static_engine.test.ts",
+    "scripts/build_static.test.ts",
+    "scripts/practice_canvas.test.ts",
+    "scripts/byod_parser.test.ts",
+    "scripts/socratic_tutor.test.ts"
+  ],
+  "exclude": ["dist", "node_modules"]
+}

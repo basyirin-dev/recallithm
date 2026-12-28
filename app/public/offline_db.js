@@ -51,8 +51,8 @@
       if (typeof navigator !== "undefined" && navigator.storage && typeof navigator.storage.persist === "function") {
         Promise.resolve(navigator.storage.persist()).catch(() => {});
       }
-    } catch {
-      // Ignore storage persistence permission errors
+    } catch (err) {
+      console.warn("[RecallithmOfflineDb] Persistent storage request skipped:", err);
     }
   }
 
@@ -64,8 +64,8 @@
       if (typeof window !== "undefined" && typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
         window.dispatchEvent(new CustomEvent("recallithm:idb-blocked", { detail }));
       }
-    } catch {
-      // Ignore CustomEvent dispatch failures
+    } catch (err) {
+      console.warn("[RecallithmOfflineDb] Failed to dispatch blocked event:", err);
     }
   }
 
@@ -145,8 +145,8 @@
           dbInstance.onversionchange = () => {
             try {
               dbInstance.close();
-            } catch {
-              // Ignore close error
+            } catch (err) {
+              console.warn("[RecallithmOfflineDb] IndexedDB close failed:", err);
             }
             dbInstance = null;
             initPromise = null;

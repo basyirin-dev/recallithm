@@ -1,7 +1,7 @@
 # 01 — Desmos Maximal-Speed Playbook (Digital SAT)
 
 **Target:** Math **570 → 700–730+** | **Platform:** Official College Board Digital SAT Desmos Graphing Calculator (`https://www.desmos.com/testing/cb-digital-sat/graphing`)  
-**Profile Note:** Designed for a PASUM Physical Science student who already knows the underlying algebra (Algebra 5/7, Advanced Math 6/7) and needs **mechanical speed** so Module 2 never stalls before Q19–Q22.
+**Profile Note:** Written for students who know the underlying algebra and need **mechanical speed** so Module 2 finishes cleanly through Q19–Q22.
 
 ---
 
@@ -33,7 +33,7 @@
 Line 1: 3.5x + 2y = 19
 Line 2: y = x^2 - 4x + 1
 ```
-Click the intersection grey dot(s) `(x, y)`. Read carefully what the question asks for: `x`, `y`, `x + y`, or `x - y`!
+Click the intersection grey dot(s) `(x, y)`. Read carefully what the question asks for: `x`, `y`, `x + y`, or `x - y`.
 
 ### Pattern 1B: "No Solution" / "Infinitely Many Solutions" with Unknown Constant `k`
 **Recall:**
@@ -65,7 +65,7 @@ If asked for $a$ and $b$ where $ax + by = 15$ and $2x - 3y = 5$ have **infinitel
 1. Replace the problem's variable (e.g. $t$ or $n$) with `x`.
 2. Line 1: `y = <Left-Hand Side>`
 3. Line 2: `y = <Right-Hand Side>`
-4. Click the intersection dot(s). The **`x`-coordinate(s)** are the exact real solutions!
+4. Click the intersection dot(s). The **`x`-coordinate(s)** are the exact real solutions.
 
 **Worked Example (Radical + Extraneous Trap):**  
 *Solve $\sqrt{3x + 10} = x + 2$.*
@@ -79,7 +79,7 @@ Intersection appears at **`(2, 4)`** only. Notice Desmos graphs the principal sq
 
 ---
 
-## 3. Regression (`~`) Superpower (Biggest Time-Saver on the Digital SAT)
+## 3. Regression (`~`) Workflow (Highest Time Savings on the Digital SAT)
 
 Regression (`~`) solves for unknown constants in **one line** without guessing sliders.
 
@@ -92,7 +92,7 @@ Regression (`~`) solves for unknown constants in **one line** without guessing s
 | :--- | :--- | :--- |
 | **Linear** | `y1 ~ m*x1 + b` | Slope `m`, y-intercept `b` |
 | **Quadratic (Standard)** | `y1 ~ a*x1^2 + b*x1 + c` | `a, b, c` |
-| **Quadratic (Vertex)** | `y1 ~ a*(x1 - h)^2 + k` | Vertex `(h, k)` directly! |
+| **Quadratic (Vertex)** | `y1 ~ a*(x1 - h)^2 + k` | Vertex `(h, k)` directly |
 | **Exponential** | `y1 ~ a*b^(x1)` | Initial `a`, growth factor `b` |
 | **Exponential (Shifted)** | `y1 ~ a*b^(x1) + c` | Horizontal asymptote `c` |
 
@@ -103,7 +103,7 @@ x1 = [1, 3, 6]
 y1 = [10, 2, 20]
 y1 ~ a*(x1 - h)^2 + k
 ```
-Desmos outputs `a = 2, h = 3, k = 2` immediately; **`k = 2` is the minimum value** (or click the plotted parabola's vertex `(3, 2)`!).
+Desmos outputs `a = 2, h = 3, k = 2` immediately; **`k = 2` is the minimum value** (or click the plotted parabola's vertex `(3, 2)`).
 
 ### Pattern 3B: Equivalence / Identity Constant Matching (`LHS(x1) ~ RHS(x1)`)
 **When to use:** "The equation $(2x + 3)(ax - 5) = 6x^2 + bx - 15$ is true for all values of $x$. What is the value of $a + b$?"  
@@ -127,7 +127,7 @@ Instead of expanding by hand and equating coefficients:
 x1 = [1, 2, 3, 4, 5]
 (14*x1 + 5)/(2*x1 - 1) ~ a + b/(2*x1 - 1)
 ```
-Desmos outputs **`a = 7, b = 12`**. (Check: $7(2x-1) + 12 = 14x - 7 + 12 = 14x + 5$. Exact! **10 seconds total.**)
+Desmos outputs **`a = 7, b = 12`**. (Check: $7(2x-1) + 12 = 14x - 7 + 12 = 14x + 5$. Exact; **10 seconds total.**)
 
 > **Regression Caveat:** If an unknown appears squared (e.g., `a^2`), regression finds *one* root (`+3` or `-3`). Always verify against problem constraints ("where $a > 0$") and confirm `R^2 = 1` / `RMSE = 0`.
 
@@ -137,7 +137,7 @@ Desmos outputs **`a = 7, b = 12`**. (Check: $7(2x-1) + 12 = 14x - 7 + 12 = 14x +
 
 ### Pattern 4A: Single-Variable Equivalent Expressions (Multiple Choice)
 *Which expression is equivalent to $\frac{x^2 - 9}{x + 3} + 2(x - 1)$ for $x > -3$?*
-- **Method 1 (Graph Overlap):** Graph `y = <Prompt Expression>`, then graph `y = <Choice A>`, `y = <Choice B>`, etc. Only the equivalent choice traces the **exact same curve** everywhere!
+- **Method 1 (Graph Overlap):** Graph `y = <Prompt Expression>`, then graph `y = <Choice A>`, `y = <Choice B>`, etc. Only the equivalent choice traces the **exact same curve** everywhere.
 - **Method 2 (Awkward-Number Test — Faster for Rational/Radical):**
   ```text
   a = 1.73
@@ -145,7 +145,7 @@ Desmos outputs **`a = 7, b = 12`**. (Check: $7(2x-1) + 12 = 14x - 7 + 12 = 14x +
   (<Choice A with a>)
   (<Choice B with a>)
   ```
-  Use an irrational-looking decimal like `1.73` (never `0`, `1`, or `2`, which cause false matches!).
+  Use an irrational-looking decimal like `1.73` (never `0`, `1`, or `2`, which cause false matches).
 
 ### Pattern 4B: Multi-Variable Equivalence (`x, y, z` in One Expression)
 You **cannot** graph an expression with both `x` and `y` as `f(x, y)`. Instead, turn every variable into a slider with awkward decimals:
@@ -153,7 +153,7 @@ You **cannot** graph an expression with both `x` and `y` as `f(x, y)`. Instead, 
 a = 1.73
 b = 2.41
 (a^2 - b^2)/(a - b)     -> outputs 4.14
-a + b                   -> outputs 4.14 (Match!)
+a + b                   -> outputs 4.14 (Match)
 a - b                   -> outputs -0.68 (Eliminate)
 ```
 
@@ -177,7 +177,7 @@ Drag `k` until the vertex touches the x-axis (`k = 8` or `k = -8`).
 Line 1: y = 3x^2 - 12x
 Line 2: y = -c
 ```
-Click the vertex of `y = 3x^2 - 12x` $\to$ `(2, -12)`. For one solution, `-c = -12` $\implies$ `c = 12`! No slider guessing needed.
+Click the vertex of `y = 3x^2 - 12x` $\to$ `(2, -12)`. For one solution, `-c = -12` $\implies$ `c = 12`. No slider guessing needed.
 
 ### Pattern 5C: Sum / Product of Solutions (When NOT to Graph)
 If the equation is already in standard form $ax^2 + bx + c = 0$, **DO NOT type it into Desmos**:
@@ -197,7 +197,7 @@ Standard form: $(x - h)^2 + (y - k)^2 = r^2$, center $(h, k)$, radius $r$.
 2. Click the **topmost** and **bottommost** grey dots (or leftmost and rightmost):
    - Topmost: `(4, 3)`, Bottommost: `(4, -9)`.
    - **Center $x$-coord** $= 4$; **Diameter** $= 3 - (-9) = 12 \implies$ **Radius $r = 6$**; **Center $y$-coord** $= \frac{3 + (-9)}{2} = -3 \implies (4, -3)$.
-3. Check with mental completing the square: $(x-4)^2 + (y+3)^2 = 11 + 16 + 9 = 36 = 6^2$. Identical!
+3. Check with mental completing the square: $(x-4)^2 + (y+3)^2 = 11 + 16 + 9 = 36 = 6^2$. Identical.
 
 ### Pattern 6B: Inside / On / Outside & Tangent Checks
 - Plot the point directly: `(7, 1)` $\to$ visually see if it is inside, on, or outside the circle.
@@ -215,7 +215,7 @@ Standard form: $(x - h)^2 + (y - k)^2 = r^2$, center $(h, k)$, radius $r$.
    Line 1: 2x + y <= 14
    Line 2: y > 3x - 2
    ```
-2. **Checking MCQ Points:** Type the 4 candidate points directly (e.g. `(3, 5)`). Turn on Labels. The point inside the **double-shaded region** (and NOT on a dashed `<` or `>` boundary!) is the answer.
+2. **Checking MCQ Points:** Type the 4 candidate points directly (e.g. `(3, 5)`). Turn on Labels. The point inside the **double-shaded region** (and NOT on a dashed `<` or `>` boundary) is the answer.
 3. **Finding Corner Vertices:** To find exact boundary intersections, replace `<=` / `>` temporarily with `=` or look closely where the boundary lines cross and click the intersection dot.
 
 ---
@@ -230,7 +230,7 @@ L = [12, 15, 18, 18, 22, 35]
 | :--- | :--- | :--- |
 | Mean | `mean(L)` | Exact average |
 | Median | `median(L)` | Exact middle value |
-| Standard Deviation | `stdev(L)` | Sample SD (use `stdevp(L)` for population SD; rankings match!) |
+| Standard Deviation | `stdev(L)` | Sample SD (use `stdevp(L)` for population SD; rankings match) |
 | Sum / Count | `total(L)` / `length(L)` | Quick sums & denominators |
 | Min / Max / Quartiles | `min(L)`, `max(L)`, `quantile(L, 0.25)` | Range = `max(L) - min(L)`, IQR = `quantile(L, 0.75) - quantile(L, 0.25)` |
 | Boxplot | `boxplot(L)` | Instant visual median, IQR, and skew comparison against `boxplot(M)` |
@@ -246,12 +246,12 @@ For the median of a frequency table, expand small counts into a list (e.g., `[1,
 
 ## 9. Percent, Ratio & Table Checking Tricks
 
-- **Direct Percent:** Desmos evaluates `18% of 250` $\to$ `45` directly!
+- **Direct Percent:** Desmos evaluates `18% of 250` $\to$ `45` directly.
 - **Successive Multipliers:** `240 * 1.15 * 0.80` $\to$ `220.8`.
 - **Table Matching ("Which table corresponds to $f(x) = 3(2)^x - 1$?"):**
   1. Type `f(x) = 3*2^x - 1`
   2. Insert a **Table** with `x1` values from the problem (`0, 1, 2, 3`).
-  3. Change the second column header from `y1` to **`f(x1)`** $\to$ Desmos auto-fills all output values instantly!
+  3. Change the second column header from `y1` to **`f(x1)`** $\to$ Desmos auto-fills all output values immediately.
 - **Ratio Scaling:** Given $x : y = 3 : 7$ and $x = 19.5$, type `19.5 * (7/3)` $\to$ `45.5`.
 
 ---
@@ -273,12 +273,12 @@ Typing into Desmos takes ~12–20 seconds per problem. Never open Desmos when pa
 
 ## 11. Module 2 Pacing Triage (3-Pass System — Never Stall Before Q19–Q22)
 
-**Root Cause from Practice 4:** Running low on focus/time and abandoning Math M2 Q19–Q20.  
+**Case-Study Root Cause:** Running low on focus and time, then abandoning Math M2 Q19–Q20.  
 **Module Budget:** 22 Questions in 35 Minutes (**95 seconds average/question**).
 
 | Pass | Clock Target | Questions | Execution Rules |
 | :--- | :--- | :--- | :--- |
-| **Pass 1: Bank Easy/Medium Points** | **0:00 – 16:00** *(16 min)* | **Q1 – Q15** | Target 45–60s/Q. Use mental math on <15s problems; use Desmos immediately on systems/tables/circles. **HARD 60-SECOND BAILOUT:** If not solved by 60s, select best guess, click **Mark for Review**, move on! |
-| **Micro-Reset** | **16:00** *(10 sec)* | *Between Q15 & Q16* | Look away from screen for 3 seconds, sit upright, take one deep diaphragmatic breath, sip water. Target: **$\ge 18$ minutes left** for the last 7 questions! |
+| **Pass 1: Bank Easy/Medium Points** | **0:00 – 16:00** *(16 min)* | **Q1 – Q15** | Target 45–60s/Q. Use mental math on <15s problems; use Desmos immediately on systems/tables/circles. **HARD 60-SECOND BAILOUT:** If not solved by 60s, select best guess, click **Mark for Review**, move on. |
+| **Micro-Reset** | **16:00** *(10 sec)* | *Between Q15 & Q16* | Look away from screen for 3 seconds, sit upright, take one deep diaphragmatic breath, sip water. Target: **$\ge 18$ minutes left** for the last 7 questions. |
 | **Pass 2: Attack Hard M2** | **16:00 – 28:00** *(12 min)* | **Q16 – Q22** | You arrive at Q19–Q22 fresh with ~2 min/question. Deploy **Desmos Regression (`~`)**, **`y=LHS/RHS`**, and **Circle Graphing** first before touching messy algebra. Never leave an SPR blank. |
 | **Pass 3: Review Sweep** | **28:00 – 35:00** *(7 min)* | **Marked Qs** | Return only to **Marked for Review** items (easiest marked first). Sanity-check units, sign, and "asked for $x+y$ vs $x$". Confirm all 22 bubbles are filled by 34:45. |

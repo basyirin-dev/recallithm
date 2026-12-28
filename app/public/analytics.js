@@ -152,24 +152,24 @@
     const theme =
       level === "stop"
         ? {
-            bg: "var(--coral-soft, #fef2f2)",
-            border: "var(--coral, #ef4444)",
-            ink: "var(--coral-ink, #991b1b)",
+            bg: "var(--err-soft, #F8E8E9)",
+            border: "var(--err, #8B1E24)",
+            ink: "var(--err-ink, #7C1A20)",
             badgeClass: "badge-danger",
             badgeLabel: "STOP GUARDRAIL",
           }
         : level === "caution"
           ? {
-              bg: "var(--amber-soft, #fffbeb)",
-              border: "var(--amber, #f59e0b)",
-              ink: "var(--amber-ink, #92400e)",
+              bg: "var(--ochre-soft, #FAF1E1)",
+              border: "var(--ochre, #B4691E)",
+              ink: "var(--ochre-ink, #7C4710)",
               badgeClass: "badge-warn",
               badgeLabel: "CAUTION",
             }
           : {
-              bg: "var(--emerald-soft, #ecfdf5)",
-              border: "var(--emerald, #10b981)",
-              ink: "var(--emerald-ink, #065f46)",
+              bg: "var(--ok-soft, #E6F2EC)",
+              border: "var(--ok, #1F6F54)",
+              ink: "var(--ok-ink, #14533D)",
               badgeClass: "badge-ok",
               badgeLabel: "CLEAR",
             };
@@ -196,7 +196,7 @@
             </div>
             ${
               fg.guidance
-                ? `<p style="margin:0;font-size:0.86rem;line-height:1.45;color:var(--ink, #0f172a);">${esc(fg.guidance)}</p>`
+                ? `<p style="margin:0;font-size:0.86rem;line-height:1.45;color:var(--ink, #18181B);">${esc(fg.guidance)}</p>`
                 : ""
             }
           </div>
@@ -204,7 +204,7 @@
             ${pills
               .map(
                 (label) =>
-                  `<span class="pill tabular" style="background:var(--surface,#ffffff);border-color:${theme.border};font-size:0.78rem;font-weight:600;">${esc(label)}</span>`
+                  `<span class="pill tabular" style="background:var(--surface, #FFFDF9);border-color:${theme.border};font-size:0.78rem;font-weight:600;">${esc(label)}</span>`
               )
               .join("")}
           </div>
@@ -260,25 +260,25 @@
         label: "Mastery",
         weight: dm ? "35%" : "",
         val: masteryVal,
-        color: "var(--ok, var(--emerald, #10b981))",
+        color: "var(--ok, #1F6F54)",
       },
       {
         label: "Coverage",
         weight: dm ? "20%" : "",
         val: coverageVal,
-        color: "var(--accent, var(--indigo, #3730a3))",
+        color: "var(--accent-text, var(--accent, #C2410C))",
       },
       {
         label: "Review Currency / Decay",
         weight: dm ? "30%" : "",
         val: reviewCurrencyVal,
-        color: "var(--cobalt, #2563eb)",
+        color: "var(--ochre, #B4691E)",
       },
       {
         label: daysRemaining !== null ? `Days to Exam (${daysRemaining}d left)` : "Days to Exam",
         weight: dm ? "15%" : "",
         val: daysToExamVal,
-        color: "var(--warn, var(--amber, #f59e0b))",
+        color: "var(--ochre, #B4691E)",
       },
     ];
 
@@ -290,9 +290,9 @@
     const medGatePassed = Number(med.n || 0) > 0 && medPct >= 80;
 
     const ladderRows = [
-      { key: "easy", label: "Easy", stat: easy, barColor: "var(--ok, var(--emerald, #10b981))" },
-      { key: "medium", label: "Medium", stat: med, barColor: "var(--cobalt, #2563eb)" },
-      { key: "hard", label: "Hard", stat: hard, barColor: "var(--warn, var(--amber, #f59e0b))" },
+      { key: "easy", label: "Easy", stat: easy, barColor: "var(--ok, #1F6F54)" },
+      { key: "medium", label: "Medium", stat: med, barColor: "var(--ochre, #B4691E)" },
+      { key: "hard", label: "Hard", stat: hard, barColor: "var(--ochre, #B4691E)" },
     ];
 
     containerEl.innerHTML = `
@@ -323,8 +323,8 @@
                       <strong>${esc(p.label)}${p.weight ? ` <span class="muted" style="font-weight:500;">(${esc(p.weight)})</span>` : ""}</strong>
                       <span class="tabular muted"><strong>${p.val}%</strong></span>
                     </div>
-                    <div style="height:8px;border-radius:999px;background:var(--surface-alt,#f5f3ee);border:1px solid var(--border,#e2e8f0);overflow:hidden;">
-                      <div style="height:100%;width:${p.val}%;background:${p.color};border-radius:999px;transition:width 0.3s ease;"></div>
+                    <div style="height:8px;border-radius:2px;background:var(--surface-alt, #EDE6D9);border:1px solid var(--border, rgba(24, 24, 27, 0.22));overflow:hidden;">
+                      <div style="height:100%;width:${p.val}%;background:${p.color};border-radius:2px;transition:width 0.3s ease;"></div>
                     </div>
                   </div>
                 `
@@ -363,8 +363,8 @@
                         (${ok}/${n}) · ${avgSec}s avg
                       </span>
                     </div>
-                    <div style="height:9px;border-radius:999px;background:var(--surface-alt,#f5f3ee);border:1px solid var(--border,#e2e8f0);overflow:hidden;">
-                      <div style="height:100%;width:${n > 0 ? aPct : 0}%;background:${row.barColor};border-radius:999px;"></div>
+                    <div style="height:9px;border-radius:2px;background:var(--surface-alt, #EDE6D9);border:1px solid var(--border, rgba(24, 24, 27, 0.22));overflow:hidden;">
+                      <div style="height:100%;width:${n > 0 ? aPct : 0}%;background:${row.barColor};border-radius:2px;"></div>
                     </div>
                   </div>
                 `;
@@ -397,29 +397,29 @@
     function cellStyleFor(n, accPct) {
       if (n <= 0) {
         return {
-          bg: "var(--surface-alt, #f5f3ee)",
-          ink: "var(--ink-muted, #475569)",
-          border: "var(--border, #e2e8f0)",
+          bg: "var(--surface-alt, #EDE6D9)",
+          ink: "var(--ink-muted, #52525B)",
+          border: "var(--border, rgba(24, 24, 27, 0.22))",
         };
       }
       if (accPct >= 80) {
         return {
-          bg: "var(--emerald-soft, #ecfdf5)",
-          ink: "var(--emerald-ink, #065f46)",
-          border: "var(--emerald, #10b981)",
+          bg: "var(--ok-soft, #E6F2EC)",
+          ink: "var(--ok-ink, #14533D)",
+          border: "var(--ok, #1F6F54)",
         };
       }
       if (accPct >= 60) {
         return {
-          bg: "var(--amber-soft, #fffbeb)",
-          ink: "var(--amber-ink, #92400e)",
-          border: "var(--amber, #f59e0b)",
+          bg: "var(--ochre-soft, #FAF1E1)",
+          ink: "var(--ochre-ink, #7C4710)",
+          border: "var(--ochre, #B4691E)",
         };
       }
       return {
-        bg: "var(--coral-soft, #fef2f2)",
-        ink: "var(--coral-ink, #991b1b)",
-        border: "var(--coral, #ef4444)",
+        bg: "var(--err-soft, #F8E8E9)",
+        ink: "var(--err-ink, #7C1A20)",
+        border: "var(--err, #8B1E24)",
       };
     }
 
@@ -440,7 +440,7 @@
         <div style="overflow-x:auto;">
           <table class="an-heatmap-table" style="width:100%;border-collapse:separate;border-spacing:0 6px;font-size:0.85rem;">
             <thead>
-              <tr style="text-align:left;color:var(--ink-muted,#475569);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.04em;">
+              <tr style="text-align:left;color:var(--ink-muted, #52525B);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.04em;">
                 <th style="padding:4px 10px;">Domain</th>
                 ${difficulties
                   .map((d) => `<th style="padding:4px 8px;text-align:center;">${esc(d.label)}</th>`)
@@ -454,7 +454,7 @@
                   const domain = String(row.domain || "");
                   return `
                     <tr>
-                      <td style="padding:6px 10px;border-bottom:1px solid var(--border,#e2e8f0);vertical-align:middle;">
+                      <td style="padding:6px 10px;border-bottom:1px solid var(--border, rgba(24, 24, 27, 0.22));vertical-align:middle;">
                         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                           <span class="badge ${section === "RW" ? "badge-blue" : "badge-navy"}">${esc(section)}</span>
                           <strong style="font-size:0.86rem;">${esc(domain)}</strong>
@@ -472,14 +472,14 @@
                           const label = n > 0 ? `${ok}/${n} (${accPct}%)` : "—";
                           const sub = n > 0 ? `${avgSec}s` : "Drill";
                           return `
-                            <td style="padding:4px 6px;border-bottom:1px solid var(--border,#e2e8f0);text-align:center;">
+                            <td style="padding:4px 6px;border-bottom:1px solid var(--border, rgba(24, 24, 27, 0.22));text-align:center;">
                               <button type="button"
                                       class="an-heatmap-cell-btn tabular"
                                       data-section="${esc(section)}"
                                       data-domain="${esc(domain)}"
                                       data-difficulty="${esc(d.key)}"
                                       title="Drill ${esc(section)} · ${esc(domain)} (${esc(d.label)})"
-                                      style="width:100%;min-width:118px;padding:7px 10px;border-radius:9px;border:1px solid ${st.border};background:${st.bg};color:${st.ink};cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit;font-size:0.82rem;transition:transform 0.12s ease;">
+                                      style="width:100%;min-width:118px;padding:7px 10px;border-radius:2px;border:1px solid ${st.border};background:${st.bg};color:${st.ink};cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit;font-size:0.82rem;transition:transform 0.12s ease;">
                                 <strong style="line-height:1.2;">${esc(label)}</strong>
                                 <span style="font-size:0.72rem;opacity:0.85;">${esc(sub)}</span>
                               </button>
@@ -573,21 +573,21 @@
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
-          <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:13px;background:var(--surface-alt,#f5f3ee);display:flex;flex-direction:column;gap:12px;">
+          <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:13px;background:var(--surface-alt, #EDE6D9);display:flex;flex-direction:column;gap:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
               <strong style="font-size:0.9rem;">Cold Re-Solve Transfer Proof</strong>
               <span class="badge ${deltaClass} tabular">${esc(deltaText)}</span>
             </div>
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div style="border:1px solid var(--border,#e2e8f0);border-radius:9px;padding:10px;background:var(--surface,#ffffff);">
+              <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:10px;background:var(--surface, #FFFDF9);">
                 <div class="muted" style="font-size:0.74rem;text-transform:uppercase;font-weight:700;">First-Pass Accuracy</div>
                 <div class="tabular" style="font-size:1.25rem;font-weight:800;">${firstAccPct !== null ? `${firstAccPct}%` : "—"}</div>
                 <div class="muted tabular" style="font-size:0.76rem;">${firstN} first-pass Qs</div>
               </div>
-              <div style="border:1px solid var(--border,#e2e8f0);border-radius:9px;padding:10px;background:var(--surface,#ffffff);">
+              <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:10px;background:var(--surface, #FFFDF9);">
                 <div class="muted" style="font-size:0.74rem;text-transform:uppercase;font-weight:700;">Cold Re-Solve Recovery</div>
-                <div class="tabular" style="font-size:1.25rem;font-weight:800;color:var(--emerald-ink,#065f46);">${coldAccPct !== null ? `${coldAccPct}%` : "—"}</div>
+                <div class="tabular" style="font-size:1.25rem;font-weight:800;color:var(--ok-ink, #14533D);">${coldAccPct !== null ? `${coldAccPct}%` : "—"}</div>
                 <div class="muted tabular" style="font-size:0.76rem;">${coldOk}/${coldN} cold re-solves</div>
               </div>
             </div>
@@ -597,13 +597,13 @@
                 <strong>Resolved / Total Misses</strong>
                 <span class="tabular muted"><strong>${resolvedCount} / ${totalMisses}</strong> (${resolvedPct}%) · ${openCount} open</span>
               </div>
-              <div style="height:9px;border-radius:999px;background:var(--surface,#ffffff);border:1px solid var(--border,#e2e8f0);overflow:hidden;">
-                <div style="height:100%;width:${resolvedPct}%;background:var(--ok,var(--emerald,#10b981));border-radius:999px;transition:width 0.3s ease;"></div>
+              <div style="height:9px;border-radius:2px;background:var(--surface, #FFFDF9);border:1px solid var(--border, rgba(24, 24, 27, 0.22));overflow:hidden;">
+                <div style="height:100%;width:${resolvedPct}%;background:var(--ok, #1F6F54);border-radius:2px;transition:width 0.3s ease;"></div>
               </div>
             </div>
           </div>
 
-          <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:13px;background:var(--surface-alt,#f5f3ee);display:flex;flex-direction:column;gap:10px;">
+          <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:13px;background:var(--surface-alt, #EDE6D9);display:flex;flex-direction:column;gap:10px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <strong style="font-size:0.9rem;">Day-by-Day Accuracy &amp; Volume Mini-Trend</strong>
               <span class="badge tabular">${activeDays.length} active day${activeDays.length === 1 ? "" : "s"}</span>
@@ -621,23 +621,23 @@
                         const accP = accToPct(d.accuracy);
                         const barColor =
                           accP >= 80
-                            ? "var(--ok, var(--emerald, #10b981))"
+                            ? "var(--ok, #1F6F54)"
                             : accP >= 60
-                              ? "var(--warn, var(--amber, #f59e0b))"
-                              : "var(--err, var(--coral, #ef4444))";
+                              ? "var(--ochre, #B4691E)"
+                              : "var(--err, #8B1E24)";
                         const dayPrefix = hasNum(d.study_day) && Number(d.study_day) > 0 ? `D${Number(d.study_day)} · ` : "";
                         const rwSec = Math.round(Number(d.rw_avg_sec || 0));
                         const mathSec = Math.round(Number(d.math_avg_sec || 0));
                         return `
-                          <div style="border:1px solid var(--border,#e2e8f0);border-radius:8px;padding:8px 10px;background:var(--surface,#ffffff);">
+                          <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:8px 10px;background:var(--surface, #FFFDF9);">
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.82rem;margin-bottom:4px;">
                               <span><strong>${esc(dayPrefix + shortDateLabel(d.local_date))}</strong></span>
                               <span class="tabular muted">
                                 <strong>${accP}%</strong> (${ok}/${n}) · ${n} Qs${rwSec > 0 || mathSec > 0 ? ` · RW ${rwSec}s / M ${mathSec}s` : ""}
                               </span>
                             </div>
-                            <div style="height:7px;border-radius:999px;background:var(--surface-alt,#f5f3ee);overflow:hidden;">
-                              <div style="height:100%;width:${accP}%;background:${barColor};border-radius:999px;"></div>
+                            <div style="height:7px;border-radius:2px;background:var(--surface-alt, #EDE6D9);overflow:hidden;">
+                              <div style="height:100%;width:${accP}%;background:${barColor};border-radius:2px;"></div>
                             </div>
                           </div>
                         `;
@@ -722,7 +722,7 @@
         <div class="an-matrix-table-wrap" style="overflow-x:auto;">
           <table class="an-matrix-table" style="width:100%;border-collapse:collapse;font-size:0.86rem;">
             <thead>
-              <tr style="text-align:left;border-bottom:1px solid var(--border,#e2e8f0);color:var(--ink-muted,#475569);font-size:0.77rem;text-transform:uppercase;letter-spacing:0.04em;">
+              <tr style="text-align:left;border-bottom:1px solid var(--border, rgba(24, 24, 27, 0.22));color:var(--ink-muted, #52525B);font-size:0.77rem;text-transform:uppercase;letter-spacing:0.04em;">
                 <th style="padding:8px 10px;">Skill</th>
                 <th style="padding:8px 10px;">Domain</th>
                 <th style="padding:8px 10px;">Status</th>
@@ -746,7 +746,7 @@
                         const overPace = totalN > 0 && avgSec > targetSec;
                         const openMisses = Number(s.open_misses || 0);
                         return `
-                          <tr style="border-bottom:1px solid var(--border,#e2e8f0);">
+                          <tr style="border-bottom:1px solid var(--border, rgba(24, 24, 27, 0.22));">
                             <td style="padding:9px 10px;font-weight:600;">${esc(s.skill)}</td>
                             <td style="padding:9px 10px;">
                               <span class="badge ${s.section === "RW" ? "badge-blue" : "badge-navy"}" style="margin-right:4px;">${esc(s.section)}</span>
@@ -758,7 +758,7 @@
                             <td class="tabular" style="padding:9px 10px;">
                               ${totalN > 0 ? `<strong>${accPct}%</strong> <span class="muted">(${totalOk}/${totalN})</span>` : `<span class="muted">0/0</span>`}
                             </td>
-                            <td class="tabular" style="padding:9px 10px;${overPace ? "color:var(--err,var(--coral-ink,#991b1b));font-weight:700;" : ""}">
+                            <td class="tabular" style="padding:9px 10px;${overPace ? "color:var(--err,var(--err-ink, #7C1A20));font-weight:700;" : ""}">
                               ${totalN > 0 ? `${avgSec}s / ${targetSec}s` : `— / ${targetSec}s`}
                             </td>
                             <td class="tabular" style="padding:9px 10px;">
@@ -879,10 +879,10 @@
       { key: "math", label: "Math", target: "95s", data: dist.math || {} },
     ];
     const buckets = [
-      { key: "under30", label: "<30s", color: "var(--emerald, #10b981)" },
-      { key: "s30_60", label: "30–60s", color: "var(--cobalt, #2563eb)" },
-      { key: "s60_95", label: "60–95s", color: "var(--amber, #f59e0b)" },
-      { key: "over95", label: ">95s", color: "var(--coral, #ef4444)" },
+      { key: "under30", label: "<30s", color: "var(--ok, #1F6F54)" },
+      { key: "s30_60", label: "30–60s", color: "var(--ochre, #B4691E)" },
+      { key: "s60_95", label: "60–95s", color: "var(--ochre, #B4691E)" },
+      { key: "over95", label: ">95s", color: "var(--err, #8B1E24)" },
     ];
 
     containerEl.innerHTML = `
@@ -902,7 +902,7 @@
           ${quadrants
             .map(
               (q) => `
-                <div class="an-quadrant-tile" style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:11px;background:var(--surface-alt,#f5f3ee);display:flex;flex-direction:column;gap:6px;">
+                <div class="an-quadrant-tile" style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:11px;background:var(--surface-alt, #EDE6D9);display:flex;flex-direction:column;gap:6px;">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                     <strong style="font-size:0.84rem;">${esc(q.title)}</strong>
                     <span class="badge ${q.badgeClass} tabular">${q.count}</span>
@@ -915,28 +915,28 @@
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:16px;">
-          <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:12px;background:var(--surface-alt,#f5f3ee);">
+          <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:12px;background:var(--surface-alt, #EDE6D9);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
               <strong style="font-size:0.88rem;">Answer-Change Direction Breakdown</strong>
               <span class="badge tabular">Tracked Switches: ${trackedSwitches}</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-              <div style="border:1px solid var(--emerald,#10b981);border-radius:8px;padding:8px;background:var(--emerald-soft,#ecfdf5);text-align:center;">
-                <div style="font-size:0.72rem;font-weight:700;color:var(--emerald-ink,#065f46);">Wrong &rarr; Right</div>
-                <div class="tabular" style="font-size:1.1rem;font-weight:800;color:var(--emerald-ink,#065f46);">${wrongToRight}</div>
+              <div style="border:1px solid var(--ok, #1F6F54);border-radius:2px;padding:8px;background:var(--ok-soft, #E6F2EC);text-align:center;">
+                <div style="font-size:0.72rem;font-weight:700;color:var(--ok-ink, #14533D);">Wrong &rarr; Right</div>
+                <div class="tabular" style="font-size:1.1rem;font-weight:800;color:var(--ok-ink, #14533D);">${wrongToRight}</div>
               </div>
-              <div style="border:1px solid var(--coral,#ef4444);border-radius:8px;padding:8px;background:var(--coral-soft,#fef2f2);text-align:center;">
-                <div style="font-size:0.72rem;font-weight:700;color:var(--coral-ink,#991b1b);">Right &rarr; Wrong</div>
-                <div class="tabular" style="font-size:1.1rem;font-weight:800;color:var(--coral-ink,#991b1b);">${rightToWrong}</div>
+              <div style="border:1px solid var(--err, #8B1E24);border-radius:2px;padding:8px;background:var(--err-soft, #F8E8E9);text-align:center;">
+                <div style="font-size:0.72rem;font-weight:700;color:var(--err-ink, #7C1A20);">Right &rarr; Wrong</div>
+                <div class="tabular" style="font-size:1.1rem;font-weight:800;color:var(--err-ink, #7C1A20);">${rightToWrong}</div>
               </div>
-              <div style="border:1px solid var(--amber,#f59e0b);border-radius:8px;padding:8px;background:var(--amber-soft,#fffbeb);text-align:center;">
-                <div style="font-size:0.72rem;font-weight:700;color:var(--amber-ink,#92400e);">Wrong &rarr; Wrong</div>
-                <div class="tabular" style="font-size:1.1rem;font-weight:800;color:var(--amber-ink,#92400e);">${wrongToWrong}</div>
+              <div style="border:1px solid var(--ochre, #B4691E);border-radius:2px;padding:8px;background:var(--ochre-soft, #FAF1E1);text-align:center;">
+                <div style="font-size:0.72rem;font-weight:700;color:var(--ochre-ink, #7C4710);">Wrong &rarr; Wrong</div>
+                <div class="tabular" style="font-size:1.1rem;font-weight:800;color:var(--ochre-ink, #7C4710);">${wrongToWrong}</div>
               </div>
             </div>
           </div>
 
-          <div style="border:1px solid ${hasFatigueDrop ? "var(--coral,#ef4444)" : "var(--border,#e2e8f0)"};border-radius:10px;padding:12px;background:${hasFatigueDrop ? "var(--coral-soft,#fef2f2)" : "var(--surface-alt,#f5f3ee)"};">
+          <div style="border:1px solid ${hasFatigueDrop ? "var(--err, #8B1E24)" : "var(--border, rgba(24, 24, 27, 0.22))"};border-radius:2px;padding:12px;background:${hasFatigueDrop ? "var(--err-soft, #F8E8E9)" : "var(--surface-alt, #EDE6D9)"};">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
               <strong style="font-size:0.88rem;">Session Stamina Split (1st vs 2nd Half)</strong>
               <span class="badge ${hasFatigueDrop ? "badge-danger" : accDeltaPp !== null && accDeltaPp >= 0 ? "badge-ok" : "badge-warn"} tabular">
@@ -944,31 +944,31 @@
               </span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <div style="border:1px solid var(--border,#e2e8f0);border-radius:8px;padding:8px;background:var(--surface,#ffffff);">
+              <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:8px;background:var(--surface, #FFFDF9);">
                 <div class="muted" style="font-size:0.73rem;font-weight:700;">1st Half (${firstN} Qs)</div>
                 <div class="tabular" style="font-size:1.05rem;font-weight:800;">${firstAccPct !== null ? `${firstAccPct}%` : "—"} <span class="muted" style="font-size:0.78rem;font-weight:500;">· ${firstAvgSec}s avg</span></div>
               </div>
-              <div style="border:1px solid var(--border,#e2e8f0);border-radius:8px;padding:8px;background:var(--surface,#ffffff);">
+              <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:8px;background:var(--surface, #FFFDF9);">
                 <div class="muted" style="font-size:0.73rem;font-weight:700;">2nd Half (${secondN} Qs)</div>
                 <div class="tabular" style="font-size:1.05rem;font-weight:800;">${secondAccPct !== null ? `${secondAccPct}%` : "—"} <span class="muted" style="font-size:0.78rem;font-weight:500;">· ${secondAvgSec}s avg</span></div>
               </div>
             </div>
             ${
               hasFatigueDrop
-                ? `<div style="margin-top:8px;font-size:0.78rem;font-weight:700;color:var(--coral-ink,#991b1b);">Fatigue Drop Alert: Second-half accuracy dropped ${Math.abs(accDeltaPp).toFixed(1)} pp (&le; -5 pp threshold).</div>`
+                ? `<div style="margin-top:8px;font-size:0.78rem;font-weight:700;color:var(--err-ink, #7C1A20);">Fatigue Drop Alert: Second-half accuracy dropped ${Math.abs(accDeltaPp).toFixed(1)} pp (&le; -5 pp threshold).</div>`
                 : ""
             }
           </div>
         </div>
 
-        <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:12px;background:var(--surface-alt,#f5f3ee);margin-bottom:16px;">
+        <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:12px;background:var(--surface-alt, #EDE6D9);margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
             <strong style="font-size:0.88rem;">Pacing Distribution Buckets &amp; Time-Sink Counts</strong>
             <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.74rem;">
               ${buckets
                 .map(
                   (b) =>
-                    `<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:999px;background:${b.color};display:inline-block;"></span>${esc(b.label)}</span>`
+                    `<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:${b.color};display:inline-block;"></span>${esc(b.label)}</span>`
                 )
                 .join("")}
             </div>
@@ -981,12 +981,12 @@
                 const total = counts.reduce((acc, v) => acc + v, 0);
                 const sinkN = Number(d.time_sink_n || 0);
                 return `
-                  <div style="border:1px solid var(--border,#e2e8f0);border-radius:8px;padding:10px;background:var(--surface,#ffffff);">
+                  <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:10px;background:var(--surface, #FFFDF9);">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px;">
                       <strong style="font-size:0.83rem;">${esc(sec.label)} <span class="muted" style="font-weight:500;">(${esc(sec.target)} target)</span></strong>
                       <span class="badge ${sinkN > 0 ? "badge-danger" : "badge-ok"} tabular">Time Sinks (&gt;1.5x): ${sinkN}</span>
                     </div>
-                    <div style="height:10px;border-radius:999px;background:var(--surface-alt,#f5f3ee);overflow:hidden;display:flex;margin-bottom:8px;">
+                    <div style="height:10px;border-radius:2px;background:var(--surface-alt, #EDE6D9);overflow:hidden;display:flex;margin-bottom:8px;">
                       ${buckets
                         .map((b, idx) => {
                           const w = total > 0 ? (counts[idx] / total) * 100 : 0;
@@ -1000,7 +1000,7 @@
                       ${buckets
                         .map(
                           (b, idx) => `
-                            <div style="padding:4px 2px;border-radius:6px;background:var(--surface-alt,#f5f3ee);">
+                            <div style="padding:4px 2px;border-radius:2px;background:var(--surface-alt, #EDE6D9);">
                               <div class="muted">${esc(b.label)}</div>
                               <strong class="tabular">${counts[idx]}</strong>
                             </div>
@@ -1029,15 +1029,15 @@
                       const ratioPct = Math.min(100, Math.round((avgSec / Math.max(1, targetSec * 1.5)) * 100));
                       const isOver = avgSec > targetSec;
                       return `
-                        <div class="an-slow-skill-row" style="border:1px solid var(--border,#e2e8f0);border-radius:9px;padding:8px 11px;background:var(--card-bg,var(--surface,#ffffff));">
+                        <div class="an-slow-skill-row" style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:8px 11px;background:var(--card-bg, var(--surface, #FFFDF9));">
                           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.84rem;margin-bottom:4px;">
                             <span><strong>${esc(s.skill)}</strong> <span class="muted">(${esc(s.domain)})</span></span>
                             <span class="tabular ${isOver ? "badge badge-danger" : "muted"}">
                               ${avgSec}s vs ${targetSec}s target
                             </span>
                           </div>
-                          <div style="height:6px;border-radius:999px;background:var(--surface-alt,#f5f3ee);overflow:hidden;">
-                            <div style="height:100%;width:${ratioPct}%;background:${isOver ? "var(--err,var(--coral,#ef4444))" : "var(--accent,var(--indigo,#3730a3))"};border-radius:999px;"></div>
+                          <div style="height:6px;border-radius:2px;background:var(--surface-alt, #EDE6D9);overflow:hidden;">
+                            <div style="height:100%;width:${ratioPct}%;background:${isOver ? "var(--err, #8B1E24)" : "var(--accent-text, var(--accent, #C2410C))"};border-radius:2px;"></div>
                           </div>
                         </div>
                       `;
@@ -1096,15 +1096,15 @@
             if (slot.date === "2026-11-26") {
               milestoneText = `PT4 ${pt4Score}`;
             } else if (slot.date === "2026-11-30" && (pt5Score > 0 || mockOnDay)) {
-              milestoneText = `PT5 ${pt5Score || Number(mockOnDay?.total || 1280)} ✓`;
+              milestoneText = `PT5 ${pt5Score || Number(mockOnDay?.total || 1280)} Done`;
               milestoneDone = true;
             } else if (slot.date === "2026-12-03" && (pt6Score > 0 || mockOnDay)) {
-              milestoneText = `PT6 ${pt6Score || Number(mockOnDay?.total || 1360)} ✓`;
+              milestoneText = `PT6 ${pt6Score || Number(mockOnDay?.total || 1360)} Done`;
               milestoneDone = true;
             }
 
             return `
-              <div class="an-sprint-day ${isExam ? "an-sprint-exam-day" : ""}" style="border:1px solid ${isExam ? "var(--accent,var(--indigo,#3730a3))" : milestoneText ? "var(--cobalt,#2563eb)" : "var(--border,#e2e8f0)"};border-radius:10px;padding:10px;background:${isExam ? "var(--cobalt-soft,#eef2ff)" : "var(--surface-alt,#f5f3ee)"};display:flex;flex-direction:column;gap:5px;">
+              <div class="an-sprint-day ${isExam ? "an-sprint-exam-day" : ""}" style="border:1px solid ${isExam ? "var(--accent-text, var(--accent, #C2410C))" : milestoneText ? "var(--ochre, #B4691E)" : "var(--border, rgba(24, 24, 27, 0.22))"};border-radius:2px;padding:10px;background:${isExam ? "var(--accent-soft, #FBECE5)" : "var(--surface-alt, #EDE6D9)"};display:flex;flex-direction:column;gap:5px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
                   <strong style="font-size:0.8rem;">${esc(slot.label)}</strong>
                   <span class="badge ${isExam ? "badge-indigo" : ""}" style="font-size:0.68rem;padding:2px 6px;">${esc(slot.tag)}</span>
@@ -1116,7 +1116,7 @@
                 }
                 ${
                   isExam
-                    ? `<div style="font-size:0.78rem;font-weight:700;color:var(--indigo,#3730a3);">Official SAT</div>
+                    ? `<div style="font-size:0.78rem;font-weight:700;color:var(--accent-text, var(--accent, #C2410C));">Official SAT</div>
                        <div class="muted" style="font-size:0.74rem;">${totalQ > 0 ? `${totalQ} Qs · ${acc}` : "08:00 AM Anchor"}</div>`
                     : `<div class="tabular" style="font-size:0.86rem;"><strong>${totalQ} Qs</strong> · ${acc}</div>
                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;gap:4px;">
@@ -1176,32 +1176,32 @@
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <span class="badge ${isWal ? "badge-ok" : "badge-warn"}">SQLite ${esc(journalMode)}</span>
-            <span class="badge ${quickCheckOk ? "badge-ok" : "badge-danger"}">SQLite PRAGMA quick_check ${quickCheckOk ? "✓" : "✕"}</span>
-            <span class="badge ${parityOk ? "badge-ok" : "badge-danger"}">JSON↔DB Parity ${parityOk ? "✓" : "Mismatch"}</span>
+            <span class="badge ${quickCheckOk ? "badge-ok" : "badge-danger"}">SQLite PRAGMA quick_check ${quickCheckOk ? "OK" : "Error"}</span>
+            <span class="badge ${parityOk ? "badge-ok" : "badge-danger"}">JSON/DB Parity ${parityOk ? "OK" : "Mismatch"}</span>
             <button type="button" class="btn btn-outline btn-sm an-sync-now-btn">Re-Sync SQLite</button>
             <button type="button" class="btn btn-primary btn-sm an-export-backup-btn">Export JSON Backup</button>
           </div>
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;">
-          <div style="border:1px solid var(--border,#e2e8f0);border-radius:9px;padding:9px 11px;background:var(--surface-alt,#f5f3ee);">
+          <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:9px 11px;background:var(--surface-alt, #EDE6D9);">
             <div class="muted" style="font-size:0.74rem;text-transform:uppercase;font-weight:700;">DB Size</div>
             <div class="tabular" style="font-size:1rem;font-weight:800;">${esc(sizeKb)} KB</div>
           </div>
-          <div style="border:1px solid var(--border,#e2e8f0);border-radius:9px;padding:9px 11px;background:var(--surface-alt,#f5f3ee);">
+          <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:9px 11px;background:var(--surface-alt, #EDE6D9);">
             <div class="muted" style="font-size:0.74rem;text-transform:uppercase;font-weight:700;">Rolling Backups</div>
             <div class="tabular" style="font-size:1rem;font-weight:800;">${backupCount}</div>
             ${stats.latestBackup ? `<div class="muted" style="font-size:0.72rem;overflow:hidden;text-overflow:ellipsis;">${esc(stats.latestBackup)}</div>` : ""}
           </div>
-          <div style="border:1px solid var(--border,#e2e8f0);border-radius:9px;padding:9px 11px;background:var(--surface-alt,#f5f3ee);">
+          <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:9px 11px;background:var(--surface-alt, #EDE6D9);">
             <div class="muted" style="font-size:0.74rem;text-transform:uppercase;font-weight:700;">Last Sync</div>
             <div class="tabular" style="font-size:0.84rem;font-weight:700;word-break:break-word;">${esc(lastSynced)}</div>
           </div>
         </div>
 
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:10px;border:1px solid var(--border,#e2e8f0);border-radius:9px;background:var(--surface-alt,#f5f3ee);">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding:10px;border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;background:var(--surface-alt, #EDE6D9);">
           <label for="an-restore-backup-select" style="font-size:0.82rem;font-weight:700;">Restore Backup:</label>
-          <select id="an-restore-backup-select" class="an-restore-backup-select" style="flex:1 1 240px;min-width:180px;padding:6px 9px;border-radius:8px;border:1px solid var(--border-strong,#cbd5e1);background:var(--surface,#ffffff);color:var(--ink,#0f172a);font-size:0.82rem;" ${normalizedBackups.length === 0 ? "disabled" : ""}>
+          <select id="an-restore-backup-select" class="an-restore-backup-select" style="flex:1 1 240px;min-width:180px;padding:6px 9px;border-radius:2px;border:1px solid var(--border-strong, #18181B);background:var(--surface, #FFFDF9);color:var(--ink, #18181B);font-size:0.82rem;" ${normalizedBackups.length === 0 ? "disabled" : ""}>
             ${
               normalizedBackups.length === 0
                 ? `<option value="">No backups available</option>`
@@ -1317,7 +1317,7 @@
             <div style="overflow-x:auto;">
               <table class="an-facet-table" style="width:100%;border-collapse:collapse;font-size:0.84rem;">
                 <thead>
-                  <tr style="text-align:left;border-bottom:1px solid var(--border,#e2e8f0);color:var(--ink-muted,#475569);font-size:0.75rem;text-transform:uppercase;">
+                  <tr style="text-align:left;border-bottom:1px solid var(--border, rgba(24, 24, 27, 0.22));color:var(--ink-muted, #52525B);font-size:0.75rem;text-transform:uppercase;">
                     <th style="padding:7px 8px;">Topic</th>
                     <th style="padding:7px 8px;">Attempts</th>
                     <th style="padding:7px 8px;">Accuracy</th>
@@ -1333,7 +1333,7 @@
                       const tAcc = row.accuracy !== undefined ? accToPct(row.accuracy) : tN > 0 ? Math.round((tOk / tN) * 100) : 0;
                       const tAvg = Math.round(Number(row.avg_sec ?? row.avgSec ?? 0));
                       return `
-                        <tr style="border-bottom:1px solid var(--border,#e2e8f0);">
+                        <tr style="border-bottom:1px solid var(--border, rgba(24, 24, 27, 0.22));">
                           <td style="padding:7px 8px;font-weight:600;">${esc(tName)}</td>
                           <td class="tabular" style="padding:7px 8px;">${tOk}/${tN}</td>
                           <td class="tabular" style="padding:7px 8px;">
@@ -1376,7 +1376,7 @@
     const f = st.filters;
 
     const selectStyle =
-      "width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong,#cbd5e1);background:var(--surface,#ffffff);color:var(--ink,#0f172a);font-size:0.81rem;";
+      "width:100%;padding:6px 8px;border-radius:2px;border:1px solid var(--border-strong, #18181B);background:var(--surface, #FFFDF9);color:var(--ink, #18181B);font-size:0.81rem;";
 
     containerEl.innerHTML = `
       <div class="card an-facet-explorer-card">
@@ -1391,7 +1391,7 @@
           </div>
         </div>
 
-        <div class="an-facet-controls" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px;padding:12px;border:1px solid var(--border,#e2e8f0);border-radius:10px;background:var(--surface-alt,#f5f3ee);">
+        <div class="an-facet-controls" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:14px;padding:12px;border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;background:var(--surface-alt, #EDE6D9);">
           <label style="display:flex;flex-direction:column;gap:4px;font-size:0.74rem;font-weight:700;">
             <span>Subject</span>
             <select data-facet-key="subject" style="${selectStyle}">
@@ -1536,7 +1536,7 @@
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;">
-          <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:12px;background:var(--surface-alt,#f5f3ee);">
+          <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:12px;background:var(--surface-alt, #EDE6D9);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
               <strong style="font-size:0.88rem;">Top 3 Time Sinks</strong>
               <span class="badge badge-danger tabular">${topSinks.length}</span>
@@ -1554,7 +1554,7 @@
                         const tgtSec = Math.round(Number(item.targetSec ?? item.target_sec ?? 71));
                         const isPass = Boolean(item.correct ?? item.is_correct);
                         return `
-                          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--border,#e2e8f0);background:var(--surface,#ffffff);">
+                          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:2px;border:1px solid var(--border, rgba(24, 24, 27, 0.22));background:var(--surface, #FFFDF9);">
                             <div style="min-width:0;">
                               <div style="font-size:0.83rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(qid)}</div>
                               <div class="muted" style="font-size:0.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(topic)}</div>
@@ -1572,7 +1572,7 @@
             }
           </div>
 
-          <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:12px;background:var(--surface-alt,#f5f3ee);">
+          <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:12px;background:var(--surface-alt, #EDE6D9);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
               <strong style="font-size:0.88rem;">Rush-Correlated Errors</strong>
               <span class="badge ${rushCount > 0 ? "badge-warn" : "badge-ok"} tabular">${rushCount}</span>
@@ -1592,7 +1592,7 @@
                           const tSec = Math.round(Number(item.timeSec ?? item.time_sec ?? 0));
                           const tgtSec = Math.round(Number(item.targetSec ?? item.target_sec ?? 71));
                           return `
-                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--border,#e2e8f0);background:var(--surface,#ffffff);">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:2px;border:1px solid var(--border, rgba(24, 24, 27, 0.22));background:var(--surface, #FFFDF9);">
                               <div style="min-width:0;">
                                 <div style="font-size:0.83rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(qid)}</div>
                                 <div class="muted" style="font-size:0.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(topic)}</div>
@@ -1724,9 +1724,9 @@
               const isLatest = idx === runs.length - 1;
               return `
                 ${idx > 0 ? `<span class="muted" style="font-weight:700;" aria-hidden="true">&rarr;</span>` : ""}
-                <div class="an-mock-chip" style="border:1px solid ${isLatest ? "var(--indigo,#3730a3)" : "var(--border,#e2e8f0)"};border-radius:10px;padding:8px 12px;background:${isLatest ? "var(--cobalt-soft,#eef2ff)" : "var(--surface-alt,#f5f3ee)"};display:flex;align-items:center;gap:10px;">
+                <div class="an-mock-chip" style="border:1px solid ${isLatest ? "var(--accent-text, var(--accent, #C2410C))" : "var(--border, rgba(24, 24, 27, 0.22))"};border-radius:2px;padding:8px 12px;background:${isLatest ? "var(--accent-soft, #FBECE5)" : "var(--surface-alt, #EDE6D9)"};display:flex;align-items:center;gap:10px;">
                   <div>
-                    <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted,#475569);">${esc(run.label)}</div>
+                    <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;color:var(--ink-muted, #52525B);">${esc(run.label)}</div>
                     <div class="tabular" style="font-size:1.12rem;font-weight:800;">${Number(run.total || 0)}</div>
                   </div>
                   <div class="tabular muted" style="font-size:0.75rem;line-height:1.35;">
@@ -1747,7 +1747,7 @@
         <div style="overflow-x:auto;">
           <table class="an-domain-matrix-table" style="width:100%;border-collapse:collapse;font-size:0.84rem;">
             <thead>
-              <tr style="text-align:left;border-bottom:1px solid var(--border,#e2e8f0);color:var(--ink-muted,#475569);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;">
+              <tr style="text-align:left;border-bottom:1px solid var(--border, rgba(24, 24, 27, 0.22));color:var(--ink-muted, #52525B);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;">
                 <th style="padding:7px 8px;">Domain</th>
                 ${runs.map((r) => `<th style="padding:7px 8px;text-align:center;">${esc(r.label)}</th>`).join("")}
                 <th style="padding:7px 8px;">Latest 7-Bar Profile</th>
@@ -1765,11 +1765,11 @@
                   const isSecLow = dom.name === "Standard English Conventions" && isPrimaryTarget;
 
                   const rowBg = isBreakthrough
-                    ? "var(--emerald-soft,#ecfdf5)"
+                    ? "var(--ok-soft, #E6F2EC)"
                     : isSecLow
-                      ? "var(--amber-soft,#fffbeb)"
+                      ? "var(--ochre-soft, #FAF1E1)"
                       : isPrimaryTarget
-                        ? "var(--cobalt-soft,#eef2ff)"
+                        ? "var(--accent-soft, #FBECE5)"
                         : "transparent";
 
                   const signalBadge =
@@ -1784,20 +1784,20 @@
                             : `<span class="badge badge-blue tabular">${latestBars}/${maxBars} Solid</span>`;
 
                   const segColor = isBreakthrough
-                    ? "var(--emerald,#10b981)"
+                    ? "var(--ok, #1F6F54)"
                     : isSecLow
-                      ? "var(--amber,#f59e0b)"
+                      ? "var(--ochre, #B4691E)"
                       : isPrimaryTarget
-                        ? "var(--indigo,#3730a3)"
-                        : "var(--cobalt,#2563eb)";
+                        ? "var(--accent-text, var(--accent, #C2410C))"
+                        : "var(--ochre, #B4691E)";
 
                   const segHtml = Array.from({ length: maxBars }, (_, i) => {
                     const filled = latestBars !== null && i < latestBars;
-                    return `<span style="display:inline-block;width:14px;height:8px;border-radius:3px;background:${filled ? segColor : "var(--border,#cbd5e1)"};opacity:${filled ? "1" : "0.45"};"></span>`;
+                    return `<span style="display:inline-block;width:14px;height:8px;border-radius:2px;background:${filled ? segColor : "var(--border,#cbd5e1)"};opacity:${filled ? "1" : "0.45"};"></span>`;
                   }).join("");
 
                   return `
-                    <tr style="border-bottom:1px solid var(--border,#e2e8f0);background:${rowBg};">
+                    <tr style="border-bottom:1px solid var(--border, rgba(24, 24, 27, 0.22));background:${rowBg};">
                       <td style="padding:8px;">
                         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                           <span class="badge ${dom.section === "RW" ? "badge-blue" : "badge-navy"}">${esc(dom.section)}</span>
@@ -1889,9 +1889,9 @@
         title: "Fast & Accurate",
         metric: fastAcc,
         desc: "Correct at or under target pace (≤71s RW / ≤95s Math)",
-        bg: "var(--emerald-soft,#ecfdf5)",
-        border: "var(--emerald,#10b981)",
-        ink: "var(--emerald-ink,#065f46)",
+        bg: "var(--ok-soft, #E6F2EC)",
+        border: "var(--ok, #1F6F54)",
+        ink: "var(--ok-ink, #14533D)",
         badgeClass: "badge-ok",
         drillLabel: null,
       },
@@ -1900,9 +1900,9 @@
         title: "Deliberate & Accurate",
         metric: delibAcc,
         desc: "Correct above target pace — tighten Desmos & clause skim",
-        bg: "var(--cobalt-soft,#eef2ff)",
-        border: "var(--cobalt,#2563eb)",
-        ink: "var(--indigo,#3730a3)",
+        bg: "var(--accent-soft, #FBECE5)",
+        border: "var(--ochre, #B4691E)",
+        ink: "var(--accent-text, var(--accent, #C2410C))",
         badgeClass: "badge-blue",
         drillLabel: null,
       },
@@ -1911,9 +1911,9 @@
         title: "Rush Errors (<25s)",
         metric: rushErr,
         desc: "Incorrect in <25s — impulse click or skipped stem constraint",
-        bg: "var(--amber-soft,#fffbeb)",
-        border: "var(--amber,#f59e0b)",
-        ink: "var(--amber-ink,#92400e)",
+        bg: "var(--ochre-soft, #FAF1E1)",
+        border: "var(--ochre, #B4691E)",
+        ink: "var(--ochre-ink, #7C4710)",
         badgeClass: "badge-warn",
         drillLabel: "Drill Rush Errors →",
       },
@@ -1922,22 +1922,32 @@
         title: "Time-Sink Misses",
         metric: sinkErr,
         desc: `Incorrect in ≥25s${slowSinkCount > 0 ? ` (${slowSinkCount} over target pace)` : ""} — apply 45s bailout & rule review`,
-        bg: "var(--coral-soft,#fef2f2)",
-        border: "var(--coral,#ef4444)",
-        ink: "var(--coral-ink,#991b1b)",
+        bg: "var(--err-soft, #F8E8E9)",
+        border: "var(--err, #8B1E24)",
+        ink: "var(--err-ink, #7C1A20)",
         badgeClass: "badge-danger",
         drillLabel: "Drill Time-Sink Misses →",
       },
     ];
 
+    const pacing = snapshot?.pacing_summary || {};
+    const rwAvg = Number(pacing.rwAvgSec || 0);
+    const mathAvg = Number(pacing.mathAvgSec || 0);
+    const rwPaceText = rwAvg > 0 ? `${rwAvg}s / 71s` : "— / 71s";
+    const mathPaceText = mathAvg > 0 ? `${mathAvg}s / 95s` : "— / 95s";
+
     containerEl.innerHTML = `
       <div class="card an-quadrants-card">
         <div class="card-header">
           <div>
-            <h2>4-Quadrant Time &amp; Accuracy Matrix</h2>
-            <p class="muted">Separates true fluency from slow wins, <25s rush mistakes, and time-sink misses</p>
+            <h2>Time-Accuracy Quadrants &amp; Pacing</h2>
+            <p class="muted">Separates true fluency from slow wins, &lt;25s rush errors, and time-sink misses</p>
           </div>
-          <span class="badge tabular">${total} scored attempts</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span class="badge tabular">RW pace: ${esc(rwPaceText)}</span>
+            <span class="badge tabular">Math pace: ${esc(mathPaceText)}</span>
+            <span class="badge tabular">${total} scored</span>
+          </div>
         </div>
 
         <div class="an-quadrants-2x2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">
@@ -1945,7 +1955,7 @@
             .map((t) => {
               const qPct = formatPct(t.metric);
               return `
-                <div class="an-quadrant-tile" style="border:1px solid ${t.border};border-radius:11px;padding:13px;background:${t.bg};display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                <div class="an-quadrant-tile" style="border:1px solid ${t.border};border-radius:2px;padding:13px;background:${t.bg};display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
                   <div>
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
                       <strong style="font-size:0.88rem;color:${t.ink};">${esc(t.title)}</strong>
@@ -1987,17 +1997,18 @@
     });
   }
 
-  // ---------------- 10. FSRS-6 FORGETTING CURVE & DEC 5 RETENTION FORECAST ----------------
+  // ---------------- 10. FSRS-6 FORGETTING CURVE & COLD TRANSFER ----------------
   function renderFsrs6ForgettingCurve(containerEl, snapshot) {
     if (!containerEl) return;
     const cal = snapshot?.fsrs6_calibration || {};
-    const forecast = snapshot?.dec5_forecast || {};
+    const forecast = snapshot?.fsrs_horizon_forecast || snapshot?.dec5_forecast || {};
+    const transfer = snapshot?.cold_resolve_transfer || {};
 
-    const w20Raw = Number(cal.w20 ?? forecast.w20 ?? 0.1542);
+    const w20Raw = Number(cal.w20 ?? forecast.w20 ?? snapshot?.fsrs_w20 ?? 0.1542);
     const w20 = Number.isFinite(w20Raw) ? Math.min(0.85, Math.max(0.05, w20Raw)) : 0.1542;
-    const calibrated = Boolean(cal.calibrated);
-    const sampleCount = Number(cal.sampleCount ?? cal.sample_count ?? 0);
-    const eligibleCount = Number(cal.eligibleCount ?? cal.eligible_count ?? 0);
+    const calibrated = Boolean(cal.calibrated ?? snapshot?.fsrs_calibrated);
+    const sampleCount = Number(cal.sampleCount ?? cal.sample_count ?? snapshot?.fsrs_log_count ?? 0);
+    const eligibleCount = Number(cal.eligibleCount ?? cal.eligible_count ?? snapshot?.fsrs_log_count ?? 0);
     const logLoss = hasNum(cal.logLoss ?? cal.log_loss) ? Number(cal.logLoss ?? cal.log_loss) : null;
 
     const meanR = hasNum(forecast.meanRetrievabilityPct ?? forecast.mean_retrievability_pct)
@@ -2007,7 +2018,15 @@
     const minDueToday = Number(
       forecast.minimumDueToday ?? forecast.minimum_due_today ?? snapshot?.fsrs_miss_due_count ?? 0
     );
-    const examDate = String(forecast.examDate || forecast.exam_date || "2026-12-05");
+    const rawExamDate = String(forecast.examDate || forecast.exam_date || snapshot?.exam_date || "").trim();
+    const horizonLabel = rawExamDate && rawExamDate !== "2026-12-05" ? `Exam Horizon (${rawExamDate})` : "Retention Horizon";
+    const coldResolved = Number(transfer.cold_resolved ?? transfer.resolved ?? 0);
+    const coldTotal = Number(transfer.total_logged ?? transfer.total ?? 0);
+    const coldRate = hasNum(transfer.transfer_rate_pct)
+      ? Math.round(Number(transfer.transfer_rate_pct))
+      : coldTotal > 0
+        ? Math.round((coldResolved / coldTotal) * 100)
+        : null;
 
     const factor = Math.pow(0.9, -1 / w20) - 1;
     const defaultW20 = 0.1542;
@@ -2049,38 +2068,44 @@
       <div class="card an-fsrs6-card">
         <div class="card-header">
           <div>
-            <h2>FSRS-6 Forgetting Curve &amp; Exam Forecast</h2>
-            <p class="muted">Calibrated power-law decay <code>R(t,S) = (1 + factor·t/S)<sup>-w₂₀</sup></code> anchored at R(S)=90%</p>
+            <h2>FSRS-6 Retention Curve &amp; Cold Transfer</h2>
+            <p class="muted">Cold Transfer: <strong class="tabular">${coldRate !== null ? `${coldRate}%` : "—"}</strong>${coldTotal > 0 ? ` (${coldResolved} / ${coldTotal} misses solved cold)` : " (log misses to track cold re-solve mastery)"} · Power-law decay anchored at R(S)=90%</p>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <span class="badge ${calibrated ? "badge-ok" : "badge-indigo"} tabular">w₂₀ = ${w20.toFixed(4)} (${calibrated ? "Calibrated" : "Default Prior"})</span>
+            <span class="badge ${calibrated ? "badge-ok" : "badge-indigo"} tabular">w₂₀ = ${w20.toFixed(4)} (${calibrated ? "Calibrated" : "Prior"})</span>
             <span class="badge tabular">Log-Loss: ${logLoss !== null ? logLoss.toFixed(3) : "—"}</span>
           </div>
         </div>
 
         <div style="display:grid;grid-template-columns:minmax(260px,1.5fr) minmax(210px,1fr);gap:14px;align-items:stretch;">
-          <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:10px 12px;background:var(--surface-alt,#f5f3ee);">
+          <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:10px 12px;background:var(--surface-alt, #EDE6D9);">
             <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="FSRS-6 forgetting curve chart" style="display:block;max-height:190px;">
-              <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="var(--border-strong,#cbd5e1)" stroke-width="1.2" />
-              <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border-strong,#cbd5e1)" stroke-width="1.2" />
+              <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H - padB}" stroke="var(--border-strong, #18181B)" stroke-width="1.2" />
+              <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border-strong, #18181B)" stroke-width="1.2" />
 
-              <line x1="${padL}" y1="${y90}" x2="${W - padR}" y2="${y90}" stroke="var(--emerald,#10b981)" stroke-width="1.2" stroke-dasharray="4 3" />
-              <line x1="${x1}" y1="${padT}" x2="${x1}" y2="${H - padB}" stroke="var(--border-strong,#cbd5e1)" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="${padL}" y1="${y90}" x2="${W - padR}" y2="${y90}" stroke="var(--ok, #1F6F54)" stroke-width="1.2" stroke-dasharray="4 3" />
+              <line x1="${x1}" y1="${padT}" x2="${x1}" y2="${H - padB}" stroke="var(--border-strong, #18181B)" stroke-width="1" stroke-dasharray="3 3" />
 
-              <path d="${areaPath}" fill="var(--indigo,#3730a3)" opacity="0.10" />
-              ${defaultCurvePath ? `<path d="${defaultCurvePath}" fill="none" stroke="var(--ink-muted,#64748b)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.7" />` : ""}
-              <path d="${curvePath}" fill="none" stroke="var(--indigo,#3730a3)" stroke-width="2.6" stroke-linecap="round" />
+              <defs>
+                <linearGradient id="fsrs6AreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--accent, #C2410C)" stop-opacity="0.24" />
+                  <stop offset="100%" stop-color="var(--accent, #C2410C)" stop-opacity="0.01" />
+                </linearGradient>
+              </defs>
+              <path d="${areaPath}" fill="url(#fsrs6AreaGrad)" />
+              ${defaultCurvePath ? `<path d="${defaultCurvePath}" fill="none" stroke="var(--sand, #A89F91)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.85" />` : ""}
+              <path d="${curvePath}" fill="none" stroke="var(--accent-text, var(--accent, #C2410C))" stroke-width="2.4" stroke-linecap="square" />
 
-              <circle cx="${x1}" cy="${y90}" r="4.2" fill="var(--emerald,#10b981)" stroke="var(--surface,#ffffff)" stroke-width="1.5" />
+              <circle cx="${x1}" cy="${y90}" r="4.2" fill="var(--ok, #1F6F54)" stroke="var(--surface, #FFFDF9)" stroke-width="1.5" />
 
-              <text x="${padL - 6}" y="${padT + 8}" font-size="10" fill="currentColor" text-anchor="end" opacity="0.75">100%</text>
-              <text x="${padL - 6}" y="${Number(y90) + 3}" font-size="10" font-weight="700" fill="var(--emerald-ink,#065f46)" text-anchor="end">90%</text>
-              <text x="${padL - 6}" y="${H - padB}" font-size="10" fill="currentColor" text-anchor="end" opacity="0.75">50%</text>
+              <text x="${padL - 6}" y="${padT + 8}" font-size="10" font-family="var(--font-mono, 'JetBrains Mono', monospace)" style="font-variant-numeric:tabular-nums;" fill="var(--ink-muted, #52525B)" text-anchor="end">100%</text>
+              <text x="${padL - 6}" y="${Number(y90) + 3}" font-size="10" font-weight="700" font-family="var(--font-mono, 'JetBrains Mono', monospace)" style="font-variant-numeric:tabular-nums;" fill="var(--ok-ink, #14533D)" text-anchor="end">90%</text>
+              <text x="${padL - 6}" y="${H - padB}" font-size="10" font-family="var(--font-mono, 'JetBrains Mono', monospace)" style="font-variant-numeric:tabular-nums;" fill="var(--ink-muted, #52525B)" text-anchor="end">50%</text>
 
-              <text x="${toX(0)}" y="${H - 10}" font-size="10" fill="currentColor" text-anchor="middle" opacity="0.75">0</text>
-              <text x="${x1}" y="${H - 10}" font-size="10" font-weight="700" fill="currentColor" text-anchor="middle">1·S</text>
-              <text x="${toX(2)}" y="${H - 10}" font-size="10" fill="currentColor" text-anchor="middle" opacity="0.75">2·S</text>
-              <text x="${toX(3)}" y="${H - 10}" font-size="10" fill="currentColor" text-anchor="middle" opacity="0.75">3·S</text>
+              <text x="${toX(0)}" y="${H - 10}" font-size="10" font-family="var(--font-mono, 'JetBrains Mono', monospace)" style="font-variant-numeric:tabular-nums;" fill="var(--ink-muted, #52525B)" text-anchor="middle">0</text>
+              <text x="${x1}" y="${H - 10}" font-size="10" font-weight="700" font-family="var(--font-mono, 'JetBrains Mono', monospace)" style="font-variant-numeric:tabular-nums;" fill="var(--ink, #18181B)" text-anchor="middle">1·S</text>
+              <text x="${toX(2)}" y="${H - 10}" font-size="10" font-family="var(--font-mono, 'JetBrains Mono', monospace)" style="font-variant-numeric:tabular-nums;" fill="var(--ink-muted, #52525B)" text-anchor="middle">2·S</text>
+              <text x="${toX(3)}" y="${H - 10}" font-size="10" font-family="var(--font-mono, 'JetBrains Mono', monospace)" style="font-variant-numeric:tabular-nums;" fill="var(--ink-muted, #52525B)" text-anchor="middle">3·S</text>
             </svg>
             <div class="muted tabular" style="display:flex;justify-content:space-between;font-size:0.74rem;margin-top:4px;">
               <span>Eligible non-same-day logs: <strong>${eligibleCount}</strong> / ${sampleCount}</span>
@@ -2089,20 +2114,20 @@
           </div>
 
           <div style="display:flex;flex-direction:column;gap:8px;justify-content:space-between;">
-            <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:10px 12px;background:var(--surface-alt,#f5f3ee);">
-              <div class="muted" style="font-size:0.73rem;text-transform:uppercase;font-weight:700;">Dec 5 Forecast (${esc(examDate)})</div>
-              <div class="tabular" style="font-size:1.35rem;font-weight:800;color:${meanR !== null && meanR >= 90 ? "var(--emerald-ink,#065f46)" : "var(--indigo,#3730a3)"};">
+            <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:10px 12px;background:var(--surface-alt, #EDE6D9);">
+              <div class="muted" style="font-size:0.75rem;font-weight:700;">${esc(horizonLabel)}</div>
+              <div class="tabular" style="font-size:1.35rem;font-weight:800;color:${meanR !== null && meanR >= 90 ? "var(--ok-ink, #14533D)" : "var(--accent-text, var(--accent, #C2410C))"};">
                 ${meanR !== null ? `${Number(meanR.toFixed(1))}%` : "—"}
               </div>
               <div class="muted" style="font-size:0.75rem;">Projected mean retrievability</div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:10px;background:var(--surface-alt,#f5f3ee);">
-                <div class="muted" style="font-size:0.72rem;text-transform:uppercase;font-weight:700;">At-Risk (&lt;90%)</div>
-                <div class="tabular" style="font-size:1.1rem;font-weight:800;color:${atRiskCount > 0 ? "var(--amber-ink,#92400e)" : "var(--emerald-ink,#065f46)"};">${atRiskCount}</div>
+              <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:10px;background:var(--surface-alt, #EDE6D9);">
+                <div class="muted" style="font-size:0.72rem;font-weight:700;">At-Risk (&lt;90%)</div>
+                <div class="tabular" style="font-size:1.1rem;font-weight:800;color:${atRiskCount > 0 ? "var(--ochre-ink, #7C4710)" : "var(--ok-ink, #14533D)"};">${atRiskCount}</div>
               </div>
-              <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:10px;background:var(--surface-alt,#f5f3ee);">
-                <div class="muted" style="font-size:0.72rem;text-transform:uppercase;font-weight:700;">Min Due Today</div>
+              <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:10px;background:var(--surface-alt, #EDE6D9);">
+                <div class="muted" style="font-size:0.72rem;font-weight:700;">Due Today</div>
                 <div class="tabular" style="font-size:1.1rem;font-weight:800;">${minDueToday}</div>
               </div>
             </div>
@@ -2199,7 +2224,7 @@
           ${tiles
             .map(
               (t) => `
-                <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:10px 12px;background:var(--surface-alt,#f5f3ee);">
+                <div style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:10px 12px;background:var(--surface-alt, #EDE6D9);">
                   <div class="muted" style="font-size:0.72rem;text-transform:uppercase;font-weight:700;letter-spacing:0.03em;">${esc(t.label)}</div>
                   <div class="tabular" style="font-size:0.98rem;font-weight:800;margin:3px 0;">${esc(t.value)}</div>
                   <div class="muted tabular" style="font-size:0.74rem;">${esc(t.sub)}</div>
@@ -2210,6 +2235,159 @@
         </div>
       </div>
     `;
+  }
+
+  // ---------------- 12. COMPACT ACTIVITY HEATMAP STRIP (CARD 1 BASE) ----------------
+  function renderCompactActivityHeatmap(containerEl, attempts) {
+    if (!containerEl) return;
+    const list = Array.isArray(attempts) ? attempts : [];
+    const countsByDay = new Map();
+    for (const att of list) {
+      const ts = String(att?.timestamp || "");
+      const ymd = ts.slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
+        countsByDay.set(ymd, (countsByDay.get(ymd) || 0) + 1);
+      }
+    }
+
+    const totalDays = 56;
+    const cells = [];
+    const today = new Date();
+    let activeDays = 0;
+    for (let i = totalDays - 1; i >= 0; i -= 1) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const c = countsByDay.get(ymd) || 0;
+      if (c > 0) activeDays += 1;
+      const lvl = c === 0 ? 0 : c <= 2 ? 1 : c <= 5 ? 2 : 3;
+      cells.push(`<span class="hm-cell hm-l${lvl}" title="${esc(ymd)}: ${c} ${c === 1 ? "attempt" : "attempts"}"></span>`);
+    }
+
+    containerEl.innerHTML = `
+      <div class="hm-strip-header">
+        <span class="muted">Last 8 weeks study cadence</span>
+        <span class="muted tabular">${activeDays} active ${activeDays === 1 ? "day" : "days"} · ${list.length} total attempts</span>
+      </div>
+      <div class="hm-strip-grid" role="img" aria-label="8-week study activity heatmap">${cells.join("")}</div>
+    `;
+  }
+
+  // ---------------- 13. UNIFIED 8-DOMAIN & 29-SKILL MASTERY (CARD 2) ----------------
+  function renderUnifiedDomainSkillMastery(containerEl, snapshot, domainStats, onDrill) {
+    if (!containerEl) return;
+    const allDomains = [
+      { name: "Standard English Conventions", section: "RW", targetSec: 71 },
+      { name: "Information and Ideas", section: "RW", targetSec: 71 },
+      { name: "Craft and Structure", section: "RW", targetSec: 71 },
+      { name: "Expression of Ideas", section: "RW", targetSec: 71 },
+      { name: "Algebra", section: "Math", targetSec: 95 },
+      { name: "Advanced Math", section: "Math", targetSec: 95 },
+      { name: "Problem-Solving and Data Analysis", section: "Math", targetSec: 95 },
+      { name: "Geometry and Trigonometry", section: "Math", targetSec: 95 },
+    ];
+
+    const skillsList = Array.isArray(snapshot?.skill_mastery)
+      ? snapshot.skill_mastery
+      : Array.isArray(snapshot?.skills)
+        ? snapshot.skills
+        : [];
+    const skillsByDom = new Map();
+    for (const sk of skillsList) {
+      const dom = sk?.domain || "";
+      if (!dom) continue;
+      if (!skillsByDom.has(dom)) skillsByDom.set(dom, []);
+      skillsByDom.get(dom).push(sk);
+    }
+
+    const dStats = domainStats || snapshot?.domain_stats || {};
+
+    containerEl.innerHTML = `
+      <div class="mastery-accordion-list">
+        ${allDomains
+          .map((d) => {
+            const st = dStats[d.name] || {};
+            const n = Number(st.attempts ?? st.n ?? 0);
+            const acc = n > 0 ? Math.round(Number(st.accuracy_pct ?? st.accuracy ?? 0)) : null;
+            const avgSec = n > 0 ? Math.round(Number(st.avg_sec ?? st.avgSec ?? 0)) : null;
+            const barWidth = acc !== null ? Math.max(4, Math.min(100, acc)) : 0;
+            const barColor =
+              acc === null
+                ? "var(--border)"
+                : acc >= 80
+                  ? "var(--ok, #1F6F54)"
+                  : acc >= 65
+                    ? "var(--ochre, #B4691E)"
+                    : "var(--accent, #C2410C)";
+            const domSkills = skillsByDom.get(d.name) || [];
+
+            const skillRowsHtml =
+              domSkills.length > 0
+                ? domSkills
+                    .map((sk) => {
+                      const sn = Number(sk.attempts ?? sk.n ?? 0);
+                      const sAcc = sn > 0 ? `${Math.round(Number(sk.accuracy_pct ?? sk.accuracy ?? 0))}%` : "—";
+                      const bd = sk.by_difficulty || {};
+                      const diffFmt = (k) => (bd[k]?.n > 0 ? `${Math.round((bd[k].ok / bd[k].n) * 100)}%` : "—");
+                      return `
+                        <div class="mastery-skill-row">
+                          <span class="mastery-skill-name">${esc(sk.skill)}</span>
+                          <span class="muted tabular mastery-skill-meta">${sn} Qs · ${sAcc} (E ${diffFmt("easy")} · M ${diffFmt("medium")} · H ${diffFmt("hard")})</span>
+                          <button type="button" class="btn btn-outline btn-xs mastery-drill-skill-btn" data-drill-section="${esc(d.section)}" data-drill-domain="${esc(d.name)}" data-drill-skill="${esc(sk.skill)}">Drill</button>
+                        </div>
+                      `;
+                    })
+                    .join("")
+                : `<p class="muted" style="margin:4px 0 0;font-size:0.82rem;">No attempts logged in this domain yet. Click Drill to establish a baseline.</p>`;
+
+            return `
+              <details class="mastery-domain-item">
+                <summary class="mastery-domain-summary">
+                  <div class="mastery-domain-left">
+                    <span class="badge">${esc(d.section)}</span>
+                    <strong>${esc(d.name)}</strong>
+                  </div>
+                  <div class="mastery-domain-right">
+                    <div class="mastery-bar-track" aria-hidden="true">
+                      <div class="mastery-bar-fill" style="width:${barWidth}%;background:${barColor};"></div>
+                    </div>
+                    <span class="tabular mastery-stat-text">${acc !== null ? `${acc}%` : "Untested"} · ${avgSec !== null ? `${avgSec}s/${d.targetSec}s` : `—/${d.targetSec}s`} · ${n} Qs</span>
+                    <button type="button" class="btn btn-outline btn-xs mastery-drill-dom-btn" data-drill-section="${esc(d.section)}" data-drill-domain="${esc(d.name)}">Drill</button>
+                  </div>
+                </summary>
+                <div class="mastery-skills-body">${skillRowsHtml}</div>
+              </details>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+
+    containerEl.querySelectorAll(".mastery-drill-dom-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof onDrill === "function") {
+          onDrill({
+            section: btn.getAttribute("data-drill-section"),
+            domain: btn.getAttribute("data-drill-domain"),
+            skill: null,
+          });
+        }
+      });
+    });
+
+    containerEl.querySelectorAll(".mastery-drill-skill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (typeof onDrill === "function") {
+          onDrill({
+            section: btn.getAttribute("data-drill-section"),
+            domain: btn.getAttribute("data-drill-domain"),
+            skill: btn.getAttribute("data-drill-skill"),
+          });
+        }
+      });
+    });
   }
 
   const analyticsApi = {
@@ -2227,6 +2405,8 @@
     renderTimeAccuracyQuadrants,
     renderFsrs6ForgettingCurve,
     renderPerfTelemetryCard,
+    renderCompactActivityHeatmap,
+    renderUnifiedDomainSkillMastery,
   };
 
   if (typeof window !== "undefined") {

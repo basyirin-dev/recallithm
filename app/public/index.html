@@ -3,23 +3,39 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RECALLITHM — Mastery, on the right schedule.</title>
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem("recallithm_theme");
-        if (t === "dark" || t === "light") {
-          document.documentElement.dataset.theme = t;
-        }
-      } catch (e) {}
-    })();
+  <title>RECALLITHM — Free Digital SAT practice with spaced repetition</title>
+  <meta name="description" content="Free Digital SAT practice with spaced repetition. Local-first FSRS-6 drills, mistake journal, and time-accuracy diagnostics. Zero ads, zero paywalls, human-verified items." />
+  <link rel="canonical" href="https://recallithm.pages.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="RECALLITHM — Free Digital SAT practice with spaced repetition" />
+  <meta property="og:description" content="Free Digital SAT practice with spaced repetition. Local-first FSRS-6 drills, mistake journal, and offline study." />
+  <meta property="og:url" content="https://recallithm.pages.dev/" />
+  <meta property="og:site_name" content="RECALLITHM" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="RECALLITHM — Free Digital SAT practice with spaced repetition" />
+  <meta name="twitter:description" content="Free Digital SAT practice with spaced repetition. Local-first FSRS-6 drills, mistake journal, and offline study." />
+  <meta name="theme-color" content="#F5F0E6" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#12100E" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "RECALLITHM",
+    "url": "https://recallithm.pages.dev/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": 0,
+      "priceCurrency": "USD"
+    }
+  }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
-    rel="stylesheet"
-  />
+  <script src="/theme-init.js"></script>
+  <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link
     rel="stylesheet"
     href="/vendor/katex/katex.min.css"
@@ -35,432 +51,229 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to workspace</a>
   <div id="offline-banner" class="offline-banner hidden" role="status" aria-live="polite">
     <span class="badge badge-danger" id="offline-status-pill">Offline / Disconnected</span>
     <span class="badge badge-warn tabular hidden" id="offline-outbox-badge">0 pending</span>
     <span id="offline-banner-msg">Connection lost — local study continues; server saves will resume once reconnected.</span>
     <button type="button" class="btn btn-outline btn-xs" id="offline-retry-btn">Sync / Retry</button>
   </div>
-  <header class="topbar" id="main-topbar">
-    <div class="topbar-inner">
-      <div class="brand-group">
-        <div class="brand-logo" aria-hidden="true">RC</div>
-        <div>
-          <h1 class="brand-title">RECALLITHM</h1>
-          <p class="brand-sub">Mastery, on the right schedule. · Local-First FSRS-6 Adaptive SAT Workbench</p>
-        </div>
-      </div>
+  <header class="topbar topbar-minimal" id="main-topbar">
+    <div class="topbar-row">
+      <a href="#today" class="brand-link" id="brand-home-link" aria-label="RECALLITHM Home">
+        <span class="brand-logo" aria-hidden="true">R</span>
+        <span class="brand-title">RECALLITHM</span>
+      </a>
 
-      <div class="header-pills">
-        <span class="pill pill-shield" id="hdr-spoiler-shield">PT5–PT11 Spoiler Shield Active</span>
-        <span class="pill pill-accent" id="hdr-predicted">Projected: —</span>
-        <span class="pill" id="hdr-streak">Streak: 0d</span>
-        <span class="pill" id="hdr-countdown">Dec 5 Exam</span>
-        <button
-          type="button"
-          class="theme-toggle-btn"
-          id="hdr-cmd-btn"
-          title="Open Command Palette (Ctrl+K / ⌘K)"
-        >⌘K Search</button>
-        <button
-          type="button"
-          class="theme-toggle-btn"
-          id="hdr-offline-sim-btn"
-          title="Toggle simulated offline mode to queue saves locally and test sync recovery"
-        >🌐 Online</button>
-        <button
-          type="button"
-          class="theme-toggle-btn"
-          id="theme-toggle-btn"
-          title="Toggle Warm Paper (Light) / Midnight Slate (Dark)"
-          aria-label="Toggle color theme"
-        >
-          🌙 Midnight Slate
+      <nav class="tab-bar tab-bar-minimal" role="tablist" aria-label="RECALLITHM Primary Navigation">
+        <button id="tab-btn-today" class="tab-btn active" data-tab="today" role="tab" aria-selected="true" aria-controls="tab-today">Today</button>
+        <button id="tab-btn-practice" class="tab-btn" data-tab="practice" role="tab" aria-selected="false" aria-controls="tab-practice">Practice</button>
+        <button id="tab-btn-review" class="tab-btn" data-tab="review" role="tab" aria-selected="false" aria-controls="tab-review">
+          Review <span class="tab-inline-count tabular hidden" id="tab-review-count"></span>
         </button>
+        <button id="tab-btn-analytics" class="tab-btn" data-tab="analytics" role="tab" aria-selected="false" aria-controls="tab-analytics">Analytics</button>
+      </nav>
+
+      <div class="topbar-utilities" role="group" aria-label="Workspace utilities">
+        <button
+          type="button"
+          class="btn btn-outline btn-xs"
+          id="btn-open-import-modal"
+          title="Import official College Board PDF or JSON question pack"
+        >Import</button>
+        <button
+          type="button"
+          class="icon-util-btn"
+          id="hdr-cmd-btn"
+          title="Search commands and questions (Ctrl+K)"
+          aria-label="Search commands and questions"
+        ><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg></button>
+        <button
+          type="button"
+          class="icon-util-btn"
+          id="theme-toggle-btn"
+          title="Toggle color theme"
+          aria-label="Toggle color theme"
+        ><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg></button>
+        <button
+          type="button"
+          class="icon-util-btn"
+          id="btn-open-settings-modal"
+          title="Settings, study profile, privacy and data"
+          aria-label="Open settings"
+        ><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg></button>
       </div>
     </div>
-
-    <nav class="tab-bar" role="tablist" aria-label="RECALLITHM Sections">
-      <button class="tab-btn active" data-tab="dashboard" role="tab">Dashboard</button>
-      <button class="tab-btn" data-tab="bank" role="tab">Question Bank</button>
-      <button class="tab-btn" data-tab="mock" role="tab">Adaptive Mock</button>
-      <button class="tab-btn" data-tab="rush" role="tab">Question Rush</button>
-      <button class="tab-btn" data-tab="miss-journal" role="tab">
-        Miss Journal <span class="tab-count-badge hidden" id="tab-mj-badge">0</span>
-      </button>
-      <button class="tab-btn" data-tab="tips" role="tab">Exam-Day Tips</button>
-      <button class="tab-btn" data-tab="vocab" role="tab">Vocab (Opt)</button>
-      <button class="tab-btn" data-tab="planner" role="tab">8-Day Planner</button>
-      <button class="tab-btn" data-tab="import" role="tab">Import / Papers</button>
-    </nav>
   </header>
 
-  <main class="app-main">
-    <!-- TAB 1: DASHBOARD & ANALYTICS -->
-    <section id="tab-dashboard" class="tab-panel active">
-      <div id="dash-fatigue-guardrail" class="bento-section"></div>
-      <div class="bento-hero-grid" id="dashboard-hero-bento"></div>
-      <div class="kpi-grid" id="dashboard-kpis"></div>
-      <div id="dash-readiness-ladder" class="bento-section"></div>
-      <div id="dash-mock-progression" class="bento-section"></div>
-      <div id="dash-sprint-strip" class="bento-section"></div>
+  <div id="demo-mode-banner" class="demo-mode-banner hidden" role="status" aria-live="polite">
+    <span>Demo mode · Synthetic 3-week dataset · Changes stay in memory</span>
+    <button type="button" class="btn btn-outline btn-xs" id="btn-exit-demo">Exit to my data</button>
+  </div>
 
-      <div class="two-col-grid bento-gap">
-        <article class="card">
-          <div class="card-header">
-            <div>
-              <h2>Predicted 400–1600 Score Trend</h2>
-              <p class="muted">PT4 (1190) → PT5 (1280 · 650/630) → PT6 (1360 · 620/740) + live projection</p>
-            </div>
-            <span class="badge badge-blue" id="trend-band-badge">Band: —</span>
-          </div>
-          <div id="score-trend-chart" class="chart-box"></div>
-        </article>
-
-        <article class="card">
-          <div class="card-header">
-            <div>
-              <h2>Raw-to-Scaled Score Calculator</h2>
-              <p class="muted">Digital SAT adaptive curve (M1 ≥ 65% unlocks Hard M2; Easy M2 capped at 620)</p>
-            </div>
-          </div>
-          <div class="calc-grid">
-            <div class="calc-section">
-              <h3>Reading &amp; Writing (54 Qs)</h3>
-              <label>Module 1 (0–27)
-                <input type="number" id="calc-rw-m1" min="0" max="27" value="24" />
-              </label>
-              <label>Module 2 (0–27)
-                <input type="number" id="calc-rw-m2" min="0" max="27" value="17" />
-              </label>
-              <div class="calc-readout" id="calc-rw-out">620 · Hard M2</div>
-            </div>
-            <div class="calc-section">
-              <h3>Math (44 Qs)</h3>
-              <label>Module 1 (0–22)
-                <input type="number" id="calc-math-m1" min="0" max="22" value="22" />
-              </label>
-              <label>Module 2 (0–22)
-                <input type="number" id="calc-math-m2" min="0" max="22" value="17" />
-              </label>
-              <div class="calc-readout" id="calc-math-out">740 · Hard M2</div>
-            </div>
-          </div>
-          <div class="calc-total-bar">
-            <div>
-              <span>Bluebook Equivalent: <strong id="calc-total-out">1360 / 1600</strong></span>
-              <span class="muted" id="calc-buffer-out" style="display:block;font-size:0.8rem;">Test-Day Buffered (~−50 pts): 1310</span>
-            </div>
-            <span class="badge badge-blue">Target BB: 1450–1500</span>
-          </div>
-        </article>
-      </div>
-
-      <article class="card">
-        <div class="card-header">
-          <div>
-            <h2>8-Domain Mastery &amp; Pacing Monitor</h2>
-            <p class="muted">Bluebook 7-bar indicators · Official pace targets: RW ≤ 71s/Q · Math ≤ 95s/Q</p>
-          </div>
-          <button class="btn btn-secondary btn-sm" id="btn-drill-weakest">Drill Weakest Domain</button>
+  <main id="main-content" class="app-main" tabindex="-1">
+    <h1 class="sr-only">RECALLITHM — Free Digital SAT practice with spaced repetition</h1>
+    <!-- VIEW 1: TODAY (STRICTLY 3 ROWS ABOVE THE 1280x720 FOLD) -->
+    <section id="tab-today" class="tab-panel active view-centered" role="tabpanel" aria-labelledby="tab-btn-today">
+      <div id="today-hero-slot" class="today-row"></div>
+      <div id="today-kpis-slot" class="today-kpi-strip today-row hidden" aria-label="Study snapshot"></div>
+      <div id="today-quick-launch" class="today-quick-launch today-row" aria-label="Quick launch drills">
+        <div class="today-ql-header">
+          <span class="today-section-label">Quick launch</span>
         </div>
-        <div id="domain-weakness-grid" class="domain-grid"></div>
-      </article>
-
-      <div id="dash-heatmap-section" class="bento-section"></div>
-      <div id="dash-time-quadrants" class="bento-section"></div>
-      <div id="dash-cold-transfer" class="bento-section"></div>
-      <div id="dash-skill-matrix" class="bento-section"></div>
-      <div id="dash-pacing-diagnostics" class="bento-section"></div>
-      <div id="dash-fsrs6-curve" class="bento-section"></div>
-      <div id="dash-faceted-explorer" class="bento-section"></div>
-      <div id="dash-perf-telemetry" class="bento-section"></div>
-
-      <div class="two-col-grid bento-gap">
-        <article class="card">
-          <div class="card-header">
-            <div>
-              <h2>Daily Streak &amp; Burnout / Fatigue Check-In</h2>
-              <p class="muted">Guard against noon slump (Math M2 Q19–20 fatigue) &amp; sleep debt</p>
-            </div>
-          </div>
-          <form id="fatigue-form" class="form-grid">
-            <label>Date
-              <input type="date" id="log-date" required />
-            </label>
-            <label>Sleep Hours
-              <input type="number" id="log-sleep" min="0" max="14" step="0.5" value="7.5" />
-            </label>
-            <label>Fatigue (1=Fresh, 5=Burned Out)
-              <input type="range" id="log-fatigue" min="1" max="5" value="2" />
-              <span class="range-val" id="log-fatigue-val">2 / 5</span>
-            </label>
-            <label>Focus Quality (1–5)
-              <input type="range" id="log-focus" min="1" max="5" value="4" />
-              <span class="range-val" id="log-focus-val">4 / 5</span>
-            </label>
-            <label class="full-span">Caffeine / Nutrition &amp; Noon-Slump Notes
-              <input type="text" id="log-notes" placeholder="e.g., 07:15 protein breakfast, 10-min break snack before Math, sharp through Q22" />
-            </label>
-            <div class="full-span form-actions">
-              <button type="submit" class="btn btn-primary">Save Daily Check-In</button>
-              <span class="muted" id="log-status"></span>
-            </div>
-          </form>
-        </article>
-
-        <article class="card">
-          <div class="card-header">
-            <div>
-              <h2>Recent Check-Ins &amp; Mock Summary</h2>
-              <p class="muted">Latest recorded energy logs and adaptive mock scores</p>
-            </div>
-          </div>
-          <div id="recent-logs-list" class="stack-list"></div>
-        </article>
+        <div class="today-ql-grid">
+          <button type="button" class="quick-launch-btn" id="ql-hard-rw">
+            <strong>Hard RW</strong>
+            <span class="muted">High-yield Reading &amp; Writing</span>
+          </button>
+          <button type="button" class="quick-launch-btn" id="ql-hard-math">
+            <strong>Hard Math</strong>
+            <span class="muted">Module 2 Algebra &amp; Advanced</span>
+          </button>
+          <button type="button" class="quick-launch-btn" id="ql-cold-resolve">
+            <strong>Cold Re-Solve</strong>
+            <span class="muted" id="ql-cold-sub">FSRS-6 due review queue</span>
+          </button>
+          <button type="button" class="quick-launch-btn" id="ql-timed-mock">
+            <strong>Timed Mock</strong>
+            <span class="muted">Adaptive 4-module simulation</span>
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- TAB 2: QUESTION BANK & BLUEBOOK DRILL RUNNER -->
-    <section id="tab-bank" class="tab-panel">
-      <div id="bank-browser-view">
-        <article class="card">
-          <div class="card-header">
-            <div>
-              <h2>Question Bank &amp; Bluebook Drill Launcher</h2>
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;">
-                <p class="muted" id="bank-count-summary">Loading questions...</p>
-                <span class="badge badge-ok" id="bank-shield-badge">PT5–PT11 Spoiler Shield Active</span>
-                <span class="badge badge-blue tabular" id="bank-facet-coverage-badge">Facets: loading...</span>
-              </div>
-            </div>
-            <div class="btn-row">
-              <button class="btn btn-primary" id="btn-launch-custom-drill">Launch Drill (15 Qs) →</button>
-              <button class="btn btn-secondary" id="btn-launch-drill-15">Start Timed Drill (15 Qs)</button>
-              <button class="btn btn-secondary" id="btn-launch-drill-25">Start Drill (25 Qs)</button>
-              <button class="btn btn-outline" id="btn-launch-drill">Drill Filtered Set</button>
-              <button class="btn btn-secondary" id="btn-reset-filters">Reset Filters</button>
-            </div>
-          </div>
+    <!-- VIEW 2: PRACTICE (UNIFIED DRILL STREAM, ADAPTIVE MOCK, QUESTION RUSH) -->
+    <section id="tab-practice" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-practice">
+      <div class="practice-control-bar" id="practice-control-bar">
+        <div class="submode-tabs" role="tablist" aria-label="Practice modes">
+          <button type="button" class="submode-btn active" id="sub-practice-drill" data-practice-mode="drill" role="tab" aria-selected="true">Drill</button>
+          <button type="button" class="submode-btn" id="sub-practice-mock" data-practice-mode="mock" role="tab" aria-selected="false">Adaptive Mock</button>
+          <button type="button" class="submode-btn" id="sub-practice-rush" data-practice-mode="rush" role="tab" aria-selected="false">Rush</button>
+        </div>
 
-          <div class="preset-chips-row" id="bank-presets-row" role="group" aria-label="1-Click Saved Study Presets">
-            <span class="preset-chips-label">Saved Presets</span>
-            <button type="button" class="preset-chip" id="preset-pt6-rw-sec-words" title="Launch 9-item targeted PT6 RW SEC &amp; Words in Context Focus Drill">
-              ⚡ PT6 RW SEC + Words
-            </button>
-            <button type="button" class="preset-chip" id="preset-pt6-all" title="Launch all 18 PT6 missed items in Focus Drill">
-              ⚡ PT6 All 18
-            </button>
-            <button type="button" class="preset-chip" id="preset-hard-math-m2" title="Filter Bank to Hard Math M2 (D4–D5 · Official CB · Unanswered)">
-              ⚡ Hard Math M2 D4–D5
-            </button>
-            <button type="button" class="preset-chip" id="preset-hard-rw-boundaries" title="Filter Bank to Unanswered Hard RW Boundaries (10 Qs, Shuffled)">
-              ⚡ Hard RW Boundaries
-            </button>
-            <button type="button" class="preset-chip" id="preset-unresolved-pt5-pt6" title="Launch all unresolved #pt5 + #pt6 Miss Journal items into Cold Re-Solve">
-              ⚡ Unresolved PT5 + PT6
-            </button>
-            <span id="bank-custom-presets-list" class="custom-presets-list"></span>
-            <button type="button" class="preset-chip preset-chip-add" id="btn-save-bank-preset" title="Save current filters as a reusable 1-click preset">
-              + Save Preset
-            </button>
-            <div id="bank-save-preset-form" class="bank-save-preset-form hidden">
-              <input type="text" id="bank-preset-name-input" placeholder="Preset name..." maxlength="48" aria-label="Preset Name" />
-              <button type="button" class="btn btn-primary btn-xs" id="bank-preset-confirm-btn">Save</button>
-              <button type="button" class="btn btn-ghost btn-xs" id="bank-preset-cancel-btn">Cancel</button>
-            </div>
-          </div>
-
-          <div class="filter-bar filter-bar-8">
-            <label>Source
-              <select id="flt-source">
-                <option value="official_cb" selected>Official CB Only</option>
-                <option value="arif_calibrated_clone">ARIF-Calibrated Clones</option>
-                <option value="official_and_clones">Official CB + Clones</option>
-                <option value="rich_media_fixture">Rich Media Fixture (Pillar 1)</option>
-                <option value="practice6_missed">PT6 Missed Items</option>
-                <option value="practice5_missed">PT5 Missed Items</option>
-                <option value="practice4_missed">PT4 Missed Items</option>
-                <option value="imported">User Imported</option>
-                <option value="all">All Sources</option>
-              </select>
-            </label>
-            <label>Section
-              <select id="flt-section">
-                <option value="all">All Sections</option>
-                <option value="RW">Reading &amp; Writing</option>
-                <option value="Math">Math</option>
-              </select>
-            </label>
-            <label>Domain
-              <select id="flt-domain">
-                <option value="all">All 8 Domains</option>
-              </select>
-            </label>
-            <label>Skill
-              <select id="flt-skill">
-                <option value="all">All Skills</option>
-              </select>
-            </label>
-            <label>Difficulty
-              <select id="flt-difficulty">
-                <option value="all">All Difficulties</option>
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-                <option value="hard">Hard</option>
-              </select>
-            </label>
-            <div class="filter-field bank-diff-range-wrap" id="bank-diff-range-wrap">
-              <span class="filter-field-label">Difficulty (1–5) Range</span>
-              <div class="diff-range-controls">
-                <div class="diff-minmax-row">
-                  <label class="diff-sub-label">Min
-                    <select id="flt-diff-min" aria-label="Minimum Difficulty">
-                      <option value="1" selected>1</option>
-                      <option value="2">2</option>
-                      <option value="3">3</option>
-                      <option value="4">4</option>
-                      <option value="5">5</option>
-                    </select>
-                  </label>
-                  <span class="diff-dash" aria-hidden="true">–</span>
-                  <label class="diff-sub-label">Max
-                    <select id="flt-diff-max" aria-label="Maximum Difficulty">
-                      <option value="1">1</option>
-                      <option value="2">2</option>
-                      <option value="3">3</option>
-                      <option value="4">4</option>
-                      <option value="5" selected>5</option>
-                    </select>
-                  </label>
-                  <div class="diff-quick-btns" role="group" aria-label="Quick difficulty range presets">
-                    <button type="button" class="diff-quick-btn active" id="btn-diff-all">All</button>
-                    <button type="button" class="diff-quick-btn" id="btn-diff-3-5">3–5</button>
-                    <button type="button" class="diff-quick-btn" id="btn-diff-4-5">4–5</button>
-                  </div>
-                </div>
-                <div class="diff-levels-row" role="group" aria-label="Discrete difficulty levels">
-                  <button type="button" class="diff-level-chip" data-diff-level="1" aria-pressed="false">D1</button>
-                  <button type="button" class="diff-level-chip" data-diff-level="2" aria-pressed="false">D2</button>
-                  <button type="button" class="diff-level-chip" data-diff-level="3" aria-pressed="false">D3</button>
-                  <button type="button" class="diff-level-chip" data-diff-level="4" aria-pressed="false">D4</button>
-                  <button type="button" class="diff-level-chip" data-diff-level="5" aria-pressed="false">D5</button>
-                </div>
-              </div>
-            </div>
-            <label>Cognitive Level
-              <select id="flt-cognitive">
-                <option value="all">All Levels</option>
-                <option value="remember">Remember</option>
-                <option value="understand">Understand</option>
-                <option value="apply">Apply</option>
-                <option value="analyze">Analyze</option>
-                <option value="evaluate">Evaluate</option>
-              </select>
-            </label>
-            <label>Prerequisite
-              <select id="flt-prereq">
-                <option value="all">All Prerequisites</option>
-              </select>
-            </label>
-            <label>Type
-              <select id="flt-type">
-                <option value="all">All Types</option>
-                <option value="mcq">MCQ (Choices)</option>
-                <option value="spr">SPR (Grid-In)</option>
-              </select>
-            </label>
-            <label>Skill Tier
-              <select id="flt-skill-tier">
-                <option value="all">All Skill Tiers</option>
-                <option value="untested">Untested Skills</option>
-                <option value="weak">Weak Skills</option>
-              </select>
-            </label>
-            <label>Order
-              <select id="flt-sort">
-                <option value="default">Default Order</option>
-                <option value="shuffle">Shuffle (Random)</option>
-                <option value="weakness_first">Weakness Priority</option>
-                <option value="hardest_first">Hardest First (D5→D1)</option>
-                <option value="easiest_first">Easiest First (D1→D5)</option>
-                <option value="slowest_first">Slowest / Time-Traps First</option>
-              </select>
-            </label>
-            <label>Drill Size
-              <select id="flt-drill-count">
-                <option value="8">8</option>
-                <option value="10">10</option>
-                <option value="12">12</option>
-                <option value="15" selected>15</option>
-                <option value="20">20</option>
-                <option value="22">22 (Math Mod)</option>
-                <option value="27">27 (RW Mod)</option>
-                <option value="all">All</option>
-              </select>
-            </label>
-            <label class="bank-search-field">Search
-              <input type="text" id="flt-search" placeholder="Skill, prompt, ID, QID..." />
-            </label>
-          </div>
-
-          <div class="bank-multi-tray-bar">
-            <button type="button" class="btn btn-outline btn-xs bank-multi-tray-toggle" id="bank-multi-tray-toggle" aria-expanded="false" aria-controls="bank-multi-tray">
-              Multi-Select Chips (Sources / Domains / Skills / Cognitive) ▾
-            </button>
-          </div>
-
-          <div id="bank-multi-tray" class="bank-multi-tray hidden">
-            <div class="bank-multi-group">
-              <span class="bank-multi-group-label">Sources (Multi-Select)</span>
-              <div id="bank-multi-sources" class="bank-multi-chips"></div>
-            </div>
-            <div class="bank-multi-group">
-              <span class="bank-multi-group-label">Domains (Multi-Select)</span>
-              <div id="bank-multi-domains" class="bank-multi-chips"></div>
-            </div>
-            <div class="bank-multi-group">
-              <span class="bank-multi-group-label">Skills (Active Section / Domain)</span>
-              <div id="bank-multi-skills" class="bank-multi-chips"></div>
-            </div>
-            <div class="bank-multi-group">
-              <span class="bank-multi-group-label">Cognitive Levels</span>
-              <div id="bank-multi-cognitive" class="bank-multi-chips"></div>
-            </div>
-          </div>
-
-          <div class="chip-row">
-            <label class="toggle-chip"><input type="checkbox" id="flt-challenge" /> Challenge Only</label>
-            <label class="toggle-chip"><input type="checkbox" id="flt-marked" /> Marked for Review</label>
-            <label class="toggle-chip"><input type="checkbox" id="flt-incorrect" /> Answered Incorrectly</label>
-            <label class="toggle-chip"><input type="checkbox" id="flt-correct-only" /> Answered Correctly</label>
-            <label class="toggle-chip"><input type="checkbox" id="flt-unanswered" /> Unanswered Only</label>
-            <label class="toggle-chip"><input type="checkbox" id="flt-time-trap" /> Time Trap (&gt; target)</label>
-            <label class="toggle-chip"><input type="checkbox" id="flt-in-mj" /> In Miss Journal</label>
-            <label class="toggle-chip"><input type="checkbox" id="flt-fsrs-due" /> FSRS Due</label>
-            <label class="toggle-chip"><input type="checkbox" id="flt-has-graphics" /> Has Graph / PDF</label>
-          </div>
-
-          <div id="bank-active-filters-bar" class="active-filters-bar" aria-label="Active Filters"></div>
-        </article>
-
-        <article class="card">
-          <div id="bank-selection-bar" class="bank-selection-bar">
-            <div class="bank-selection-left">
-              <span class="badge badge-indigo tabular" id="bank-selection-count">0 selected</span>
-              <span class="muted" style="font-size:0.8rem;">Check questions below to cherry-pick a custom drill</span>
-            </div>
-            <div class="btn-row">
-              <button type="button" class="btn btn-outline btn-xs" id="bank-select-page-btn">Select Page</button>
-              <button type="button" class="btn btn-ghost btn-xs" id="bank-clear-selected-btn" disabled>Clear Selected</button>
-              <button type="button" class="btn btn-primary btn-xs" id="btn-launch-selected-drill" disabled>Launch Selected (0 Qs) →</button>
-            </div>
-          </div>
-          <div id="bank-pagination-top" class="pagination-bar"></div>
-          <div id="bank-question-list" class="question-table"></div>
-          <div id="bank-pagination-bottom" class="pagination-bar" style="margin-top:12px;"></div>
-        </article>
+        <div class="practice-quick-filters" id="practice-quick-filters">
+          <select id="flt-section" aria-label="Section filter">
+            <option value="all">All Sections</option>
+            <option value="RW">Reading &amp; Writing</option>
+            <option value="Math">Math</option>
+          </select>
+          <select id="flt-difficulty" aria-label="Difficulty filter">
+            <option value="all">All Difficulties</option>
+            <option value="hard">Hard</option>
+            <option value="medium">Medium</option>
+            <option value="easy">Easy</option>
+          </select>
+          <select id="flt-status" aria-label="Status filter">
+            <option value="all">All Statuses</option>
+            <option value="unanswered">Unsolved</option>
+            <option value="incorrect">Missed</option>
+            <option value="fsrs_due">FSRS Due</option>
+            <option value="marked">Flagged</option>
+          </select>
+          <select id="flt-skill" aria-label="Skill filter">
+            <option value="all">All Skills</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-xs" id="btn-more-filters" aria-expanded="false" aria-controls="practice-more-filters-drawer">
+            More filters <span class="tabular hidden" id="more-filters-count"></span>
+          </button>
+          <span class="muted tabular practice-stream-count" id="bank-count-summary">0 items</span>
+        </div>
       </div>
+
+      <div id="practice-more-filters-drawer" class="more-filters-drawer hidden" aria-label="Advanced question filters">
+        <div class="more-filters-grid">
+          <label>Source
+            <select id="flt-source">
+              <option value="all" selected>All Sources</option>
+              <option value="curated_starter">Starter Bank (Original)</option>
+              <option value="official_cb">Official CB (BYOD)</option>
+              <option value="imported">User Imported</option>
+            </select>
+          </label>
+          <label>Domain
+            <select id="flt-domain">
+              <option value="all">All 8 Domains</option>
+            </select>
+          </label>
+          <label>Cognitive Level
+            <select id="flt-cognitive">
+              <option value="all">All Levels</option>
+              <option value="remember">Remember</option>
+              <option value="understand">Understand</option>
+              <option value="apply">Apply</option>
+              <option value="analyze">Analyze</option>
+              <option value="evaluate">Evaluate</option>
+            </select>
+          </label>
+          <label>Prerequisite
+            <select id="flt-prereq">
+              <option value="all">All Prerequisites</option>
+            </select>
+          </label>
+          <label>Type
+            <select id="flt-type">
+              <option value="all">All Types</option>
+              <option value="mcq">MCQ (Choices)</option>
+              <option value="spr">SPR (Grid-In)</option>
+            </select>
+          </label>
+          <label>Skill Tier
+            <select id="flt-skill-tier">
+              <option value="all">All Skill Tiers</option>
+              <option value="untested">Untested Skills</option>
+              <option value="weak">Weak Skills</option>
+            </select>
+          </label>
+          <label>Order
+            <select id="flt-sort">
+              <option value="default">Default Order</option>
+              <option value="shuffle">Shuffle</option>
+              <option value="weakness_first">Weakness Priority</option>
+              <option value="hardest_first">Hardest First</option>
+              <option value="easiest_first">Easiest First</option>
+              <option value="slowest_first">Slowest First</option>
+            </select>
+          </label>
+          <label>Search
+            <input type="text" id="flt-search" placeholder="Skill, prompt, ID..." />
+          </label>
+        </div>
+
+        <div class="more-filters-checks">
+          <label class="toggle-chip"><input type="checkbox" id="flt-spoiler-shield" checked /> Bluebook Spoiler Shield (Active Mocks)</label>
+          <label class="toggle-chip"><input type="checkbox" id="flt-has-graphics" /> Has Graph / PDF</label>
+          <label class="toggle-chip"><input type="checkbox" id="flt-time-trap" /> Time Trap (&gt; target)</label>
+          <label class="toggle-chip"><input type="checkbox" id="flt-in-mj" /> In Miss Journal</label>
+          <label class="toggle-chip"><input type="checkbox" id="flt-challenge" /> Challenge Only</label>
+          <button type="button" class="btn btn-ghost btn-xs" id="btn-reset-filters">Reset filters</button>
+        </div>
+
+        <!-- Hidden compatibility controls for bank_filters.js sync -->
+        <div class="hidden" aria-hidden="true">
+          <select id="flt-diff-min"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
+          <select id="flt-diff-max"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option></select>
+          <select id="flt-drill-count"><option value="all" selected>All</option><option value="15">15</option></select>
+          <input type="checkbox" id="flt-marked" />
+          <input type="checkbox" id="flt-incorrect" />
+          <input type="checkbox" id="flt-correct-only" />
+          <input type="checkbox" id="flt-unanswered" />
+          <input type="checkbox" id="flt-fsrs-due" />
+        </div>
+        <div id="bank-active-filters-bar" class="active-filters-bar" aria-label="Active Filters"></div>
+      </div>
+
+      <div id="practice-pane-drill">
+        <div id="practice-empty-state" class="card empty-state-card hidden">
+          <h2>No questions match your current filters</h2>
+          <p class="muted">Broaden your section, difficulty, or status filters, or import official College Board PDFs.</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-empty-reset-filters">Reset filters</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-empty-open-import">Import PDF / JSON</button>
+          </div>
+        </div>
+        <div id="bank-browser-view" class="hidden" aria-hidden="true">
+          <div id="bank-question-list"></div>
+        </div>
 
       <!-- ZERO-CHROME FOCUS MODE SPLIT-PANE RUNNER -->
       <div id="bluebook-runner-view" class="hidden">
@@ -501,8 +314,8 @@
               <button type="button" class="hl-pen-btn pen-pink" data-hl-color="pink" title="Pink Highlighter">
                 <span class="hl-swatch"></span>
               </button>
-              <button type="button" class="hl-pen-btn pen-eraser" id="bb-eraser-btn" title="Eraser (click highlights to remove)">
-                ⌫
+              <button type="button" class="hl-pen-btn pen-eraser" id="bb-eraser-btn" title="Eraser (click highlights to remove)" aria-label="Eraser">
+                <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12V5z" /><path d="M12 9l6 6M18 9l-6 6" /></svg>
               </button>
               <button type="button" class="btn btn-ghost btn-xs" id="bb-clear-hl-btn" title="Clear all highlights on this passage">
                 Clear
@@ -512,22 +325,22 @@
               <span class="elim-abc-label">ABC</span>
             </button>
             <button type="button" class="btn btn-outline btn-xs hidden" id="bb-pdf-toggle-btn" title="Toggle between rendered Official CB PDF and selectable text">
-              📄 Official PDF
+              <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z" /><path d="M14 3v4h4" /></svg> Official PDF
             </button>
             <button type="button" class="btn btn-outline btn-xs" id="bb-mark-btn" title="Flag for Review (Shortcut: M)">
-              ⚑ Flag
+              <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h12l-2 4 2 4H5" /></svg> Flag
             </button>
             <button type="button" class="btn btn-outline btn-xs" id="bb-uncertain-btn" title="Mark Uncertain (Shortcut: U)">
               ? (U)
             </button>
             <button type="button" class="btn btn-outline btn-xs" id="bb-note-btn" title="Per-Question Scratch Note (Shortcut: N)">
-              🗒 Note
+              <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z" /><path d="M9 9h6M9 13h6M9 17h4" /></svg> Note
             </button>
             <button type="button" class="btn btn-outline btn-xs" id="bb-desmos-btn" title="Desmos SAT Calculator (D)">
-              🧮 Calc
+              <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1" /><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2" /></svg> Calc
             </button>
             <button type="button" class="btn btn-outline btn-xs" id="bb-ref-btn" title="SAT Math Reference Sheet (R)">
-              📐 Ref
+              <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16V4z" /><path d="M9 20v-4M14 20v-4" /></svg> Ref
             </button>
             <div class="tools-menu-wrap" id="bb-tools-wrap">
               <button type="button" class="btn btn-outline btn-xs" id="bb-tools-btn" aria-expanded="false" aria-haspopup="true" title="Line Reader, Text Size, Paper Dim, Zen &amp; Shortcuts">
@@ -537,7 +350,7 @@
                 <div class="tools-popover-section">
                   <div class="tools-popover-title">Focus &amp; Accessibility</div>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="bb-line-reader-btn" title="Line Reader Focus Aperture (L)">
-                    <span>📏 Line Reader (L)</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18M6 12h12" /></svg> Line Reader (L)</span>
                     <span class="badge tools-state-pill">Off</span>
                   </button>
                   <div class="tools-popover-row">
@@ -549,25 +362,25 @@
                     </div>
                   </div>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="bb-paper-dim-btn" title="Low-glare PDF / paper dimming">
-                    <span>🌗 Paper Dim</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 4v16" /></svg> Paper Dim</span>
                     <span class="badge tools-state-pill" id="bb-paper-dim-pill">Off</span>
                   </button>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="bb-xray-btn" title="Highlight punctuation boundaries, subordinators &amp; transitions (Shortcut: X)">
-                    <span>🔍 Clause X-Ray (X)</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg> Clause X-Ray (X)</span>
                     <span class="badge tools-state-pill" id="bb-xray-pill">Off</span>
                   </button>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="bb-antirush-btn" title="Warn once before submitting in under 12s">
-                    <span>🛡 Anti-Rush (&lt;12s)</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /></svg> Anti-Rush (&lt;12s)</span>
                     <span class="badge tools-state-pill" id="bb-antirush-pill">On</span>
                   </button>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="bb-scratch-btn" title="Session Scratchpad">
-                    <span>📝 Scratchpad</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z" /></svg> Scratchpad</span>
                   </button>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="bb-zen-btn" title="Zen Fullscreen Mode (F)">
-                    <span>⛶ Zen Fullscreen (F)</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg> Zen Fullscreen (F)</span>
                   </button>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="bb-shortcuts-btn" title="View Keyboard Shortcuts (?)">
-                    <span>⌨️ Shortcuts (?)</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1" /><path d="M7 10h2M11 10h2M15 10h2M8 14h8" /></svg> Shortcuts (?)</span>
                   </button>
                 </div>
               </div>
@@ -605,7 +418,7 @@
               <div id="bb-prompt-content" class="prompt-body"></div>
 
               <div class="bb-hint-row hidden" id="bb-hint-row">
-                <button type="button" class="btn btn-outline btn-xs" id="bb-hint-toggle-btn" aria-expanded="false">💡 Show Hint</button>
+                <button type="button" class="btn btn-outline btn-xs" id="bb-hint-toggle-btn" aria-expanded="false">Show Hint</button>
                 <div id="bb-hint-box" class="bb-hint-box hidden"></div>
               </div>
 
@@ -623,14 +436,15 @@
                   <button type="button" class="btn btn-primary" id="bb-submit-btn">Check Answer</button>
                   <button type="button" class="btn btn-secondary" id="bb-next-btn">Next →</button>
                 </div>
-                <button type="button" class="btn btn-outline btn-sm hidden" id="bb-finish-drill-btn">Finish &amp; Summary ✓</button>
+                <button type="button" class="btn btn-outline btn-sm hidden" id="bb-finish-drill-btn">Finish &amp; Summary</button>
               </div>
 
               <div class="kbd-hint-row muted">
-                Shortcuts: <kbd>A</kbd>–<kbd>D</kbd> select · <kbd>Enter</kbd> check/next · <kbd>←</kbd><kbd>→</kbd> move · <kbd>G</kbd> grid · <kbd>E</kbd> elim · <kbd>M</kbd> flag · <kbd>U</kbd> uncertain · <kbd>N</kbd> note · <kbd>L</kbd> line · <kbd>D</kbd> Desmos · <kbd>R</kbd> ref · <kbd>H</kbd> clock · <kbd>F</kbd> zen
+                <kbd>A</kbd>–<kbd>D</kbd> select · <kbd>Shift+A–D</kbd> cross out · <kbd>Enter</kbd> check/next · <kbd>X</kbd> X-Ray · <kbd>D</kbd> Desmos · <kbd>F</kbd> focus · <button type="button" class="inline-kbd-help-btn" id="bb-shortcuts-btn" title="Open Keyboard Shortcuts (?)"><kbd>?</kbd> All shortcuts</button>
               </div>
 
               <div id="bb-feedback-box" class="feedback-card hidden"></div>
+              <div id="bb-auto-miss-strip" class="auto-miss-strip hidden" aria-label="Quick mistake tag"></div>
             </div>
           </div>
 
@@ -645,27 +459,26 @@
                 <button type="button" class="drawer-tab" data-drawer-tab="scratch" id="bb-tab-scratch">Scratchpad</button>
               </div>
               <div class="btn-row">
-                <button type="button" class="btn btn-outline btn-xs" id="desmos-cheat-toggle">Recipes</button>
                 <button type="button" class="btn btn-outline btn-xs" id="bb-drawer-reset-pos-btn" title="Reset drawer position">Reset Pos</button>
-                <a class="btn btn-outline btn-xs" href="https://www.desmos.com/testing/cb-digital-sat/graphing" target="_blank" rel="noopener">Pop Out ↗</a>
-                <button type="button" class="btn btn-secondary btn-xs" id="desmos-close-btn">✕</button>
+                <button type="button" class="btn btn-secondary btn-xs" id="desmos-close-btn" aria-label="Close calculator drawer">Close</button>
               </div>
             </div>
 
-            <div id="bb-desmos-panel">
-              <div id="desmos-cheatsheet" class="desmos-cheatsheet hidden">
-                <h4>High-Speed Digital SAT Desmos Recipes</h4>
+            <div id="bb-desmos-panel" class="drawer-scroll-panel">
+              <div class="desmos-companion-card">
+                <div class="desmos-companion-head">
+                  <strong>Official Digital SAT Desmos Calculator</strong>
+                  <p class="muted">Opens the exact College Board SAT graphing calculator in a side-by-side companion window. Reference Sheet and Scratchpad run 100% offline.</p>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary btn-sm" data-launch-desmos="1">Open Official SAT Desmos ↗</button>
+                  <button type="button" class="btn btn-outline btn-xs" id="desmos-cheat-toggle">Toggle Recipes</button>
+                </div>
+              </div>
+              <div id="desmos-cheatsheet" class="desmos-cheatsheet">
+                <h4>Offline Digital SAT Desmos Speed Recipes</h4>
                 <div id="bb-desmos-recipes"></div>
               </div>
-              <iframe
-                id="desmos-iframe"
-                title="Desmos SAT Graphing Calculator"
-                loading="lazy"
-                referrerpolicy="no-referrer"
-              ></iframe>
-              <p class="desmos-fallback-note muted">
-                If embed is blocked by frame policy, click <strong>Pop Out ↗</strong> to open Official SAT Desmos.
-              </p>
             </div>
 
             <div id="bb-ref-panel" class="drawer-scroll-panel hidden">
@@ -708,8 +521,8 @@
                 <div class="nav-summary-pills" id="bb-nav-summary-pills"></div>
                 <div class="nav-jump-row">
                   <button type="button" class="btn btn-outline btn-xs" id="bb-nav-next-unanswered">Next Unanswered →</button>
-                  <button type="button" class="btn btn-outline btn-xs" id="bb-nav-first-flagged">First Flagged ⚑</button>
-                  <button type="button" class="btn btn-outline btn-xs" id="bb-nav-next-flagged">Next Flagged ⚑ →</button>
+                  <button type="button" class="btn btn-outline btn-xs" id="bb-nav-first-flagged">First Flagged</button>
+                  <button type="button" class="btn btn-outline btn-xs" id="bb-nav-next-flagged">Next Flagged →</button>
                 </div>
                 <div class="pill-filter-group nav-popover-filters" id="bb-nav-popover-filters" role="group" aria-label="Palette filter">
                   <button type="button" class="filter-pill active" data-bb-nav-filter="all">All</button>
@@ -734,14 +547,14 @@
             <button type="button" class="btn btn-secondary btn-sm" id="bb-bottom-prev-btn">Back</button>
             <button type="button" class="btn btn-primary btn-sm" id="bb-bottom-submit-btn">Check</button>
             <button type="button" class="btn btn-secondary btn-sm" id="bb-bottom-next-btn">Next</button>
-            <button type="button" class="btn btn-outline btn-sm hidden" id="bb-bottom-finish-btn">Summary ✓</button>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="bb-bottom-finish-btn">Summary</button>
           </div>
         </footer>
       </div>
-    </section>
+      </div>
 
-    <!-- TAB 3: ADAPTIVE MOCK EXAM -->
-    <section id="tab-mock" class="tab-panel">
+      <!-- SUB-MODE 2: ADAPTIVE MOCK EXAM -->
+      <div id="practice-pane-mock" class="practice-subpane hidden">
       <div id="mock-setup-view">
         <article class="card">
           <div class="card-header">
@@ -820,17 +633,17 @@
               <button type="button" class="hl-pen-btn pen-yellow" data-mock-hl="yellow" title="Yellow Highlighter"><span class="hl-swatch"></span></button>
               <button type="button" class="hl-pen-btn pen-mint" data-mock-hl="mint" title="Mint Highlighter"><span class="hl-swatch"></span></button>
               <button type="button" class="hl-pen-btn pen-pink" data-mock-hl="pink" title="Pink Highlighter"><span class="hl-swatch"></span></button>
-              <button type="button" class="hl-pen-btn pen-eraser" id="mock-eraser-btn" title="Eraser">⌫</button>
+              <button type="button" class="hl-pen-btn pen-eraser" id="mock-eraser-btn" title="Eraser" aria-label="Eraser"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12V5z" /><path d="M12 9l6 6M18 9l-6 6" /></svg></button>
             </div>
             <button type="button" class="btn btn-outline btn-xs" id="mock-elim-mode-btn" title="Answer Eliminator Mode (E)">
               <span class="elim-abc-label">ABC</span>
             </button>
-            <button type="button" class="btn btn-outline btn-xs hidden" id="mock-pdf-toggle-btn">📄 Official PDF</button>
-            <button type="button" class="btn btn-outline btn-xs" id="mock-mark-btn" title="Flag for Review (M)">⚑ Flag</button>
+            <button type="button" class="btn btn-outline btn-xs hidden" id="mock-pdf-toggle-btn"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z" /><path d="M14 3v4h4" /></svg> Official PDF</button>
+            <button type="button" class="btn btn-outline btn-xs" id="mock-mark-btn" title="Flag for Review (M)"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h12l-2 4 2 4H5" /></svg> Flag</button>
             <button type="button" class="btn btn-outline btn-xs" id="mock-uncertain-btn" title="Mark Uncertain (U)">? (U)</button>
-            <button type="button" class="btn btn-outline btn-xs" id="mock-note-btn" title="Per-Question Scratch Note (N)">🗒 Note</button>
-            <button type="button" class="btn btn-outline btn-xs" id="mock-desmos-btn" title="Desmos SAT Calculator (D)">🧮 Calc</button>
-            <button type="button" class="btn btn-outline btn-xs" id="mock-ref-btn" title="Math Reference Sheet (R)">📐 Ref</button>
+            <button type="button" class="btn btn-outline btn-xs" id="mock-note-btn" title="Per-Question Scratch Note (N)"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z" /><path d="M9 9h6M9 13h6M9 17h4" /></svg> Note</button>
+            <button type="button" class="btn btn-outline btn-xs" id="mock-desmos-btn" title="Desmos SAT Calculator (D)"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1" /><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2" /></svg> Calc</button>
+            <button type="button" class="btn btn-outline btn-xs" id="mock-ref-btn" title="Math Reference Sheet (R)"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16V4z" /><path d="M9 20v-4M14 20v-4" /></svg> Ref</button>
             <div class="tools-menu-wrap" id="mock-tools-wrap">
               <button type="button" class="btn btn-outline btn-xs" id="mock-tools-btn" aria-expanded="false" aria-haspopup="true" title="Line Reader, Text Size, Paper Dim, Zen &amp; Shortcuts">
                 Tools ▾
@@ -839,7 +652,7 @@
                 <div class="tools-popover-section">
                   <div class="tools-popover-title">Focus &amp; Accessibility</div>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="mock-line-reader-btn" title="Line Reader Focus Aperture (L)">
-                    <span>📏 Line Reader (L)</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18M6 12h12" /></svg> Line Reader (L)</span>
                     <span class="badge tools-state-pill">Off</span>
                   </button>
                   <div class="tools-popover-row">
@@ -851,17 +664,17 @@
                     </div>
                   </div>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="mock-paper-dim-btn" title="Low-glare PDF / paper dimming">
-                    <span>🌗 Paper Dim</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 4v16" /></svg> Paper Dim</span>
                     <span class="badge tools-state-pill" id="mock-paper-dim-pill">Off</span>
                   </button>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="mock-scratch-btn" title="Module Scratchpad">
-                    <span>📝 Scratchpad</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z" /></svg> Scratchpad</span>
                   </button>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="mock-zen-btn" title="Zen Fullscreen Mode (F)">
-                    <span>⛶ Zen Fullscreen (F)</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg> Zen Fullscreen (F)</span>
                   </button>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="mock-shortcuts-btn" title="View Keyboard Shortcuts (?)">
-                    <span>⌨️ Shortcuts (?)</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1" /><path d="M7 10h2M11 10h2M15 10h2M8 14h8" /></svg> Shortcuts (?)</span>
                   </button>
                 </div>
               </div>
@@ -880,7 +693,7 @@
             <span class="badge badge-warn">5-Min Alert</span>
             <strong>5 minutes remaining in this module</strong>
           </div>
-          <button type="button" class="btn btn-ghost btn-xs" id="mock-five-min-dismiss" aria-label="Dismiss 5-minute alert">✕</button>
+          <button type="button" class="btn btn-ghost btn-xs" id="mock-five-min-dismiss" aria-label="Dismiss 5-minute alert">Close</button>
         </div>
 
         <div id="mock-break-banner" class="milestone-card hidden">
@@ -948,18 +761,25 @@
               <button type="button" class="drawer-tab" data-mock-drawer-tab="scratch" id="mock-tab-scratch">Scratchpad</button>
             </div>
             <div class="btn-row">
-              <button type="button" class="btn btn-outline btn-xs" id="mock-desmos-cheat-toggle">Recipes</button>
               <button type="button" class="btn btn-outline btn-xs" id="mock-drawer-reset-pos-btn" title="Reset drawer position">Reset Pos</button>
-              <a class="btn btn-outline btn-xs" href="https://www.desmos.com/testing/cb-digital-sat/graphing" target="_blank" rel="noopener">Pop Out ↗</a>
-              <button type="button" class="btn btn-secondary btn-xs" id="mock-calc-close-btn">✕</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="mock-calc-close-btn" aria-label="Close calculator drawer">Close</button>
             </div>
           </div>
-          <div id="mock-desmos-panel">
-            <div id="mock-desmos-cheatsheet" class="desmos-cheatsheet hidden">
-              <h4>High-Speed Digital SAT Desmos Recipes</h4>
+          <div id="mock-desmos-panel" class="drawer-scroll-panel">
+            <div class="desmos-companion-card">
+              <div class="desmos-companion-head">
+                <strong>Official Digital SAT Desmos Calculator</strong>
+                <p class="muted">Launch the official College Board SAT graphing calculator in a companion window beside your mock.</p>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" data-launch-desmos="1">Open Official SAT Desmos ↗</button>
+                <button type="button" class="btn btn-outline btn-xs" id="mock-desmos-cheat-toggle">Toggle Recipes</button>
+              </div>
+            </div>
+            <div id="mock-desmos-cheatsheet" class="desmos-cheatsheet">
+              <h4>Offline Digital SAT Desmos Speed Recipes</h4>
               <div id="mock-desmos-recipes"></div>
             </div>
-            <iframe id="mock-desmos-iframe" title="Mock Desmos" style="width:100%;height:390px;border:1px solid var(--border);border-radius:10px;"></iframe>
           </div>
           <div id="mock-ref-panel" class="drawer-scroll-panel hidden">
             <div id="mock-ref-content"></div>
@@ -994,8 +814,8 @@
                 <div class="nav-summary-pills" id="mock-nav-summary-pills"></div>
                 <div class="nav-jump-row">
                   <button type="button" class="btn btn-outline btn-xs" id="mock-nav-next-unanswered">Next Unanswered →</button>
-                  <button type="button" class="btn btn-outline btn-xs" id="mock-nav-first-flagged">First Flagged ⚑</button>
-                  <button type="button" class="btn btn-outline btn-xs" id="mock-nav-next-flagged">Next Flagged ⚑ →</button>
+                  <button type="button" class="btn btn-outline btn-xs" id="mock-nav-first-flagged">First Flagged</button>
+                  <button type="button" class="btn btn-outline btn-xs" id="mock-nav-next-flagged">Next Flagged →</button>
                 </div>
                 <div class="pill-filter-group nav-popover-filters" id="mock-nav-popover-filters" role="group" aria-label="Mock palette filter">
                   <button type="button" class="filter-pill active" data-mock-nav-filter="all">All</button>
@@ -1033,10 +853,10 @@
           <div id="mock-report-body"></div>
         </article>
       </div>
-    </section>
+      </div>
 
-    <!-- TAB 4: QUESTION RUSH -->
-    <section id="tab-rush" class="tab-panel">
+      <!-- SUB-MODE 3: QUESTION RUSH -->
+      <div id="practice-pane-rush" class="practice-subpane hidden">
       <div id="rush-setup-card" class="card">
         <div class="card-header">
           <div>
@@ -1095,10 +915,10 @@
             <span class="badge badge-warn tabular" id="rush-streak">Streak: 0 (1x)</span>
           </div>
           <div class="bb-right">
-            <button type="button" class="btn btn-outline btn-xs hidden" id="rush-pdf-toggle-btn">📄 Official PDF</button>
-            <button type="button" class="btn btn-outline btn-xs" id="rush-desmos-btn" title="Desmos SAT Calculator (D)">🧮 Calc (D)</button>
-            <button type="button" class="btn btn-outline btn-xs" id="rush-ref-btn" title="Math Reference Sheet (R)">📐 Ref (R)</button>
-            <button type="button" class="btn btn-outline btn-xs" id="rush-scratch-btn" title="Scratchpad">📝 Scratch</button>
+            <button type="button" class="btn btn-outline btn-xs hidden" id="rush-pdf-toggle-btn"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z" /><path d="M14 3v4h4" /></svg> Official PDF</button>
+            <button type="button" class="btn btn-outline btn-xs" id="rush-desmos-btn" title="Desmos SAT Calculator (D)"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1" /><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2" /></svg> Calc (D)</button>
+            <button type="button" class="btn btn-outline btn-xs" id="rush-ref-btn" title="Math Reference Sheet (R)"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16V4z" /><path d="M9 20v-4M14 20v-4" /></svg> Ref (R)</button>
+            <button type="button" class="btn btn-outline btn-xs" id="rush-scratch-btn" title="Scratchpad"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z" /></svg> Scratch</button>
             <div class="tools-menu-wrap" id="rush-tools-wrap">
               <button type="button" class="btn btn-outline btn-xs" id="rush-tools-btn" aria-expanded="false" aria-haspopup="true" title="Line Reader, Text Size, Paper Dim, Zen &amp; Shortcuts">
                 Tools ▾
@@ -1107,7 +927,7 @@
                 <div class="tools-popover-section">
                   <div class="tools-popover-title">Focus &amp; Accessibility</div>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="rush-line-reader-btn" title="Line Reader Focus Aperture (L)">
-                    <span>📏 Line Reader (L)</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18M6 12h12" /></svg> Line Reader (L)</span>
                     <span class="badge tools-state-pill">Off</span>
                   </button>
                   <div class="tools-popover-row">
@@ -1119,14 +939,14 @@
                     </div>
                   </div>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="rush-paper-dim-btn" title="Low-glare PDF / paper dimming">
-                    <span>🌗 Paper Dim</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 4v16" /></svg> Paper Dim</span>
                     <span class="badge tools-state-pill" id="rush-paper-dim-pill">Off</span>
                   </button>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="rush-zen-btn" title="Zen Fullscreen Mode (F)">
-                    <span>⛶ Zen Fullscreen (F)</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg> Zen Fullscreen (F)</span>
                   </button>
                   <button type="button" class="btn btn-outline btn-xs tools-popover-item" id="rush-shortcuts-btn" title="View Keyboard Shortcuts (?)">
-                    <span>⌨️ Shortcuts (?)</span>
+                    <span><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1" /><path d="M7 10h2M11 10h2M15 10h2M8 14h8" /></svg> Shortcuts (?)</span>
                   </button>
                 </div>
               </div>
@@ -1163,18 +983,25 @@
               <button type="button" class="drawer-tab" data-rush-drawer-tab="scratch" id="rush-tab-scratch">Scratchpad</button>
             </div>
             <div class="btn-row">
-              <button type="button" class="btn btn-outline btn-xs" id="rush-desmos-cheat-toggle">Recipes</button>
               <button type="button" class="btn btn-outline btn-xs" id="rush-drawer-reset-pos-btn" title="Reset drawer position">Reset Pos</button>
-              <a class="btn btn-outline btn-xs" href="https://www.desmos.com/testing/cb-digital-sat/graphing" target="_blank" rel="noopener">Pop Out ↗</a>
-              <button type="button" class="btn btn-secondary btn-xs" id="rush-calc-close-btn">✕</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="rush-calc-close-btn" aria-label="Close calculator drawer">Close</button>
             </div>
           </div>
-          <div id="rush-desmos-panel">
-            <div id="rush-desmos-cheatsheet" class="desmos-cheatsheet hidden">
-              <h4>High-Speed Digital SAT Desmos Recipes</h4>
+          <div id="rush-desmos-panel" class="drawer-scroll-panel">
+            <div class="desmos-companion-card">
+              <div class="desmos-companion-head">
+                <strong>Official Digital SAT Desmos Calculator</strong>
+                <p class="muted">Open the official College Board SAT graphing calculator in a companion window.</p>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" data-launch-desmos="1">Open Official SAT Desmos ↗</button>
+                <button type="button" class="btn btn-outline btn-xs" id="rush-desmos-cheat-toggle">Toggle Recipes</button>
+              </div>
+            </div>
+            <div id="rush-desmos-cheatsheet" class="desmos-cheatsheet">
+              <h4>Offline Digital SAT Desmos Speed Recipes</h4>
               <div id="rush-desmos-recipes"></div>
             </div>
-            <iframe id="rush-desmos-iframe" title="Rush Desmos" style="width:100%;height:390px;border:1px solid var(--border);border-radius:10px;"></iframe>
           </div>
           <div id="rush-ref-panel" class="drawer-scroll-panel hidden">
             <div id="rush-ref-content"></div>
@@ -1194,83 +1021,46 @@
         <div id="rush-summary-body"></div>
         <button class="btn btn-primary" id="rush-again-btn">Play Again</button>
       </div>
+      </div>
     </section>
 
-    <!-- TAB 5: MISS JOURNAL & COLD RE-SOLVE -->
-    <section id="tab-miss-journal" class="tab-panel">
-      <div class="mj-bento-summary" id="mj-summary-bento"></div>
-      <div id="mj-rule-deck-section" class="bento-section hidden"></div>
+    <!-- VIEW 3: REVIEW (DUE QUEUE | MISS JOURNAL | VOCAB) -->
+    <section id="tab-review" class="tab-panel view-centered" role="tabpanel" aria-labelledby="tab-btn-review">
+      <div class="submode-tabs review-subtabs" id="review-subtabs" role="tablist" aria-label="Review sections">
+        <button type="button" class="submode-btn active" id="sub-review-due" data-review-mode="due" role="tab" aria-selected="true">Due Queue</button>
+        <button type="button" class="submode-btn" id="sub-review-journal" data-review-mode="journal" role="tab" aria-selected="false">Miss Journal</button>
+        <button type="button" class="submode-btn" id="sub-review-vocab" data-review-mode="vocab" role="tab" aria-selected="false">Vocab</button>
+      </div>
 
-      <div class="mj-layout-grid">
+      <!-- REVIEW SUB-PANE 1: DUE QUEUE (DEFAULT) -->
+      <div id="review-pane-due" class="review-subpane">
         <article class="card">
           <div class="card-header">
             <div>
-              <h2 id="mj-form-title">+ Log SAT Question Miss</h2>
-              <p class="muted">Log Bluebook Practice 4/5/6 misses or Bank items with the 3-column autopsy</p>
+              <h2>FSRS-6 Due Queue &amp; Cold Re-Solve</h2>
+              <p class="muted" id="review-due-subtitle">Unresolved misses scheduled at optimal forgetting-curve intervals</p>
             </div>
+            <button type="button" class="btn btn-primary" id="btn-start-review-session">Start Review Session</button>
           </div>
-          <form id="mj-form" class="form-grid">
-            <input type="hidden" id="mj-edit-id" value="" />
-            <label>Question ID (e.g. PT6-RW-M2-19 or CB-b771d175)
-              <input type="text" id="mj-qid" required placeholder="PT6-RW-M2-19" />
-            </label>
-            <label>Day Logged (1–8)
-              <input type="number" id="mj-day" min="1" max="8" value="1" required />
-            </label>
-            <label>Section
-              <select id="mj-section">
-                <option value="RW">Reading &amp; Writing</option>
-                <option value="Math">Math</option>
-              </select>
-            </label>
-            <label>Domain
-              <select id="mj-domain"></select>
-            </label>
-            <label>Skill (optional)
-              <input type="text" id="mj-skill" placeholder="e.g., Boundaries, Linear equations" />
-            </label>
-            <label>CB QID (optional)
-              <input type="text" id="mj-cb-qid" placeholder="e.g., c3397d25" />
-            </label>
-            <label class="full-span">Root-Cause Category
-              <select id="mj-root-cause">
-                <option value="">Auto-Detect (from autopsy notes)</option>
-                <option value="conceptual">Conceptual Gap</option>
-                <option value="careless">Careless / Arithmetic</option>
-                <option value="misread_trap">Misread / Trap</option>
-                <option value="pacing_panic">Pacing / Panic</option>
-                <option value="desmos_missed">Desmos Shortcut Missed</option>
-              </select>
-            </label>
-            <label class="full-span">Why I Missed / Guessed / Slowed Down
-              <textarea id="mj-why" rows="2" required placeholder="e.g., Misread independent clause boundary after interrupting appositive..."></textarea>
-            </label>
-            <label class="full-span">Why the Trap Looked Tempting
-              <textarea id="mj-trap" rows="2" required placeholder="e.g., Comma before 'however' looked natural in speech..."></textarea>
-            </label>
-            <label class="full-span">Fixing Rule / Desmos Shortcut
-              <textarea id="mj-rule" rows="2" required placeholder="e.g., Apply Period = Semicolon Twin Rule; two full clauses require ; or . or ,+FANBOYS"></textarea>
-            </label>
-            <label class="full-span">Tags (optional, comma-separated)
-              <input type="text" id="mj-tags" placeholder="e.g., desmos, not-trap, pt5" />
-            </label>
-            <div class="full-span form-actions">
-              <button type="submit" class="btn btn-primary" id="mj-submit-btn">Save to Miss Journal</button>
-              <button type="button" class="btn btn-secondary hidden" id="mj-cancel-edit-btn">Cancel Edit</button>
-              <span class="muted" id="mj-form-status"></span>
-            </div>
-          </form>
+          <div id="review-due-list" class="stack-list"></div>
         </article>
+      </div>
+
+      <!-- REVIEW SUB-PANE 2: MISS JOURNAL -->
+      <div id="review-pane-journal" class="review-subpane hidden">
+        <div class="mj-bento-summary" id="mj-summary-bento"></div>
+        <div id="mj-rule-deck-section" class="bento-section hidden"></div>
 
         <article class="card">
           <div class="card-header">
             <div>
-              <h2>Logged Misses &amp; Cold Re-Solve Status</h2>
-              <p class="muted">FSRS-6 cold re-solve queue + active-recall fixing rules + 3-Q analogous micro-drills</p>
+              <h2>Miss Journal &amp; Cold Re-Solve Log</h2>
+              <p class="muted">Wrong answers log automatically during drills; refine root causes or fixing rules anytime</p>
             </div>
             <div class="mj-export-bar">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-manual-miss">+ Log manually</button>
               <label class="mj-setting-inline" title="Target FSRS-6 retention rate (0.85–0.95)">
-                <span>FSRS Retention</span>
+                <span>Retention</span>
                 <select id="mj-fsrs-retention">
                   <option value="0.85">0.85</option>
                   <option value="0.90" selected>0.90</option>
@@ -1280,12 +1070,67 @@
               </label>
               <label class="toggle-chip mj-auto-fsrs-chip" title="Auto-apply FSRS rating when advancing past an unrated Cold Re-Solve question">
                 <input type="checkbox" id="mj-auto-fsrs-toggle" checked />
-                <span>Auto-FSRS on Next</span>
+                <span>Auto-FSRS</span>
               </label>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-rule-deck">🧠 Rule Active-Recall Deck (Optional)</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-toggle-rule-deck">Rule Deck</button>
               <a class="btn btn-outline btn-sm" href="/api/miss-journal/export?format=md" download="sat_miss_journal.md">Export MD</a>
               <a class="btn btn-outline btn-sm" href="/api/miss-journal/export?format=csv" download="sat_miss_journal.csv">Export CSV</a>
             </div>
+          </div>
+
+          <div id="mj-manual-drawer" class="mj-manual-drawer hidden">
+            <h3 id="mj-form-title" style="margin:0 0 8px;">Log SAT Question Miss</h3>
+            <form id="mj-form" class="form-grid">
+              <input type="hidden" id="mj-edit-id" value="" />
+              <label>Question ID
+                <input type="text" id="mj-qid" required placeholder="e.g. RW-SEC-006" />
+              </label>
+              <label>Study Day
+                <input type="number" id="mj-day" min="1" max="365" value="1" required />
+              </label>
+              <label>Section
+                <select id="mj-section">
+                  <option value="RW">Reading &amp; Writing</option>
+                  <option value="Math">Math</option>
+                </select>
+              </label>
+              <label>Domain
+                <select id="mj-domain"></select>
+              </label>
+              <label>Skill (optional)
+                <input type="text" id="mj-skill" placeholder="e.g. Boundaries, Linear equations" />
+              </label>
+              <label>CB QID (optional)
+                <input type="text" id="mj-cb-qid" placeholder="e.g. c3397d25" />
+              </label>
+              <label class="full-span">Root-Cause Category
+                <select id="mj-root-cause">
+                  <option value="">Auto-Detect</option>
+                  <option value="conceptual">Conceptual Gap</option>
+                  <option value="careless">Careless / Arithmetic</option>
+                  <option value="misread_trap">Misread / Trap</option>
+                  <option value="pacing_panic">Pacing / Panic</option>
+                  <option value="desmos_missed">Desmos Shortcut Missed</option>
+                </select>
+              </label>
+              <label class="full-span">Why I Missed / Slowed Down
+                <textarea id="mj-why" rows="2" required placeholder="What conceptual gap, misread, or careless step happened?"></textarea>
+              </label>
+              <label class="full-span">Why the Trap Looked Tempting
+                <textarea id="mj-trap" rows="2" required placeholder="Why did the distractor look plausible?"></textarea>
+              </label>
+              <label class="full-span">Fixing Rule / Desmos Shortcut
+                <textarea id="mj-rule" rows="2" required placeholder="Repeatable rule or Desmos move to prevent repeat"></textarea>
+              </label>
+              <label class="full-span">Tags (optional, comma-separated)
+                <input type="text" id="mj-tags" placeholder="e.g. boundaries, desmos, trap" />
+              </label>
+              <div class="full-span form-actions">
+                <button type="submit" class="btn btn-primary" id="mj-submit-btn">Save to Miss Journal</button>
+                <button type="button" class="btn btn-secondary hidden" id="mj-cancel-edit-btn">Cancel Edit</button>
+                <span class="muted" id="mj-form-status"></span>
+              </div>
+            </form>
           </div>
 
           <div class="mj-multi-filter-bar">
@@ -1304,18 +1149,16 @@
                   <button type="button" class="filter-pill active" data-mj-status="all">All</button>
                   <button type="button" class="filter-pill" data-mj-status="unresolved">Unresolved</button>
                   <button type="button" class="filter-pill" data-mj-status="due">Due Today</button>
-                  <button type="button" class="filter-pill" data-mj-status="resolved">Cold Resolved ✓</button>
+                  <button type="button" class="filter-pill" data-mj-status="resolved">Cold Resolved</button>
                 </div>
               </div>
             </div>
             <div class="mj-filter-controls-row">
               <input type="text" id="mj-search" placeholder="Search ID, rule, trap, domain, tag..." style="max-width:260px;" />
-              <button type="button" class="mj-tag-chip" id="mj-quick-pt5-chip" data-mj-quick-tag="pt5" title="Filter to Practice 5 (#pt5) items">#pt5</button>
-              <button type="button" class="mj-tag-chip" id="mj-quick-pt6-chip" data-mj-quick-tag="pt6" title="Filter to Practice 6 (#pt6) items">#pt6</button>
               <div id="mj-active-tag-chip" class="hidden"></div>
               <span class="badge tabular mj-count-badge" id="mj-count-badge">Showing 0 of 0</span>
-              <button type="button" class="btn btn-ghost btn-xs" id="mj-clear-filters-btn">Clear Filters</button>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-launch-filtered-cold">Launch Filtered Cold Re-Solve (0) →</button>
+              <button type="button" class="btn btn-ghost btn-xs" id="mj-clear-filters-btn">Clear</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-launch-filtered-cold">Cold Re-Solve (0) →</button>
             </div>
           </div>
           <div id="mj-recurring-errors" style="margin-bottom:14px;"></div>
@@ -1326,198 +1169,345 @@
           <div id="mj-list" class="mj-cards-list"></div>
         </article>
       </div>
-    </section>
 
-    <!-- TAB 6: EXAM-DAY TIPS & SHORTCUTS -->
-    <section id="tab-tips" class="tab-panel">
-      <article class="card">
-        <div class="card-header">
-          <div>
-            <h2>Exam-Day Tips, Desmos Shortcuts &amp; Packlist</h2>
-            <p class="muted" id="tips-subtitle">High-yield mechanical shortcuts, YouTube cram guides, and Dec 5 test-day readiness checklist</p>
-          </div>
-          <span class="badge badge-indigo" id="tips-buffer-badge">Bluebook Buffer: ~50 pts</span>
-        </div>
-
-        <div class="tips-controls">
-          <input type="text" id="tips-search" placeholder="Search rules, triggers, formulas, creators (e.g. Vieta, Desmos, Semicolon)..." />
-          <div class="pill-filter-group" id="tips-category-pills">
-            <button type="button" class="filter-pill active" data-tips-cat="all">All</button>
-            <button type="button" class="filter-pill" data-tips-cat="RW">RW</button>
-            <button type="button" class="filter-pill" data-tips-cat="Math">Math</button>
-            <button type="button" class="filter-pill" data-tips-cat="Desmos">Desmos</button>
-            <button type="button" class="filter-pill" data-tips-cat="youtube">YouTube Guides</button>
-            <button type="button" class="filter-pill" data-tips-cat="packlist">Exam-Day Packlist</button>
-          </div>
-        </div>
-      </article>
-
-      <div id="tips-categories-container"></div>
-      <div id="tips-youtube-container"></div>
-      <div id="tips-packlist-container"></div>
-    </section>
-
-    <!-- TAB 7: VOCAB BUILDER (OPTIONAL · FSRS-6) -->
-    <section id="tab-vocab" class="tab-panel">
-      <article class="card">
-        <div class="card-header">
-          <div>
-            <h2>SAT Vocab Builder (Optional) — FSRS-6 Spaced Repetition</h2>
-            <p class="muted" id="vocab-stats-line">120 high-frequency Words-in-Context cards</p>
-          </div>
-          <div class="btn-row">
-            <select id="vocab-filter">
-              <option value="due">Due Queue</option>
-              <option value="all">All Cards</option>
-              <option value="high_frequency">High Frequency</option>
-              <option value="challenge">Challenge Tier</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="vocab-card-stage" class="vocab-stage">
-          <div id="vocab-empty" class="hidden muted">All due cards reviewed! Switch to "All Cards" to keep drilling.</div>
-          <div id="vocab-flashcard" class="flashcard">
-            <div class="flashcard-top">
-              <span class="badge badge-navy" id="voc-pos">verb</span>
-              <span class="badge" id="voc-tier">high_frequency</span>
-              <span class="muted tabular" id="voc-srs-info">New card</span>
-            </div>
-            <h3 class="vocab-word" id="voc-word">—</h3>
-            <button class="btn btn-primary" id="voc-reveal-btn">Show Definition &amp; Trap Contrast (Space)</button>
-
-            <div id="voc-back" class="vocab-back hidden">
-              <p class="voc-def" id="voc-def"></p>
-              <blockquote class="voc-ctx serif-prose" id="voc-ctx"></blockquote>
-              <div class="voc-syns" id="voc-syns"></div>
-              <div class="trap-box">
-                <strong>Trap Contrast:</strong> <span id="voc-trap"></span>
-              </div>
-              <div class="sm2-buttons fsrs-vocab-buttons">
-                <button type="button" class="btn sm2-again" data-rating="1">Again (1)</button>
-                <button type="button" class="btn sm2-hard" data-rating="2">Hard (2)</button>
-                <button type="button" class="btn sm2-good" data-rating="3">Good (3)</button>
-                <button type="button" class="btn sm2-easy" data-rating="4">Easy (4)</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- TAB 8: DYNAMIC 8-DAY PLANNER -->
-    <section id="tab-planner" class="tab-panel">
-      <article class="card">
-        <div class="card-header">
-          <div>
-            <h2>Dynamic 8-Day Study Planner (Nov 27 – Dec 4 → Dec 5 Exam)</h2>
-            <p class="muted">Auto-rebalances extra drills when any domain drops &lt; 70% accuracy or exceeds 71s/95s pace. Preserves Days 4 &amp; 7 Bluebook + Day 8 taper.</p>
-          </div>
-          <a class="btn btn-primary" href="/api/export-ics" download="SAT_8DAY_SCHEDULE.ics">Export to Google Calendar (.ics)</a>
-        </div>
-        <div id="planner-days-list" class="planner-grid"></div>
-      </article>
-    </section>
-
-    <!-- TAB 9: IMPORT / PAPERS -->
-    <section id="tab-import" class="tab-panel">
-      <div id="import-db-health" class="bento-section"></div>
-      <div class="two-col-grid bento-gap">
+      <!-- REVIEW SUB-PANE 3: VOCAB (FSRS-6) -->
+      <div id="review-pane-vocab" class="review-subpane hidden">
         <article class="card">
           <div class="card-header">
             <div>
-              <h2>Upload Official SAT PDF (Zero-API Python Ingestor)</h2>
-              <p class="muted">Saves PDF to <code>papers/</code> and invokes <code>scripts/ingest_pdf.py</code></p>
+              <h2>Words-in-Context Vocab — FSRS-6</h2>
+              <p class="muted" id="vocab-stats-line">120 high-frequency Digital SAT vocabulary cards</p>
+            </div>
+            <div class="btn-row">
+              <select id="vocab-filter">
+                <option value="due">Due Queue</option>
+                <option value="all">All Cards</option>
+                <option value="high_frequency">High Frequency</option>
+                <option value="challenge">Challenge Tier</option>
+              </select>
             </div>
           </div>
+
+          <div id="vocab-card-stage" class="vocab-stage">
+            <div id="vocab-empty" class="hidden muted">All due cards reviewed. Switch to "All Cards" to keep drilling.</div>
+            <div id="vocab-flashcard" class="flashcard">
+              <div class="flashcard-top">
+                <span class="badge badge-navy" id="voc-pos">verb</span>
+                <span class="badge" id="voc-tier">high_frequency</span>
+                <span class="muted tabular" id="voc-srs-info">New card</span>
+              </div>
+              <h3 class="vocab-word" id="voc-word">—</h3>
+              <button class="btn btn-primary" id="voc-reveal-btn">Show Definition &amp; Trap Contrast (Space)</button>
+
+              <div id="voc-back" class="vocab-back hidden">
+                <p class="voc-def" id="voc-def"></p>
+                <blockquote class="voc-ctx serif-prose" id="voc-ctx"></blockquote>
+                <div class="voc-syns" id="voc-syns"></div>
+                <div class="trap-box">
+                  <strong>Trap Contrast:</strong> <span id="voc-trap"></span>
+                </div>
+                <div class="sm2-buttons fsrs-vocab-buttons">
+                  <button type="button" class="btn sm2-again" data-rating="1">Again (1)</button>
+                  <button type="button" class="btn sm2-hard" data-rating="2">Hard (2)</button>
+                  <button type="button" class="btn sm2-good" data-rating="3">Good (3)</button>
+                  <button type="button" class="btn sm2-easy" data-rating="4">Easy (4)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 4: ANALYTICS (STRICTLY 5 CONSOLIDATED CARDS) -->
+    <section id="tab-analytics" class="tab-panel view-centered" role="tabpanel" aria-labelledby="tab-btn-analytics">
+      <!-- CARD 1: SCORE & READINESS + SLIM TERRACOTTA ACTIVITY HEATMAP -->
+      <article class="card analytics-card" id="an-card-score">
+        <div class="card-header">
+          <div>
+            <h2>Score &amp; Readiness</h2>
+            <p class="muted" id="an-score-subtitle">Practice mock trajectory, adaptive projection, and recent study cadence</p>
+          </div>
+          <span class="badge badge-blue tabular" id="trend-band-badge">Band: —</span>
+        </div>
+        <div id="an-readiness-summary" class="an-readiness-row"></div>
+        <div id="score-trend-chart" class="chart-box"></div>
+        <div id="an-activity-heatmap" class="an-activity-heatmap"></div>
+      </article>
+
+      <!-- CARD 2: 8-DOMAIN & 29-SKILL MASTERY -->
+      <article class="card analytics-card" id="an-card-mastery">
+        <div class="card-header">
+          <div>
+            <h2>8-Domain &amp; 29-Skill Mastery</h2>
+            <p class="muted">Expand any domain for Easy, Medium, and Hard skill accuracy with 1-click drilling</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-drill-weakest">Drill Weakest Domain</button>
+        </div>
+        <div id="an-domain-skill-mastery"></div>
+        <div id="domain-weakness-grid" class="hidden" aria-hidden="true"></div>
+      </article>
+
+      <!-- CARD 3: TIME-ACCURACY QUADRANTS (WITH PACING FOLDED IN) -->
+      <div id="dash-time-quadrants" class="analytics-card"></div>
+
+      <!-- CARD 4: FSRS-6 RETENTION CURVE (WITH COLD TRANSFER HEADLINE) -->
+      <div id="dash-fsrs6-curve" class="analytics-card"></div>
+
+      <!-- CARD 5: RAW-TO-SCALED SCORE CALCULATOR -->
+      <article class="card analytics-card" id="an-card-calc">
+        <div class="card-header">
+          <div>
+            <h2>Raw-to-Scaled Score Calculator</h2>
+            <p class="muted">Digital SAT adaptive curve (Module 1 ≥ 65% unlocks Hard Module 2; Easy Module 2 caps near 620)</p>
+          </div>
+        </div>
+        <div class="calc-preset-row" role="group" aria-label="Score calculator presets">
+          <button type="button" class="btn btn-outline btn-xs calc-preset-btn" data-rw-m1="19" data-rw-m2="17" data-math-m1="15" data-math-m2="13">1200 Foundation</button>
+          <button type="button" class="btn btn-outline btn-xs calc-preset-btn" data-rw-m1="24" data-rw-m2="20" data-math-m1="20" data-math-m2="17">1400 Competitive</button>
+          <button type="button" class="btn btn-outline btn-xs calc-preset-btn" data-rw-m1="26" data-rw-m2="23" data-math-m1="22" data-math-m2="20">1520+ Mastery</button>
+        </div>
+        <div class="calc-grid">
+          <div class="calc-section">
+            <h3>Reading &amp; Writing (54 Qs)</h3>
+            <label>Module 1 (0–27)
+              <div class="calc-slider-row">
+                <input type="range" id="calc-rw-m1-range" min="0" max="27" value="24" aria-label="Reading and Writing Module 1 slider" />
+                <input type="number" id="calc-rw-m1" min="0" max="27" value="24" />
+              </div>
+            </label>
+            <label>Module 2 (0–27)
+              <div class="calc-slider-row">
+                <input type="range" id="calc-rw-m2-range" min="0" max="27" value="20" aria-label="Reading and Writing Module 2 slider" />
+                <input type="number" id="calc-rw-m2" min="0" max="27" value="20" />
+              </div>
+            </label>
+            <div class="calc-readout" id="calc-rw-out">690 · Hard M2</div>
+          </div>
+          <div class="calc-section">
+            <h3>Math (44 Qs)</h3>
+            <label>Module 1 (0–22)
+              <div class="calc-slider-row">
+                <input type="range" id="calc-math-m1-range" min="0" max="22" value="20" aria-label="Math Module 1 slider" />
+                <input type="number" id="calc-math-m1" min="0" max="22" value="20" />
+              </div>
+            </label>
+            <label>Module 2 (0–22)
+              <div class="calc-slider-row">
+                <input type="range" id="calc-math-m2-range" min="0" max="22" value="17" aria-label="Math Module 2 slider" />
+                <input type="number" id="calc-math-m2" min="0" max="22" value="17" />
+              </div>
+            </label>
+            <div class="calc-readout" id="calc-math-out">710 · Hard M2</div>
+          </div>
+        </div>
+        <div class="calc-total-bar">
+          <div>
+            <span>Projected Equivalent: <strong id="calc-total-out">1400 / 1600</strong></span>
+            <span class="muted" id="calc-buffer-out" style="display:block;font-size:0.8rem;">Test-Day Buffered (−50 pts): 1350</span>
+          </div>
+          <span class="badge badge-blue" id="calc-target-badge">Target: 1450+</span>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer" aria-label="Site footer">
+    <div class="site-footer-grid">
+      <div class="site-footer-col">
+        <strong>RECALLITHM</strong>
+        <p class="muted">Free Digital SAT practice with spaced repetition. Local-first, human-verified items, zero ads, optional patronage.</p>
+        <button type="button" class="btn btn-outline btn-xs" id="btn-footer-trust">Mission &amp; optional support</button>
+      </div>
+      <div class="site-footer-col">
+        <strong>Study Guides (docs/)</strong>
+        <div class="site-footer-links">
+          <a href="https://github.com/basyirin-dev/recallithm/blob/main/docs/01_DESMOS_MAXIMAL_SPEED_PLAYBOOK.md" target="_blank" rel="noopener">Desmos Speed Playbook</a>
+          <a href="https://github.com/basyirin-dev/recallithm/blob/main/docs/02_SEC_10_RULE_DECISION_TREE.md" target="_blank" rel="noopener">SEC 10-Rule Tree</a>
+          <a href="https://github.com/basyirin-dev/recallithm/blob/main/docs/03_MATH_PSDA_GEOMETRY_PLAYBOOK.md" target="_blank" rel="noopener">Math PSDA &amp; Geometry</a>
+          <a href="https://github.com/basyirin-dev/recallithm/blob/main/docs/06_EXAM_DAY_TIPS_AND_SHORTCUTS.md" target="_blank" rel="noopener">Exam-Day Checklist</a>
+        </div>
+      </div>
+      <div class="site-footer-col">
+        <strong>Legal &amp; Open Source</strong>
+        <div class="site-footer-links">
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Use</a>
+          <a href="/accessibility">Accessibility</a>
+          <a href="https://github.com/basyirin-dev/recallithm/issues/new" target="_blank" rel="noopener">Report a bug / Contribute</a>
+        </div>
+      </div>
+    </div>
+    <p class="site-footer-notice muted">Independent open-source software (MIT code · CC BY-SA 4.0 original items). Not affiliated with, endorsed by, or sponsored by College Board. SAT and Bluebook are registered trademarks of College Board.</p>
+  </footer>
+
+  <!-- IMPORT MODAL (BYOD PDF & JSON PACK) -->
+  <div id="import-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="modal-card modal-card-wide">
+      <div class="card-header">
+        <div>
+          <h2 id="import-modal-title">Import Question Bank (BYOD Local)</h2>
+          <p class="muted">Import your own College Board Educator Question Bank PDF or JSON pack locally</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-xs" id="import-modal-close" aria-label="Close import dialog">Close</button>
+      </div>
+      <div class="import-reminder-box">
+        <strong>3-Step Local BYOD Import (100% in your browser · zero server upload):</strong>
+        <ol class="byod-steps-list">
+          <li>Open <a href="https://satsuitequestionbank.collegeboard.org/" target="_blank" rel="noopener">College Board Educator Question Bank</a> and pick your section/difficulty.</li>
+          <li>Check <em>"Exclude Active Questions"</em> (or rely on RECALLITHM's <strong>PT4–PT11 Spoiler Shield</strong>) and export <strong>PDF with Answers &amp; Explanations</strong>.</li>
+          <li>Drop the PDF below — parsed locally via an Apache-2.0 <code>pdf.js</code> Web Worker into your browser's IndexedDB.</li>
+        </ol>
+      </div>
+      <div class="two-col-grid bento-gap">
+        <div class="import-pane">
+          <h3>Official SAT PDF (Local Web Worker)</h3>
           <div id="pdf-dropzone" class="dropzone">
-            <p><strong>Drag &amp; drop a College Board / SAT PDF here</strong></p>
-            <p class="muted">or select a file below</p>
+            <p><strong>Drop a College Board SAT PDF here</strong></p>
+            <p class="muted">Processed strictly on your device — never uploaded</p>
             <input type="file" id="pdf-file-input" accept="application/pdf,.pdf" />
           </div>
-          <div class="filter-bar" style="margin-top: 12px;">
-            <label>Section Override
+          <div class="filter-bar" style="margin-top: 10px;">
+            <label>Section
               <select id="pdf-section-select">
                 <option value="auto">Auto-detect</option>
                 <option value="RW">Reading &amp; Writing</option>
                 <option value="Math">Math</option>
               </select>
             </label>
-            <label>Domain Override
+            <label>Domain
               <select id="pdf-domain-select">
                 <option value="auto">Auto-detect</option>
               </select>
             </label>
           </div>
-          <div class="form-actions">
-            <button class="btn btn-primary" id="btn-upload-pdf">Ingest PDF into Question Bank</button>
-            <span id="pdf-upload-status" class="muted"></span>
+          <div id="pdf-progress-wrap" class="pdf-progress-wrap hidden" aria-hidden="true">
+            <div id="pdf-progress-fill" class="pdf-progress-fill" style="width:0%"></div>
           </div>
-        </article>
+          <div class="form-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-upload-pdf">Ingest PDF Locally</button>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="btn-practice-imported">Practice Imported →</button>
+          </div>
+          <p id="pdf-upload-status" class="muted" style="margin:6px 0 0;font-size:0.82rem;" role="status" aria-live="polite"></p>
+        </div>
 
-        <article class="card">
-          <div class="card-header">
-            <div>
-              <h2>Paste or Upload JSON Question Pack</h2>
-              <p class="muted">Appends valid schema items straight into your local question bank</p>
-            </div>
-          </div>
-          <input type="file" id="json-file-input" accept="application/json,.json" style="margin-bottom: 10px;" />
-          <textarea id="json-paste-area" rows="8" placeholder='[{"section":"Math","domain":"Algebra","difficulty":"medium","prompt":"If 3x + 7 = 22, what is 6x?","type":"spr","choices":[],"answer":"30","explanation":"3x = 15 -> x = 5 -> 6x = 30"}]'></textarea>
+        <div class="import-pane">
+          <h3>JSON Question Pack</h3>
+          <input type="file" id="json-file-input" accept="application/json,.json" style="margin-bottom: 8px;" />
+          <textarea id="json-paste-area" rows="7" placeholder='[{"section":"Math","domain":"Algebra","difficulty":"medium","prompt":"If 3x + 7 = 22, what is 6x?","type":"spr","choices":[],"answer":"30","explanation":"3x = 15 -> x = 5 -> 6x = 30"}]'></textarea>
           <div class="form-actions">
-            <button class="btn btn-primary" id="btn-import-json">Import JSON Questions</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-import-json">Import JSON</button>
             <span id="json-import-status" class="muted"></span>
           </div>
-        </article>
+        </div>
+      </div>
+      <div id="import-db-health" class="bento-section" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS & PROFILE MODAL -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-card modal-card-wide">
+      <div class="card-header">
+        <div>
+          <h2 id="settings-modal-title">Settings, Study Profile &amp; Data</h2>
+          <p class="muted">All preferences and study history remain local to this device</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-xs" id="settings-modal-close" aria-label="Close settings dialog">Close</button>
       </div>
 
-      <article class="card">
-        <div class="card-header">
-          <div>
-            <h2>Rich Media Question Authoring Preview (Pillar 1)</h2>
-            <p class="muted">Live sanitized Markdown + LaTeX (<code>$$...$$</code>) + Fenced Code + Pipe Tables + Captioned Figures (no raw HTML needed)</p>
-          </div>
-          <button type="button" class="btn btn-outline btn-xs" id="author-preview-reset-btn">Reset Sample</button>
+      <form id="student-profile-form" class="form-grid profile-grid">
+        <label>Display name (optional)
+          <input type="text" id="prof-name" placeholder="Student" maxlength="60" />
+        </label>
+        <label>Exam date
+          <input type="date" id="prof-exam-date" />
+        </label>
+        <label>Target score (400–1600)
+          <input type="number" id="prof-target-score" min="400" max="1600" step="10" placeholder="1500" />
+        </label>
+        <label>Baseline score (400–1600)
+          <input type="number" id="prof-baseline-score" min="400" max="1600" step="10" placeholder="1250" />
+        </label>
+        <label class="toggle-chip full-span">
+          <input type="checkbox" id="prof-analytics-consent" />
+          <span>Enable local-only CWV &amp; funnel diagnostics (stays on device, zero network calls)</span>
+        </label>
+        <div class="full-span form-actions">
+          <button type="submit" class="btn btn-primary btn-sm">Save profile</button>
+          <span class="muted" id="prof-save-status" role="status" aria-live="polite"></span>
         </div>
-        <div class="author-preview-grid">
-          <div class="author-preview-pane">
-            <label for="author-preview-input" style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:6px;">Markdown Source</label>
-            <textarea id="author-preview-input" rows="12" placeholder="Write Markdown, $$LaTeX$$, ```code```, | tables |, or ![Caption](/api/fixture-media/regression-svg)..."></textarea>
-          </div>
-          <div class="author-preview-pane">
-            <div style="font-size:0.8rem;font-weight:700;margin-bottom:6px;">Live Rendered Preview</div>
-            <div id="author-preview-output" class="passage-body author-preview-box"></div>
-          </div>
-        </div>
-      </article>
+      </form>
 
-      <article class="card">
-        <div class="card-header">
+      <div class="settings-divider"></div>
+
+      <div class="spoiler-settings-block">
+        <div class="settings-actions-row">
           <div>
-            <h2>Official Free Linux Study Resources</h2>
-            <p class="muted">Use these browser tools alongside RECALLITHM during Morning &amp; Afternoon blocks</p>
+            <strong>Bluebook Spoiler Shield (PT4–PT11)</strong>
+            <p class="muted" style="margin:2px 0 0;font-size:0.84rem;">Quarantine active Bluebook Practice Test items by default; mark tests you already completed to unlock them for FSRS review</p>
           </div>
+          <label class="toggle-chip">
+            <input type="checkbox" id="settings-spoiler-shield-master" checked />
+            <span>Shield Active</span>
+          </label>
         </div>
-        <div class="resource-links-grid">
-          <a class="resource-card" href="https://satsuitequestionbank.collegeboard.org/" target="_blank" rel="noopener">
-            <strong>College Board Educator Question Bank ↗</strong>
-            <span class="badge badge-warn">Check "Exclude Active Bluebook Questions"!</span>
-            <p class="muted">Filter by domain &amp; difficulty, export PDF with answer explanations, and drop it above.</p>
-          </a>
-          <a class="resource-card" href="https://www.khanacademy.org/test-prep/digital-sat" target="_blank" rel="noopener">
-            <strong>Khan Academy Official Digital SAT Prep ↗</strong>
-            <span class="badge badge-blue">Free Interactive Units</span>
-            <p class="muted">Targeted SEC grammar, PSDA, and Geometry skill mastery units.</p>
-          </a>
-          <a class="resource-card" href="https://www.desmos.com/testing/cb-digital-sat/graphing" target="_blank" rel="noopener">
-            <strong>Official Desmos Digital SAT Calculator ↗</strong>
-            <span class="badge badge-navy">Exact Exam Version</span>
-            <p class="muted">Practice regression (~), sliders, and table intersection shortcuts.</p>
-          </a>
+        <div id="settings-spoiler-pt-grid" class="spoiler-pt-grid" aria-label="Completed Bluebook practice tests"></div>
+        <p class="muted" id="settings-spoiler-status" style="margin:6px 0 0;font-size:0.8rem;" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <div class="settings-actions-row">
+        <div>
+          <strong>Demo &amp; Data Controls</strong>
+          <p class="muted" style="margin:2px 0 0;font-size:0.84rem;">Test with synthetic 3-week data in memory, export portable JSON, or erase local progress</p>
         </div>
-      </article>
-    </section>
-  </main>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline btn-xs" id="btn-settings-demo-toggle">Load sample data</button>
+          <a href="/api/backup/export" class="btn btn-outline btn-xs" id="btn-export-backup-json">Export JSON</a>
+          <button type="button" class="btn btn-outline btn-xs" id="btn-import-backup-merge">Import &amp; Merge JSON</button>
+          <input type="file" id="backup-merge-file-input" accept="application/json,.json" class="hidden" aria-label="Import and merge JSON progress backup" />
+          <button type="button" id="btn-reset-local-data" class="btn btn-outline btn-xs">Erase local data</button>
+        </div>
+      </div>
+      <p class="muted" id="backup-freshness-note" style="margin:8px 0 0;font-size:0.8rem;" role="status" aria-live="polite"></p>
+
+      <div class="settings-divider"></div>
+      <div id="dash-measurement-telemetry"></div>
+    </div>
+  </div>
+
+  <!-- MISSION, TRUST & OPTIONAL PATRONAGE MODAL -->
+  <div id="trust-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="trust-modal-title">
+    <div class="modal-card">
+      <div class="card-header">
+        <div>
+          <h2 id="trust-modal-title">Mission, Privacy &amp; Optional Support</h2>
+          <p class="muted">How RECALLITHM stays free, private, and independent</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-xs" id="trust-modal-close" aria-label="Close mission dialog">Close</button>
+      </div>
+      <div class="stack-list">
+        <div>
+          <strong>Free forever for students</strong>
+          <p class="muted">Every diagnostic, FSRS-6 review queue, cold re-solve flow, and mock simulator stays unlocked with zero ads and zero paywalls.</p>
+        </div>
+        <div>
+          <strong>Privacy-first local storage</strong>
+          <p class="muted">Study progress, notes, and optional telemetry remain on your device unless you explicitly export a backup. Zero third-party ad trackers or data resale.</p>
+        </div>
+        <div>
+          <strong>Optional patronage</strong>
+          <p class="muted">No payment rail is live yet. An optional donation link opens at public launch so supporters can help cover hosting and maintenance without gating any student feature.</p>
+        </div>
+        <div>
+          <strong>Trademark &amp; affiliation notice</strong>
+          <p class="muted">RECALLITHM is independent open-source software. It is not affiliated with, endorsed by, or sponsored by College Board. SAT and Bluebook are registered trademarks of College Board.</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- QUICK MISS JOURNAL MODAL (WORKS INSIDE FOCUS MODE TOO) -->
   <div id="mj-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mj-modal-title">
@@ -1527,7 +1517,7 @@
           <h2 id="mj-modal-title">Log Miss to Journal</h2>
           <p class="muted" id="mj-modal-meta">Question autopsy for FSRS-6 Cold Re-Solve</p>
         </div>
-        <button type="button" class="btn btn-secondary btn-xs" id="mj-modal-close">✕</button>
+        <button type="button" class="btn btn-secondary btn-xs" id="mj-modal-close" aria-label="Close miss journal dialog">Close</button>
       </div>
       <form id="mj-modal-form" class="form-grid">
         <input type="hidden" id="mjm-qid" />
@@ -1559,7 +1549,7 @@
           <textarea id="mjm-rule" rows="2" required placeholder="Exact repeatable rule or Desmos move to prevent repeat"></textarea>
         </label>
         <label class="full-span">Tags (optional, comma-separated)
-          <input type="text" id="mjm-tags" placeholder="e.g., desmos, not-trap, pt5" />
+          <input type="text" id="mjm-tags" placeholder="e.g., desmos, boundaries, trap" />
         </label>
         <div class="full-span form-actions" style="justify-content:flex-end;">
           <button type="button" class="btn btn-secondary" id="mj-modal-cancel">Cancel</button>
@@ -1569,17 +1559,17 @@
     </div>
   </div>
 
-  <!-- GLOBAL COMMAND PALETTE (Ctrl+K / ⌘K) -->
+  <!-- GLOBAL COMMAND PALETTE (Ctrl+K) -->
   <div id="cmd-palette-backdrop" class="modal-backdrop cmd-palette-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cmd-palette-title">
     <div id="cmd-palette-modal" class="cmd-palette-modal">
       <div class="cmd-palette-head">
-        <span class="cmd-palette-icon" aria-hidden="true">⌘</span>
+        <span class="cmd-palette-icon" aria-hidden="true"><svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg></span>
         <input
           type="text"
           id="cmd-palette-input"
           autocomplete="off"
           spellcheck="false"
-          placeholder="Jump to tab, launch preset, or open Question ID (e.g. PT6-RW-M2-Q19)..."
+          placeholder="Jump to view, drill preset, or Question ID (e.g. RW-SEC-006)..."
           aria-label="Command Palette Search"
         />
         <button type="button" class="btn btn-ghost btn-xs" id="cmd-palette-close" title="Close (Esc)">Esc</button>
@@ -1600,6 +1590,8 @@
   <script src="/analytics.js"></script>
   <script src="/fsrs_ui.js"></script>
   <script src="/bank_filters.js"></script>
+  <script src="/telemetry.js"></script>
+  <script src="/demo_data.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

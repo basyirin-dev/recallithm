@@ -1,0 +1,38 @@
+{
+  // Cloudflare Workers Static Assets blueprint for RECALLITHM global edge hosting.
+  // Architecture: 100% free-for-students, local-first PWA with zero mandatory backend egress.
+  // Student study data stays in browser localStorage/IndexedDB by default (no D1/KV/R2 bound).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "recallithm",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // Security Header Parity:
+  // When deploying static assets via Cloudflare Workers, mirror the 7 headers + HSTS
+  // enforced by app/server.ts inside app/public/_headers (or a Worker fetch wrapper):
+  //   Content-Security-Policy: default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  //   X-Content-Type-Options: nosniff
+  //   X-Frame-Options: DENY
+  //   Referrer-Policy: strict-origin-when-cross-origin
+  //   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  //   Cross-Origin-Opener-Policy: same-origin
+  //   Cross-Origin-Resource-Policy: same-origin
+  //   Strict-Transport-Security: max-age=31536000; includeSubDomains
+  //
+  // Caching Parity:
+  //   /vendor/katex/* -> Cache-Control: public, max-age=31536000, immutable
+  //   /robots.txt, /sitemap.xml -> Cache-Control: public, max-age=3600
+  //
+  // Privacy & Zero-Egress Guarantee:
+  //   - Do NOT attach analytics beacons, third-party ad tags, or session replay scripts.
+  //   - Optional E2EE cross-device sync (future milestone) must remain strictly opt-in
+  //     with client-side WebCrypto encryption before adding any D1/R2 binding below.
+  // "d1_databases": [],
+  // "r2_buckets": [],
+  "observability": {
+    "enabled": false
+  }
+}

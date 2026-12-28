@@ -1,13 +1,17 @@
 {
   "name": "recallithm",
   "version": "1.0.0",
-  "description": "RECALLITHM — Mastery, on the right schedule. Local-first FSRS-6 adaptive Digital SAT workbench on Bun, SQLite WAL, and IndexedDB.",
+  "description": "RECALLITHM — Free Digital SAT practice with spaced repetition. Local-first static PWA with FSRS-6, IndexedDB, and modular TypeScript.",
   "private": false,
   "type": "module",
   "scripts": {
-    "start": "bun run app/server.ts",
-    "dev": "bun --watch app/server.ts",
+    "build": "bun run scripts/build_static.ts",
+    "preview": "bun run scripts/preview_static.ts",
+    "typecheck": "bunx tsc --noEmit",
     "test": "bun test scripts/*.test.ts",
+    "start": "bun run scripts/preview_static.ts",
+    "start:legacy": "bun run app/server.ts",
+    "dev:legacy": "bun --watch app/server.ts",
     "sync-db": "bun run scripts/sync_study_db.ts"
   },
   "license": "MIT"

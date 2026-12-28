@@ -1,33 +1,23 @@
 # RECALLITHM
 
-**Mastery, on the right schedule.**
+**Free Digital SAT practice with spaced repetition.**
 
-**RECALLITHM** (*Recall + Algorithm*) is a local-first adaptive Digital SAT study workbench built on **Bun**, **TypeScript**, **`bun:sqlite` (WAL)**, and **IndexedDB**. It pairs a 21-weight **FSRS-6** forgetting-curve scheduler with 7-facet skill diagnostics, cold re-solve error logging, `Clause X-Ray` grammar highlighting, and time-accuracy quadrant telemetry.
+RECALLITHM (*Recall + Algorithm*) is an open-source, browser-first Digital SAT workbench built for `1200–1550+` self-study students. It pairs a 21-weight **FSRS-6** forgetting-curve scheduler with automatic mistake journaling, Bluebook-style split-pane practice, on-device College Board PDF import, and time-accuracy pacing diagnostics.
 
-- **Verified outcome:** Used across a 10-day sprint to climb from **1190** (`PT4`: 620 RW / 570 Math) through **1280** (`PT5`) and **1360** (`PT6`) to **1410** on the official Digital SAT.
-- **Automated verification:** **60 passing unit and integration tests (`1,393 expect()` assertions)** via `bun test`.
-- **Portfolio & write-up:** [basyirin-dev.github.io/posts/recallithm-fsrs6-local-first/](https://basyirin-dev.github.io/posts/recallithm-fsrs6-local-first/)
-
----
-
-## Measured Progression (10-Day Sprint)
-
-| Checkpoint | Day | Total | Reading & Writing | Math |
-| :--- | :---: | :---: | :---: | :---: |
-| Bluebook Practice Test 4 | Day 1 | **1190** | 620 | 570 |
-| Bluebook Practice Test 5 | Day 5 | **1280** | 650 | 630 |
-| Bluebook Practice Test 6 | Day 8 | **1360** | 620 | 740 |
-| Official Digital SAT | Day 10 | **1410** | — | — |
+- **Zero accounts, zero paywalls, zero trackers:** All study progress, review history, and imported PDFs stay inside the student's browser via IndexedDB, with one-click smart-merge JSON export and import.
+- **Static edge architecture:** Compiles cleanly with `bun build --splitting --minify` into a self-contained static PWA (`dist/`) ready for free Cloudflare Pages (`*.pages.dev`) or Cloudflare Workers (`*.workers.dev`) hosting.
+- **Automated verification:** **89 passing unit and integration tests (`1,776 expect()` assertions)** plus strict `tsc --noEmit` typechecking.
+- **Technical write-up:** [basyirin-dev.github.io/posts/recallithm-fsrs6-local-first/](https://basyirin-dev.github.io/posts/recallithm-fsrs6-local-first/)
 
 ---
 
-## Core Architecture
+## Key Capabilities
 
-- **FSRS-6 21-weight DSR scheduler (`scripts/fsrs.ts`):** Power-law forgetting curve `R(t, S) = (1 + factor * t / S)^(-w20)` with same-day short-term stability damping (`w[17..19]`), empirical `w20` log-loss calibration (`calibrateFsrs6FromLogs`), deterministic state transitions, and an exam-horizon due-date cap.
-- **7-facet skill taxonomy (`scripts/facets.ts`):** Maps all 29 canonical Digital SAT skills to `subject`, `topic`, `difficulty_1_5`, `cognitive_level`, `question_type`, `source`, and `prerequisite_concepts`.
-- **Adaptive scoring & cold re-solve loops (`scripts/scoring.ts`):** Routes Module 2 difficulty (`>= 65%` hard track), computes time-accuracy quadrants (Fast & Accurate, Deliberate, Rush Error, Time-Sink Error), classifies root causes, and schedules unresolved misses into cold re-solve drills.
-- **Active study ergonomy (`app/public/tools.js`, `app/public/rich_media.js`):** Includes `Clause X-Ray` (`X`) for Standard English Conventions boundaries, an `<12s` Anti-Rush soft guard, a `Ctrl+K` / `Cmd+K` command palette, and XSS-safe Markdown + KaTeX rendering.
-- **Local-first storage & caching (`app/server.ts`, `scripts/sync_study_db.ts`, `app/public/offline_db.js`):** Serves gzipped snapshots with strong `ETag 304` validation (`1.16–1.56 ms`), SQLite WAL persistence with SHA-256 sync memoization, and IndexedDB offline snapshot hydration + outbox queueing.
+- **FSRS-6 21-weight DSR scheduler (`scripts/fsrs.ts`):** Models memory decay with `R(t, S) = (1 + factor * t / S)^(-w20)`, same-day short-term stability damping (`w[17..19]`), empirical `w20` calibration (`calibrateFsrs6FromLogs`), and dynamic exam-date capping.
+- **Bluebook-grade practice canvas (`app/public/tools.js`, `src/core/practice_shortcuts.ts`):** Split-pane passage and question runner, `Clause X-Ray` (`X`) for Standard English Conventions, keyboard shortcuts (`A–D`, `Shift+A–D` strikeout, `Enter`, `M`, `D`, `F`, `J`, `Esc`, `?`), built-in scratchpad and SAT Reference Sheet, and a one-click companion launcher for the official Digital SAT Desmos graphing calculator.
+- **Client-side BYOD PDF importer & PT4–PT11 Spoiler Shield (`src/core/cb_pdf_parser.ts`, `src/core/spoiler_shield.ts`):** Parses personally downloaded College Board Educator Question Bank PDFs strictly on-device in a vendored Apache-2.0 `pdf.js` Web Worker (zero file uploads) and quarantines active Bluebook `PT4–PT11` items by default with per-test unlock toggles.
+- **Auto-captured Miss Journal & Cold Re-Solve loop (`scripts/scoring.ts`, `src/core/local_engine.ts`):** Automatically records missed questions with one-click root-cause chips, schedules cold re-solves into FSRS-6, tracks time-accuracy quadrants (`71s` RW / `95s` Math), and includes a post-answer-only Socratic AI Tutor prompt bridge (`src/core/socratic_tutor.ts`) for ChatGPT, Claude, or Gemini.
+- **Self-hosted typography & strict CSP:** Bundles Latin variable `.woff2` fonts (`Plus Jakarta Sans` and `JetBrains Mono`) alongside vendored KaTeX and `pdf.js` for zero third-party network requests on page load.
 
 ---
 
@@ -37,35 +27,38 @@
 
 - [Bun](https://bun.sh/) `1.3+` (tested on `1.4.5`)
 
-### Run locally (ships with 96 original synthetic starter items)
+### Build, test, and run locally
 
 ```bash
 git clone https://github.com/basyirin-dev/recallithm.git
 cd recallithm
 
-# Run all 60 unit & integration tests (1,393 assertions)
-bun test
+# Typecheck, build static dist/, and run all 89 tests
+bun run typecheck
+bun run build
+bun test scripts/*.test.ts
 
-# Start the local workbench server
-bun run start
+# Serve the static production build locally (http://127.0.0.1:4173)
+bun run preview
 ```
 
-Open `http://127.0.0.1:4173` (or the port printed in stdout) to use the dashboard, question bank, FSRS-6 review queue, adaptive mock runner, and miss journal immediately with the bundled original starter bank (`data/starter_bank.json`).
+Open `http://127.0.0.1:4173` to use `Today`, `Practice`, `Review`, `Analytics`, and the bundled 96-item starter bank immediately—or click **Load sample data** to preview a 3-week study dataset in memory without touching local storage.
+
+### Free Cloudflare Hosting (No Custom Domain Needed)
+
+`bun run build` outputs a complete static bundle to `dist/` (including `_headers`, `sw.js`, `/guides/*`, `/privacy/`, `/terms/`, `/accessibility/`, and `404.html`).
+
+- **Cloudflare Pages (`*.pages.dev`, free):** Connect the repository with build command `bun run build` and output directory `dist`.
+- **Cloudflare Workers (`*.workers.dev`, free):** Run `SITE_ORIGIN=https://recallithm.<your-subdomain>.workers.dev bun run build` and deploy `./dist` with `wrangler.jsonc`.
 
 ---
 
 ## Official Question Bank Notice & BYOD Local Import
 
-> **Copyright & Non-Affiliation Notice:** RECALLITHM is an independent open-source software project and is **not affiliated with, endorsed by, or sponsored by College Board**. SAT® and Bluebook™ are registered trademarks of College Board. Official College Board questions and practice PDFs are © College Board and are **not redistributed** in this repository.
+> **Copyright & Non-Affiliation Notice:** RECALLITHM is independent open-source software and is **not affiliated with, endorsed by, or sponsored by College Board**. SAT and Bluebook are registered trademarks of College Board. Official College Board questions and practice PDFs remain copyright College Board and are **not redistributed** in this repository.
 
-- **Bundled data:** `data/starter_bank.json` contains **96 original synthetic practice questions** (`"source": "curated_starter"`), alongside original vocabulary cards (`data/vocab_bank.json`), rich-media test fixtures (`data/rich_media_fixture.json`), and study playbooks (`docs/`).
-- **Bring Your Own Official Bank (BYOD):** If you have personally downloaded official College Board Educator Question Bank PDFs for private study, place them locally in `papers/` (gitignored) and run the included parser:
-
-```bash
-python3 scripts/extract_cb_bank.py
-```
-
-The server automatically detects `data/official_cb_bank.json` when present locally and falls back cleanly to `data/starter_bank.json` when absent.
+- **Bundled data:** `data/starter_bank.json` ships **96 original human-verified practice questions** (`CC BY-SA 4.0`, `"source": "curated_starter"`), alongside original vocabulary cards (`data/vocab_bank.json`) and study playbooks (`docs/`).
+- **Bring Your Own Official Bank (BYOD):** Students can import personally downloaded official College Board Educator Question Bank PDFs directly in the browser via the **Import** button (processed locally via `pdf.js` Web Worker—files never leave the device).
 
 ---
 
@@ -73,21 +66,22 @@ The server automatically detects `data/official_cb_bank.json` when present local
 
 ```text
 recallithm/
+├── src/
+│   ├── entry.ts             # Static ESM browser entry and lazy chunk loader
+│   ├── config/              # Digital SAT domains, pacing targets, and guide config
+│   ├── core/                # IndexedDB engine, smart-merge backups, PDF parser, spoiler shield, Socratic bridge
+│   ├── ui/                  # Backup controls, browser PDF worker UI, Socratic handoff controls
+│   └── chunks/              # Lazy-loaded analytics and demo-mode chunks
 ├── app/
-│   ├── server.ts            # Bun HTTP API, ETag 304 + gzip, SQLite sync & backups
-│   └── public/              # Offline-first frontend, IndexedDB outbox, KaTeX, tools
+│   ├── public/              # Workbench HTML, Warm Cream/Espresso CSS, self-hosted fonts, vendored KaTeX & pdf.js
+│   └── server.ts            # Legacy local Bun server (retained for reference and hardening tests)
 ├── scripts/
+│   ├── build_static.ts      # Static bundle, /guides/* compiler, CSP _headers, and SW generator
 │   ├── fsrs.ts              # FSRS-6 21-weight DSR scheduler & w20 calibration
 │   ├── facets.ts            # 29-skill, 7-facet metadata & prerequisite graph
 │   ├── scoring.ts           # Adaptive routing, pacing telemetry, cold re-solve logic
-│   ├── sync_study_db.ts     # SQLite WAL engine & SHA-256 coach snapshots
-│   ├── extract_cb_bank.py   # Optional local BYOD PDF importer for private study
-│   └── *.test.ts            # 60 automated unit & integration tests (1,393 assertions)
-├── data/
-│   ├── starter_bank.json    # 96 original synthetic practice items
-│   ├── vocab_bank.json      # Original high-frequency SAT vocabulary deck
-│   ├── exam_day_tips.json   # Pacing & Desmos checklists
-│   └── rich_media_fixture.json
+│   └── *.test.ts            # 89 automated unit and integration tests (1,776 assertions)
+├── data/                    # Bundled original starter bank, vocab deck, fixtures
 └── docs/                    # Desmos, SEC 10-rule, Math PSDA & exam-day playbooks
 ```
 
@@ -95,4 +89,4 @@ recallithm/
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Code is licensed under the MIT License — see [LICENSE](LICENSE). Third-party font and library licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

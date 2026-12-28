@@ -101,8 +101,8 @@
         }
         katexCache.set(cacheKey, html);
         return isDisplay ? `<div class="rm-math-display">${html}</div>` : `<span class="rm-math-inline">${html}</span>`;
-      } catch {
-        // Fallback below if KaTeX fails
+      } catch (err) {
+        console.warn("[recallithm:rich_media] KaTeX render fallback:", err);
       }
     }
     const fallback = `<code class="rm-math-fallback">${esc(tex)}</code>`;

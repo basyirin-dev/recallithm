@@ -162,19 +162,19 @@
     backdrop.style.zIndex = "140";
 
     backdrop.innerHTML = `
-      <div class="op-lightbox-shell" style="width:min(1040px,96vw);max-height:94vh;display:flex;flex-direction:column;background:var(--card-bg,var(--surface,#ffffff));border:1px solid var(--border,#e2e8f0);border-radius:14px;box-shadow:var(--shadow-float,0 18px 40px rgba(15,23,42,0.22));overflow:hidden;">
-        <div class="op-lightbox-toolbar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border,#e2e8f0);background:var(--surface-alt,#f5f3ee);">
+      <div class="op-lightbox-shell" style="width:min(1040px,96vw);max-height:94vh;display:flex;flex-direction:column;background:var(--card-bg, var(--surface, #FFFDF9));border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;box-shadow:var(--shadow-float,0 18px 40px rgba(15,23,42,0.22));overflow:hidden;">
+        <div class="op-lightbox-toolbar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border, rgba(24, 24, 27, 0.22));background:var(--surface-alt, #EDE6D9);">
           <span class="op-lightbox-title muted" style="font-size:0.83rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(alt || "Figure Preview")}</span>
           <div class="btn-row" style="flex-wrap:nowrap;">
             <button type="button" class="btn btn-outline btn-xs" data-lb-action="zoom-out" aria-label="Zoom out">−</button>
             <span class="pill tabular op-lightbox-zoom">100%</span>
             <button type="button" class="btn btn-outline btn-xs" data-lb-action="zoom-in" aria-label="Zoom in">+</button>
             <button type="button" class="btn btn-outline btn-xs" data-lb-action="reset">Reset</button>
-            <button type="button" class="btn btn-secondary btn-xs" data-lb-action="close" aria-label="Close lightbox">✕</button>
+            <button type="button" class="btn btn-secondary btn-xs" data-lb-action="close" aria-label="Close lightbox">Close</button>
           </div>
         </div>
         <div class="op-lightbox-stage" style="overflow:auto;padding:16px;background:#ffffff;flex:1 1 auto;display:flex;align-items:flex-start;justify-content:center;cursor:grab;touch-action:none;">
-          <img class="op-lightbox-img no-lightbox" draggable="false" src="${esc(src)}" alt="${esc(alt || "Figure Preview")}" style="display:block;width:100%;max-width:none;height:auto;background:#ffffff;border-radius:4px;user-select:none;cursor:grab;transform-origin:center center;" />
+          <img class="op-lightbox-img no-lightbox" draggable="false" src="${esc(src)}" alt="${esc(alt || "Figure Preview")}" style="display:block;width:100%;max-width:none;height:auto;background:#ffffff;border-radius:2px;user-select:none;cursor:grab;transform-origin:center center;" />
         </div>
       </div>
     `;
@@ -288,8 +288,8 @@
   // ---------------- 2. OFFICIAL DIGITAL SAT MATH REFERENCE SHEET ----------------
   function renderMathReferenceHtml() {
     const stroke = "currentColor";
-    const fillSoft = "rgba(37, 99, 235, 0.08)";
-    const accent = "var(--accent, var(--indigo, #3730a3))";
+    const fillSoft = "rgba(194, 65, 12, 0.08)";
+    const accent = "var(--accent-text, var(--accent, #C2410C))";
 
     const items = [
       {
@@ -456,7 +456,7 @@
         (item) => `
           <div class="math-ref-item card" style="margin:0;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;">
             <div style="font-size:0.78rem;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.04em;">${esc(item.title)}</div>
-            <div class="math-ref-svg" style="color:var(--ink,#0f172a);">${item.svg}</div>
+            <div class="math-ref-svg" style="color:var(--ink, #18181B);">${item.svg}</div>
             <div class="tabular" style="font-size:0.9rem;font-weight:700;">${item.formula}</div>
           </div>
         `
@@ -468,7 +468,7 @@
         <div class="math-ref-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;">
           ${cardsHtml}
         </div>
-        <div class="math-ref-facts card" style="margin:12px 0 0;padding:12px 14px;background:var(--surface-alt,#f5f3ee);">
+        <div class="math-ref-facts card" style="margin:12px 0 0;padding:12px 14px;background:var(--surface-alt, #EDE6D9);">
           <ul style="margin:0;padding-left:18px;font-size:0.86rem;line-height:1.6;">
             <li>The number of degrees of arc in a circle is <strong>360°</strong>.</li>
             <li>The number of radians of arc in a circle is <strong>2π radians</strong>.</li>
@@ -491,7 +491,7 @@
       const ok = await copyToClipboard(expr);
       const prev = btn.dataset.origLabel || btn.textContent;
       btn.dataset.origLabel = prev;
-      btn.textContent = ok ? "Copied ✓" : "Copy failed";
+      btn.textContent = ok ? "Copied" : "Copy failed";
       btn.classList.add("copied");
       clearTimeout(btn._copyTimer);
       btn._copyTimer = setTimeout(() => {
@@ -541,12 +541,12 @@
         ${recipes
           .map(
             (r) => `
-              <div class="desmos-recipe-card" style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:10px 12px;background:var(--surface-alt,#f5f3ee);display:flex;flex-direction:column;gap:6px;justify-content:space-between;">
+              <div class="desmos-recipe-card" style="border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;padding:10px 12px;background:var(--surface-alt, #EDE6D9);display:flex;flex-direction:column;gap:6px;justify-content:space-between;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                   <strong style="font-size:0.8rem;">${esc(r.label)}</strong>
                   <button type="button" class="btn btn-outline btn-xs desmos-copy-btn" data-desmos-copy="${esc(r.expr)}">Copy</button>
                 </div>
-                <code style="display:block;font-size:0.83rem;padding:5px 8px;background:var(--card-bg,var(--surface,#ffffff));overflow-x:auto;">${esc(r.expr)}</code>
+                <code style="display:block;font-size:0.83rem;padding:5px 8px;background:var(--card-bg, var(--surface, #FFFDF9));overflow-x:auto;">${esc(r.expr)}</code>
                 <span class="muted" style="font-size:0.76rem;line-height:1.35;">${esc(r.note)}</span>
               </div>
             `
@@ -641,7 +641,7 @@
 
     const viewport = document.createElement("div");
     viewport.className = "line-reader-viewport";
-    viewport.style.cssText = "position:relative;width:100%;height:360px;overflow:hidden;pointer-events:none;border-radius:10px;";
+    viewport.style.cssText = "position:relative;width:100%;height:360px;overflow:hidden;pointer-events:none;border-radius:2px;";
 
     const topMask = document.createElement("div");
     topMask.className = "line-reader-mask line-reader-mask-top";
@@ -651,7 +651,7 @@
     const band = document.createElement("div");
     band.className = "line-reader-band";
     band.style.cssText =
-      "position:absolute;left:0;right:0;height:78px;border-top:2px solid var(--accent,var(--indigo,#3730a3));border-bottom:2px solid var(--accent,var(--indigo,#3730a3));background:transparent;pointer-events:none;";
+      "position:absolute;left:0;right:0;height:78px;border-top:2px solid var(--accent-text, var(--accent, #C2410C));border-bottom:2px solid var(--accent-text, var(--accent, #C2410C));background:transparent;pointer-events:none;";
 
     const bottomMask = document.createElement("div");
     bottomMask.className = "line-reader-mask line-reader-mask-bottom";
@@ -663,12 +663,12 @@
     handle.setAttribute("role", "slider");
     handle.setAttribute("aria-label", "Line Reader focus band (drag or use Up/Down arrows)");
     handle.style.cssText =
-      "position:absolute;right:8px;transform:translateY(-50%);pointer-events:auto;cursor:ns-resize;display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:999px;background:var(--card-bg,var(--surface,#ffffff));border:1px solid var(--border-strong,#cbd5e1);box-shadow:0 2px 8px rgba(15,23,42,0.18);font-size:0.72rem;font-weight:700;color:var(--ink,#0f172a);user-select:none;touch-action:none;";
+      "position:absolute;right:8px;transform:translateY(-50%);pointer-events:auto;cursor:ns-resize;display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:2px;background:var(--card-bg, var(--surface, #FFFDF9));border:1px solid var(--border-strong, #18181B);box-shadow:0 2px 8px rgba(15,23,42,0.18);font-size:0.72rem;font-weight:700;color:var(--ink, #18181B);user-select:none;touch-action:none;";
     handle.innerHTML = `
-      <button type="button" class="btn btn-ghost btn-xs" data-lr-step="-28" style="padding:1px 4px;line-height:1;" title="Move up">▲</button>
-      <span style="letter-spacing:0.04em;">☰</span>
-      <button type="button" class="btn btn-ghost btn-xs" data-lr-step="28" style="padding:1px 4px;line-height:1;" title="Move down">▼</button>
-      <button type="button" class="btn btn-ghost btn-xs" data-lr-close="1" style="padding:1px 4px;line-height:1;" title="Close line reader">✕</button>
+      <button type="button" class="btn btn-ghost btn-xs" data-lr-step="-28" style="padding:1px 4px;line-height:1;" title="Move up">Up</button>
+      <span style="font-size:0.7rem;">Band</span>
+      <button type="button" class="btn btn-ghost btn-xs" data-lr-step="28" style="padding:1px 4px;line-height:1;" title="Move down">Down</button>
+      <button type="button" class="btn btn-ghost btn-xs" data-lr-close="1" style="padding:1px 4px;line-height:1;" title="Close line reader">Close</button>
     `;
 
     viewport.appendChild(topMask);
@@ -780,36 +780,12 @@
     const active = isZenMode();
     if (!active) {
       document.body.classList.add("zen-mode");
-      const el = document.documentElement;
-      if (el && typeof el.requestFullscreen === "function") {
-        try {
-          const p = el.requestFullscreen();
-          if (p && typeof p.then === "function") {
-            p.then(() => {
-              zenEnteredNativeFullscreen = true;
-            }).catch(() => {
-              zenEnteredNativeFullscreen = false;
-            });
-          } else {
-            zenEnteredNativeFullscreen = true;
-          }
-        } catch {
-          zenEnteredNativeFullscreen = false;
-        }
-      }
+      document.body.classList.add("focus-mode");
       return true;
     }
-
     document.body.classList.remove("zen-mode");
+    document.body.classList.remove("focus-mode");
     zenEnteredNativeFullscreen = false;
-    if (document.fullscreenElement && typeof document.exitFullscreen === "function") {
-      try {
-        const p = document.exitFullscreen();
-        if (p && typeof p.catch === "function") p.catch(() => {});
-      } catch {
-        // Safe fallback when fullscreen exit throws
-      }
-    }
     return false;
   }
 
@@ -826,8 +802,8 @@
     const next = Boolean(bool);
     try {
       localStorage.setItem(HIDE_CLOCK_KEY, next ? "1" : "0");
-    } catch {
-      // Ignore storage quota / private mode failures
+    } catch (err) {
+      console.warn("[recallithm:tools] LocalStorage write skipped:", err);
     }
     return next;
   }
@@ -864,8 +840,8 @@
   function saveDrawerPos(key, left, top) {
     try {
       localStorage.setItem(key, JSON.stringify({ left: Math.round(left), top: Math.round(top) }));
-    } catch {
-      // Ignore storage quota / private mode failures
+    } catch (err) {
+      console.warn("[recallithm:tools] LocalStorage write skipped:", err);
     }
   }
 
@@ -873,8 +849,8 @@
     const key = storageKey || DRAWER_POS_KEY;
     try {
       localStorage.removeItem(key);
-    } catch {
-      // Ignore storage failures
+    } catch (err) {
+      console.warn("[recallithm:tools] LocalStorage remove skipped:", err);
     }
     clearDrawerInlinePos(drawerEl);
     return true;
@@ -1077,8 +1053,8 @@
     const next = normalizeFontScale(scale);
     try {
       localStorage.setItem(FONT_SCALE_KEY, String(next));
-    } catch {
-      // Ignore storage quota / private mode failures
+    } catch (err) {
+      console.warn("[recallithm:tools] LocalStorage write skipped:", err);
     }
     applyFontScaleToDom(next);
     return next;
@@ -1103,8 +1079,8 @@
     const next = Boolean(bool);
     try {
       localStorage.setItem(PAPER_DIM_KEY, next ? "1" : "0");
-    } catch {
-      // Ignore storage quota / private mode failures
+    } catch (err) {
+      console.warn("[recallithm:tools] LocalStorage write skipped:", err);
     }
     applyPaperDimToDom(next);
     return next;
@@ -1116,19 +1092,20 @@
     if (modal) return modal;
 
     const shortcuts = [
-      { keys: "← / →", desc: "Prev / Next question" },
-      { keys: "A–D", desc: "Select answer choice" },
-      { keys: "M", desc: "Mark for Review" },
-      { keys: "N", desc: "Toggle Question Note" },
-      { keys: "E", desc: "Choice Eliminator mode" },
-      { keys: "G", desc: "Bottom Question Palette" },
+      { keys: "A–D / 1–4", desc: "Select choice (or FSRS 1–4 in Review)" },
+      { keys: "Shift+A–D", desc: "Cross out / restore distractor choice" },
+      { keys: "Enter", desc: "Check answer, then press again for Next" },
+      { keys: "← / →", desc: "Prev / Next question in stream" },
+      { keys: "X", desc: "Clause X-Ray (Reading & Writing)" },
+      { keys: "M", desc: "Mark / Flag for Review" },
+      { keys: "D", desc: "SAT Desmos launcher & recipes" },
+      { keys: "R", desc: "SAT Reference Sheet" },
+      { keys: "F", desc: "In-app Focus Mode (hide chrome)" },
+      { keys: "J", desc: "Post-answer: add Miss Journal fixing rule" },
+      { keys: "G", desc: "Question Navigator grid" },
       { keys: "H", desc: "Hide / Show Clock" },
-      { keys: "F", desc: "Zen Fullscreen mode" },
-      { keys: "X", desc: "Clause X-Ray" },
-      { keys: "Ctrl+K / ⌘K", desc: "Command Palette" },
-      { keys: "1–4", desc: "Rate FSRS Cold Re-Solve" },
-      { keys: "Space", desc: "Flip Rule flashcard" },
-      { keys: "Esc", desc: "Close popovers / lightbox" },
+      { keys: "Ctrl+K / Cmd+K", desc: "Command Palette" },
+      { keys: "Esc", desc: "Close drawer / popover / exit Focus Mode" },
       { keys: "?", desc: "Toggle shortcuts help" },
     ];
 
@@ -1142,21 +1119,21 @@
       "position:fixed;inset:0;background:rgba(15,23,42,0.56);backdrop-filter:blur(4px);z-index:135;display:grid;place-items:center;padding:16px;";
 
     modal.innerHTML = `
-      <div class="shortcuts-modal-card modal-card" style="width:min(560px,95vw);max-height:88vh;overflow-y:auto;background:var(--surface,#ffffff);border:1px solid var(--border,#e2e8f0);border-radius:var(--radius,14px);padding:20px;box-shadow:var(--shadow-float,0 18px 40px rgba(15,23,42,0.22));">
+      <div class="shortcuts-modal-card modal-card" style="width:min(560px,95vw);max-height:88vh;overflow-y:auto;background:var(--surface, #FFFDF9);border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:var(--radius, 2px);padding:20px;box-shadow:var(--shadow-float,0 18px 40px rgba(15,23,42,0.22));">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
           <div>
             <h3 id="recallithm-shortcuts-title" style="margin:0;font-size:1.05rem;">Keyboard Shortcuts</h3>
             <p class="muted" style="margin:2px 0 0;font-size:0.82rem;">Focus Mode, FSRS review, and navigation controls</p>
           </div>
-          <button type="button" class="btn btn-outline btn-xs" data-shortcuts-close="1" aria-label="Close shortcuts help">✕</button>
+          <button type="button" class="btn btn-outline btn-xs" data-shortcuts-close="1" aria-label="Close shortcuts help">Close</button>
         </div>
         <div class="shortcuts-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;">
           ${shortcuts
             .map(
               (s) => `
-                <div class="shortcut-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border,#e2e8f0);border-radius:9px;background:var(--surface-alt,#f5f3ee);font-size:0.84rem;">
+                <div class="shortcut-row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:2px;background:var(--surface-alt, #EDE6D9);font-size:0.84rem;">
                   <span>${esc(s.desc)}</span>
-                  <kbd class="tabular" style="padding:2px 7px;border-radius:6px;border:1px solid var(--border-strong,#cbd5e1);background:var(--surface,#ffffff);font-size:0.78rem;font-weight:700;white-space:nowrap;">${esc(s.keys)}</kbd>
+                  <kbd class="tabular" style="padding:2px 7px;border-radius:2px;border:1px solid var(--border-strong, #18181B);background:var(--surface, #FFFDF9);font-size:0.78rem;font-weight:700;white-space:nowrap;">${esc(s.keys)}</kbd>
                 </div>
               `
             )
@@ -1235,15 +1212,15 @@
     }
 
     containerEl.innerHTML = `
-      <div class="op-note-drawer card" data-note-qid="${esc(qid)}" style="margin:8px 0 0;padding:10px 12px;border:1px solid var(--border,#e2e8f0);border-radius:var(--radius-sm,10px);background:var(--surface-alt,#f5f3ee);">
+      <div class="op-note-drawer card" data-note-qid="${esc(qid)}" style="margin:8px 0 0;padding:10px 12px;border:1px solid var(--border, rgba(24, 24, 27, 0.22));border-radius:var(--radius-sm, 2px);background:var(--surface-alt, #EDE6D9);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <strong style="font-size:0.82rem;">Scratch Note</strong>
             ${qid ? `<span class="badge tabular" style="font-size:0.7rem;">${esc(qid)}</span>` : ""}
-            <span class="muted" style="font-size:0.74rem;" title="Press N to toggle note drawer">Shortcut <kbd style="padding:1px 5px;border-radius:4px;border:1px solid var(--border-strong,#cbd5e1);background:var(--surface,#ffffff);font-size:0.7rem;font-weight:700;">N</kbd></span>
+            <span class="muted" style="font-size:0.74rem;" title="Press N to toggle note drawer">Shortcut <kbd style="padding:1px 5px;border-radius:2px;border:1px solid var(--border-strong, #18181B);background:var(--surface, #FFFDF9);font-size:0.7rem;font-weight:700;">N</kbd></span>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
-            <span class="op-note-status pill tabular" style="font-size:0.72rem;padding:2px 8px;background:var(--emerald-soft,#ecfdf5);color:var(--emerald-ink,#065f46);border-color:rgba(16,185,129,0.35);">Saved locally</span>
+            <span class="op-note-status pill tabular" style="font-size:0.72rem;padding:2px 8px;background:var(--ok-soft, #E6F2EC);color:var(--ok-ink, #14533D);border-color:rgba(16,185,129,0.35);">Saved locally</span>
             <button type="button" class="btn btn-ghost btn-xs" data-note-clear="1" title="Clear note">Clear</button>
             <button type="button" class="btn btn-outline btn-xs" data-note-collapse="1" aria-expanded="true">Hide</button>
           </div>
@@ -1253,7 +1230,7 @@
                     rows="3"
                     aria-label="Per-question scratch note"
                     placeholder="Jot down key constraint, elimination clue, or rule to remember..."
-                    style="width:100%;resize:vertical;min-height:64px;padding:8px 10px;border-radius:8px;border:1px solid var(--border-strong,#cbd5e1);background:var(--surface,#ffffff);color:var(--ink,#0f172a);font-family:inherit;font-size:0.84rem;line-height:1.45;">${esc(startNote)}</textarea>
+                    style="width:100%;resize:vertical;min-height:64px;padding:8px 10px;border-radius:2px;border:1px solid var(--border-strong, #18181B);background:var(--surface, #FFFDF9);color:var(--ink, #18181B);font-family:inherit;font-size:0.84rem;line-height:1.45;">${esc(startNote)}</textarea>
         </div>
       </div>
     `;
@@ -1270,12 +1247,12 @@
       if (!statusEl) return;
       statusEl.textContent = text;
       if (tone === "saving") {
-        statusEl.style.background = "var(--amber-soft,#fffbeb)";
-        statusEl.style.color = "var(--amber-ink,#92400e)";
+        statusEl.style.background = "var(--ochre-soft, #FAF1E1)";
+        statusEl.style.color = "var(--ochre-ink, #7C4710)";
         statusEl.style.borderColor = "rgba(245,158,11,0.35)";
       } else {
-        statusEl.style.background = "var(--emerald-soft,#ecfdf5)";
-        statusEl.style.color = "var(--emerald-ink,#065f46)";
+        statusEl.style.background = "var(--ok-soft, #E6F2EC)";
+        statusEl.style.color = "var(--ok-ink, #14533D)";
         statusEl.style.borderColor = "rgba(16,185,129,0.35)";
       }
     };
@@ -1378,8 +1355,8 @@
     const next = Boolean(bool);
     try {
       localStorage.setItem(CLAUSE_XRAY_KEY, next ? "1" : "0");
-    } catch {
-      // Ignore storage quota / private mode failures
+    } catch (err) {
+      console.warn("[recallithm:tools] LocalStorage write skipped:", err);
     }
     return next;
   }
@@ -1503,8 +1480,8 @@
     const next = Boolean(bool);
     try {
       localStorage.setItem(ANTI_RUSH_KEY, next ? "1" : "0");
-    } catch {
-      // Ignore storage quota / private mode failures
+    } catch (err) {
+      console.warn("[recallithm:tools] LocalStorage write skipped:", err);
     }
     return next;
   }

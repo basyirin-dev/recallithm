@@ -626,8 +626,8 @@
     if (storage) {
       try {
         storage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore quota/storage errors
+      } catch (err) {
+        console.warn("[recallithm:bank_filters] Storage write failed:", err);
       }
     }
     return preset;
@@ -641,8 +641,8 @@
     if (storage) {
       try {
         storage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore quota/storage errors
+      } catch (err) {
+        console.warn("[recallithm:bank_filters] Storage write failed:", err);
       }
     }
     return next;
@@ -654,8 +654,8 @@
     if (storage) {
       try {
         storage.setItem(LAST_FILTERS_KEY, JSON.stringify(norm));
-      } catch {
-        // Ignore quota/storage errors
+      } catch (err) {
+        console.warn("[recallithm:bank_filters] Storage write failed:", err);
       }
     }
     return norm;

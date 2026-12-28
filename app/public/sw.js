@@ -1,9 +1,16 @@
-const CACHE_NAME = "recallithm-shell-v14";
+const CACHE_NAME = "recallithm-shell-v20";
 
 const PRECACHE_URLS = [
   "/",
   "/index.html",
   "/styles.css",
+  "/fonts/plus-jakarta-sans-latin.woff2",
+  "/fonts/jetbrains-mono-latin.woff2",
+  "/theme-init.js",
+  "/demo_data.js",
+  "/favicon.svg",
+  "/manifest.json",
+  "/telemetry.js",
   "/app.js",
   "/bank_filters.js",
   "/tools.js",
@@ -65,12 +72,37 @@ function isNetworkFirstApi(pathname) {
   return NETWORK_FIRST_API_PATHS.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
+function isHtmlNavigation(request, pathname) {
+  return request.mode === "navigate" || pathname === "/" || pathname === "/index.html";
+}
+
 function isCacheFirstMediaOrAsset(pathname) {
   if (pathname.startsWith("/api/cb-render/") || pathname.startsWith("/api/fixture-media/")) {
     return true;
   }
-  if (pathname === "/" || pathname === "/index.html") return true;
-  return /\.(?:css|js|mjs|png|jpg|jpeg|svg|webp|woff2?|ttf|ico)$/i.test(pathname);
+  return /\.(?:css|js|mjs|json|png|jpg|jpeg|svg|webp|woff2?|ttf|ico)$/i.test(pathname);
+}
+
+async function networkFirstNavigation(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const response = await fetch(request, { cache: "no-cache" });
+    if (response && response.ok) {
+      cache.put(request, response.clone()).catch(() => {});
+    }
+    return response;
+  } catch {
+    const cached =
+      (await cache.match(request)) ||
+      (await cache.match("/index.html")) ||
+      (await cache.match("/"));
+    if (cached) return cached;
+    return new Response("Offline", {
+      status: 503,
+      statusText: "Offline",
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
 }
 
 async function networkFirstWithCacheFallback(request) {
@@ -141,12 +173,17 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  if (isHtmlNavigation(req, url.pathname)) {
+    event.respondWith(networkFirstNavigation(req));
+    return;
+  }
+
   if (isNetworkFirstApi(url.pathname)) {
     event.respondWith(networkFirstWithCacheFallback(req));
     return;
   }
 
-  if (isCacheFirstMediaOrAsset(url.pathname) || req.mode === "navigate") {
-    event.respondWith(staleWhileRevalidate(req, req.mode === "navigate"));
+  if (isCacheFirstMediaOrAsset(url.pathname)) {
+    event.respondWith(staleWhileRevalidate(req, false));
   }
 });

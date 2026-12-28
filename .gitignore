@@ -1,5 +1,6 @@
-# Dependencies & caches
+# Dependencies, build output & caches
 node_modules/
+dist/
 __pycache__/
 *.pyc
 .DS_Store
@@ -22,3 +23,10 @@ data/pt4_media/
 app/public/media/
 *.pdf
 *.zip
+
+# Local audit notes, planning docs & benchmark artifacts
+docs/optimization/
+DESIGN.md
+PRODUCT.md
+ROADMAP.md
+scripts/audit_benchmark.ts
